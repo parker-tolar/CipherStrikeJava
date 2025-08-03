@@ -33,7 +33,7 @@ const initialPlayers: PlayerData[] = [
     status: "online",
     hand: [INITIAL_CARDS[3]],
     slots: {
-      "slot-1": INITIAL_CARDS[5],
+      "slot-1": null,
       "slot-2": null,
       "slot-3": null,
     },
@@ -48,7 +48,7 @@ const initialPlayers: PlayerData[] = [
     status: "online",
     hand: [INITIAL_CARDS[4]],
     slots: {
-      "slot-1": INITIAL_CARDS[6],
+      "slot-1": null,
       "slot-2": null,
       "slot-3": null,
     },
@@ -80,42 +80,50 @@ export default function Home() {
   const handleSelectCard = (cardId: string, playerId: string) => {
     const player = players.find(p => p.id === playerId);
     if (player && player.isHuman) {
-      setSelectedCard({ cardId, playerId });
+      setSelectedCard(prevState => {
+        // If the same card is clicked again, deselect it.
+        if (prevState && prevState.cardId === cardId) {
+          return null;
+        }
+        return { cardId, playerId };
+      });
     }
   };
 
   const handleSelectSlot = (slotId: string, playerId: string) => {
     if (!selectedCard || selectedCard.playerId !== playerId) return;
 
-    let cardName = 'Card';
     setPlayers(prevPlayers => {
         const newPlayers = [...prevPlayers];
         const playerIndex = newPlayers.findIndex(p => p.id === selectedCard.playerId);
         if (playerIndex === -1) return prevPlayers;
 
-        const player = newPlayers[playerIndex];
-        const card = player.hand.find(c => c.id === selectedCard.cardId);
+        const player = { ...newPlayers[playerIndex] };
+        const cardIndex = player.hand.findIndex(c => c.id === selectedCard.cardId);
 
-        if (!card || player.slots[slotId]) {
+        if (cardIndex === -1 || player.slots[slotId]) {
             setSelectedCard(null);
             return prevPlayers;
         };
+        
+        const card = player.hand[cardIndex];
 
-        cardName = card.name;
-
-        const newHand = player.hand.filter(c => c.id !== selectedCard.cardId);
+        // Place card in slot and remove from hand
+        const newHand = [...player.hand];
+        newHand.splice(cardIndex, 1);
         const newSlots = { ...player.slots, [slotId]: card };
 
         newPlayers[playerIndex] = { ...player, hand: newHand, slots: newSlots };
         
+        // This is a state update, so it should be clean
+        toast({
+            title: "Card Placed",
+            description: `${card.name} has been deployed.`,
+        });
+
+        setSelectedCard(null);
         return newPlayers;
     });
-
-    toast({
-        title: "Card Placed",
-        description: `${cardName} has been deployed.`,
-    });
-    setSelectedCard(null);
   };
 
   return (

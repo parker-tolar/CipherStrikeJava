@@ -12,6 +12,7 @@ interface GameCardProps {
   isSelected?: boolean;
   isFaceDown?: boolean;
   className?: string;
+  isDraggable?: boolean; // For future use
 }
 
 export function GameCard({ card, isPlayable, onSelect, isSelected = false, isFaceDown = false, className }: GameCardProps) {
@@ -21,10 +22,10 @@ export function GameCard({ card, isPlayable, onSelect, isSelected = false, isFac
 
   if (isFaceDown) {
     return (
-        <div className="w-[150px] aspect-[3/4] bg-card border-2 border-primary/50 rounded-lg flex items-center justify-center perspective">
+        <div className="w-[100px] aspect-[3/4] bg-card border-2 border-primary/50 rounded-lg flex items-center justify-center perspective">
             <div className="w-full h-full relative preserve-3d">
                 <div className="absolute w-full h-full backface-hidden flex items-center justify-center rounded-lg bg-secondary border-2 border-primary">
-                     <Zap className="w-10 h-10 text-primary animate-pulse" />
+                     <Zap className="w-8 h-8 text-primary animate-pulse" />
                 </div>
             </div>
         </div>
@@ -35,39 +36,39 @@ export function GameCard({ card, isPlayable, onSelect, isSelected = false, isFac
     <Card
       onClick={onSelect}
       className={cn(
-        'w-[150px] aspect-[3/4] flex flex-col relative overflow-hidden transition-all duration-300 border-2 border-primary/20',
+        'w-[100px] aspect-[3/4] flex flex-col relative overflow-hidden transition-all duration-300 border-2 border-primary/20',
         'shadow-[0_0_2px_hsl(var(--primary)/0.5),_0_0_5px_hsl(var(--primary)/0.5),_0_0_10px_hsl(var(--primary)/0.3)]',
         isPlayable && 'cursor-pointer hover:scale-105 hover:shadow-[0_0_5px_hsl(var(--primary)),_0_0_15px_hsl(var(--primary)),_0_0_25px_hsl(var(--primary)/0.8)]',
-        isSelected && 'ring-4 ring-primary shadow-[0_0_15px_hsl(var(--primary)),_0_0_30px_hsl(var(--primary))] scale-105',
+        isSelected && 'ring-2 ring-primary shadow-[0_0_10px_hsl(var(--primary)),_0_0_20px_hsl(var(--primary))] scale-105',
         className
       )}
     >
-      <CardHeader className="p-2 pb-0">
+      <CardHeader className="p-1 pb-0">
         <Image 
           src={card.imageUrl} 
           alt={card.name} 
-          width={150} 
-          height={100} 
+          width={100} 
+          height={70} 
           data-ai-hint={card.aiHint}
-          className="rounded-sm object-cover h-[70px] w-full" 
+          className="rounded-sm object-cover h-[50px] w-full" 
         />
-        <CardTitle className="text-sm font-headline pt-1 leading-tight truncate">{card.name}</CardTitle>
+        <CardTitle className="text-[10px] font-headline pt-1 leading-tight truncate">{card.name}</CardTitle>
       </CardHeader>
-      <CardContent className="p-2 text-xs text-muted-foreground flex-1 overflow-hidden">
-        <p className="leading-snug text-[10px]">{card.description}</p>
+      <CardContent className="p-1 text-[9px] text-muted-foreground flex-1 overflow-hidden">
+        <p className="leading-snug text-[9px]">{card.description}</p>
       </CardContent>
-      <CardFooter className="p-2 mt-auto bg-black/30 flex justify-between items-center">
-        <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1 text-red-400 font-bold text-sm">
-                <Swords size={14}/>
+      <CardFooter className="p-1 mt-auto bg-black/30 flex justify-between items-center">
+        <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-0.5 text-red-400 font-bold text-[10px]">
+                <Swords size={10}/>
                 <span>{card.attack}</span>
             </div>
-            <div className="flex items-center gap-1 text-blue-400 font-bold text-sm">
-                <Shield size={14}/>
+            <div className="flex items-center gap-0.5 text-blue-400 font-bold text-[10px]">
+                <Shield size={10}/>
                 <span>{card.defense}</span>
             </div>
         </div>
-         <Badge variant="outline" className={cn("border-none text-xs px-1.5 py-0.5", categoryColor)}>
+         <Badge variant="outline" className={cn("border-none text-[9px] px-1 py-0", categoryColor)}>
           {card.type}
         </Badge>
       </CardFooter>

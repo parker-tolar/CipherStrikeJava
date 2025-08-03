@@ -14,68 +14,86 @@ interface PlayerAreaProps {
 }
 
 const positionClasses = {
-    'player-one': 'items-start justify-start text-left', // Bottom-left
-    'player-two': 'items-start justify-end text-right', // Top-left
-    'player-three': 'items-end justify-end text-right', // Top-right
-    'player-four': 'items-end justify-start text-left', // Bottom-right
+    'player-one': { // Bottom-left
+      container: 'items-end justify-start',
+      main: 'flex-row items-end',
+      stats: 'items-center',
+      handAndSlots: 'flex-col items-start',
+    }, 
+    'player-two': { // Top-left
+      container: 'items-start justify-start',
+      main: 'flex-row items-start',
+      stats: 'items-center',
+      handAndSlots: 'flex-col-reverse items-start',
+    },
+    'player-three': { // Top-right
+      container: 'items-start justify-end',
+      main: 'flex-row-reverse items-start',
+      stats: 'items-center',
+      handAndSlots: 'flex-col-reverse items-end',
+    },
+    'player-four': { // Bottom-right
+      container: 'items-end justify-end',
+      main: 'flex-row-reverse items-end',
+      stats: 'items-center',
+      handAndSlots: 'flex-col items-end',
+    },
 };
 
 export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId, position }: PlayerAreaProps) {
-    const isTop = position === 'player-two' || 'player-three';
-    const isLeft = position === 'player-one' || 'player-two';
+    const layout = positionClasses[position];
     
-    const layoutStyle: React.CSSProperties = isTop 
-        ? { flexDirection: 'column-reverse' } 
-        : { flexDirection: 'column' };
-
   return (
-    <div className={cn("w-full h-full flex gap-4 p-4", isLeft ? 'flex-row' : 'flex-row-reverse')} >
-        {/* Cipher and Stats */}
-        <div className="flex flex-col items-center gap-4">
-            <div className="w-24 h-24 rounded-full bg-secondary border-2 border-primary flex items-center justify-center">
-                <User className="w-12 h-12 text-primary"/>
-            </div>
-            <div className="pentagon bg-card p-4 w-32 h-32 flex flex-col items-center justify-center text-xs">
-                 <Badge variant="outline" className={`border-none text-xs px-1.5 py-0.5 bg-${player.color}`}>
-                     {player.name}
-                </Badge>
-                <div className="flex items-center gap-2 mt-2">
-                    <Heart className="w-4 h-4 text-red-500"/>
-                    <span className="font-bold">{player.health}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                    <Zap className="w-4 h-4 text-yellow-500"/>
-                    <span className="font-bold">{player.energy}</span>
-                </div>
-                 <div className="flex items-center gap-2">
-                    <Shield className="w-4 h-4 text-blue-500"/>
-                    <span className="font-bold">{player.status}</span>
-                </div>
-            </div>
-        </div>
+    <div className={cn("w-full h-full flex flex-col gap-2 p-1", layout.container)}>
 
-        {/* Hand and Slots */}
-        <div className="flex-1 flex gap-4" style={layoutStyle}>
-            {/* Player Hand */}
-            <PlayerHand 
-                hand={player.hand} 
-                isHuman={player.isHuman}
-                onSelectCard={(cardId) => onSelectCard(cardId, player.id)}
-                selectedCardId={selectedCardId}
-            />
+        <div className={cn("flex gap-2", layout.main)}>
+            {/* Cipher and Stats */}
+            <div className={cn("flex flex-col gap-2", layout.stats)}>
+                <div className="w-20 h-20 rounded-full bg-secondary border-2 border-primary flex items-center justify-center">
+                    <User className="w-10 h-10 text-primary"/>
+                </div>
+                <div className="pentagon bg-card p-2 w-28 h-28 flex flex-col items-center justify-center text-xs">
+                     <Badge variant="outline" className={`border-none text-xs px-1.5 py-0.5 bg-${player.color}`}>
+                         {player.name}
+                    </Badge>
+                    <div className="flex items-center gap-1 mt-1">
+                        <Heart className="w-3 h-3 text-red-500"/>
+                        <span className="font-bold">{player.health}</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                        <Zap className="w-3 h-3 text-yellow-500"/>
+                        <span className="font-bold">{player.energy}</span>
+                    </div>
+                     <div className="flex items-center gap-1">
+                        <Shield className="w-3 h-3 text-blue-500"/>
+                        <span className="font-bold text-[10px]">{player.status}</span>
+                    </div>
+                </div>
+            </div>
 
-            {/* Card Slots */}
-            <div className="grid grid-cols-3 gap-2 flex-1">
-                {Object.entries(player.slots).map(([id, card]) => (
-                    <CardSlot 
-                        key={id} 
-                        id={id} 
-                        card={card} 
-                        onClick={() => onSelectSlot(id, player.id)}
-                        isEnemySlot={!player.isHuman}
-                        isSelectable={!!selectedCardId && player.isHuman}
-                    />
-                ))}
+            {/* Hand and Slots */}
+            <div className={cn("flex-1 flex gap-2", layout.handAndSlots)}>
+                {/* Player Hand */}
+                <PlayerHand 
+                    hand={player.hand} 
+                    isHuman={player.isHuman}
+                    onSelectCard={(cardId) => onSelectCard(cardId, player.id)}
+                    selectedCardId={selectedCardId}
+                />
+
+                {/* Card Slots */}
+                <div className="grid grid-cols-3 gap-1">
+                    {Object.entries(player.slots).map(([id, card]) => (
+                        <CardSlot 
+                            key={id} 
+                            id={id} 
+                            card={card} 
+                            onClick={() => onSelectSlot(id, player.id)}
+                            isEnemySlot={!player.isHuman}
+                            isSelectable={!!selectedCardId && player.isHuman}
+                        />
+                    ))}
+                </div>
             </div>
         </div>
     </div>
