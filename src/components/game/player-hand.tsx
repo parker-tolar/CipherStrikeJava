@@ -10,12 +10,12 @@ interface PlayerHandProps {
 
 export function PlayerHand({ hand, isHuman, onSelectCard, selectedCardId }: PlayerHandProps) {
   return (
-    <div className="flex bg-card/50 rounded-lg p-2 items-center justify-center gap-1 border-2 border-dashed border-secondary min-h-[140px] w-full">
+    <div className="w-[120px] overflow-x-auto flex flex-row flex-nowrap space-x-2 p-2 bg-card/50 rounded-lg border-2 border-dashed border-secondary min-h-[140px]">
       {hand.length > 0 ? (
         hand.map((card) => (
           <div
             key={card.id}
-            className="transform transition-transform duration-300 hover:-translate-y-2 hover:z-10"
+            className="flex-shrink-0 transform transition-transform duration-300 hover:-translate-y-2 hover:z-10"
           >
             <GameCard 
                 card={card} 
@@ -27,7 +27,9 @@ export function PlayerHand({ hand, isHuman, onSelectCard, selectedCardId }: Play
           </div>
         ))
       ) : (
-        <p className="text-muted-foreground text-xs">Empty Hand</p>
+        <div className="w-full flex items-center justify-center">
+            <p className="text-muted-foreground text-xs">Empty Hand</p>
+        </div>
       )}
     </div>
   );
