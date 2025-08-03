@@ -13,7 +13,7 @@ interface GameBoardProps {
 
 const Diamond = ({ className, children }: { className?: string, children?: React.ReactNode }) => (
     <div className={cn(
-      'diamond bg-secondary/20 border-2 border-dashed border-cyan-700/50 flex items-center justify-center bg-cyan-400/10 hover:ring-2 hover:ring-cyan-500 transition-all', 
+      'diamond bg-secondary/20 border-2 border-dashed border-cyan-700/50 flex items-center justify-center bg-cyan-400/10 hover:ring-2 hover:ring-cyan-500 transition-all w-16 h-16', 
       className
     )}>
         {children && <div className="text-muted-foreground font-headline text-xs">{children}</div>}
@@ -58,15 +58,15 @@ export function GameBoard({ players, onSelectCard, onSelectSlot, selectedCardId 
             </div>
 
             {/* Minion Paths (Enemy Slots) */}
-            <div className="col-start-4 row-start-2 flex items-center justify-center"><Diamond className="w-16 h-16" /></div>
-            <div className="col-start-2 row-start-4 flex items-center justify-center"><Diamond className="w-16 h-16" /></div>
-            <div className="col-start-6 row-start-4 flex items-center justify-center"><Diamond className="w-16 h-16" /></div>
-            <div className="col-start-4 row-start-6 flex items-center justify-center"><Diamond className="w-16 h-16" /></div>
+            <div className="col-start-4 row-start-2 flex items-center justify-center"><Diamond /></div>
+            <div className="col-start-2 row-start-4 flex items-center justify-center"><Diamond /></div>
+            <div className="col-start-6 row-start-4 flex items-center justify-center"><Diamond /></div>
+            <div className="col-start-4 row-start-6 flex items-center justify-center"><Diamond /></div>
 
-            <div className="col-start-3 row-start-3 flex items-center justify-center"><Diamond className="w-16 h-16" /></div>
-            <div className="col-start-5 row-start-3 flex items-center justify-center"><Diamond className="w-16 h-16" /></div>
-            <div className="col-start-3 row-start-5 flex items-center justify-center"><Diamond className="w-16 h-16" /></div>
-            <div className="col-start-5 row-start-5 flex items-center justify-center"><Diamond className="w-16 h-16" /></div>
+            <div className="col-start-3 row-start-3 flex items-center justify-center"><Diamond /></div>
+            <div className="col-start-5 row-start-3 flex items-center justify-center"><Diamond /></div>
+            <div className="col-start-3 row-start-5 flex items-center justify-center"><Diamond /></div>
+            <div className="col-start-5 row-start-5 flex items-center justify-center"><Diamond /></div>
             
             {/* Center Spawn */}
             <div className="col-start-4 row-start-4 flex items-center justify-center">

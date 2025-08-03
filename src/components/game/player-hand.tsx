@@ -15,7 +15,7 @@ export function PlayerHand({ hand, isHuman, onSelectCard, selectedCardId }: Play
         hand.map((card) => (
           <div
             key={card.id}
-            className="flex-shrink-0 transform transition-transform duration-300 hover:-translate-y-2 hover:z-10"
+            className="flex-shrink-0"
           >
             <GameCard 
                 card={card} 

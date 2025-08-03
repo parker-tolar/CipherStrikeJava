@@ -32,9 +32,9 @@ export function CardSlot({ id, card, onClick, isEnemySlot = false, isSelectable 
         <GameCard card={card} isPlayable={false} />
       ) : (
         !isEnemySlot && (
-          <div className="text-center text-muted-foreground p-1">
-            <ShieldPlus className="mx-auto h-6 w-6" />
-            <p className="mt-1 text-[10px] font-semibold">{ isSelectable ? 'Place Card' : 'Slot'}</p>
+          <div className="text-center text-muted-foreground/0 p-1">
+             <ShieldPlus className="mx-auto h-6 w-6 opacity-0" />
+             <p className="mt-1 text-[10px] font-semibold"></p>
           </div>
         )
       )}
