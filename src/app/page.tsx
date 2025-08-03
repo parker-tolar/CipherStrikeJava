@@ -138,14 +138,14 @@ export default function Home() {
       <AppSidebar />
       <SidebarInset>
         <div className="flex flex-col h-screen bg-background text-foreground overflow-hidden">
-           <main className="flex-1 p-2 md:p-4 lg:p-6 overflow-y-auto relative">
+           <main className="flex-1 relative">
              <GameBoard
                 players={players}
                 onSelectCard={handleSelectCard}
                 onSelectSlot={handleSelectSlot}
                 selectedCardId={selectedCard?.cardId ?? null}
             />
-             <div className="absolute bottom-4 right-4">
+             <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10">
                 <Button onClick={handleEndTurn} className="font-headline">
                   <Swords className="mr-2 h-4 w-4" />
                   End Turn
