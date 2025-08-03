@@ -7,6 +7,8 @@ import { useToast } from "@/hooks/use-toast";
 import { type CardData, type PlayerData } from "@/lib/types";
 import { INITIAL_CARDS } from "@/lib/initial-cards";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
+import { Button } from "@/components/ui/button";
+import { Swords } from "lucide-react";
 
 const initialPlayers: PlayerData[] = [
   {
@@ -31,7 +33,7 @@ const initialPlayers: PlayerData[] = [
     health: 30,
     energy: 10,
     status: "online",
-    hand: [INITIAL_CARDS[3]],
+    hand: INITIAL_CARDS.slice(3, 6),
     slots: {
       "slot-1": null,
       "slot-2": null,
@@ -46,7 +48,7 @@ const initialPlayers: PlayerData[] = [
     health: 30,
     energy: 10,
     status: "online",
-    hand: [INITIAL_CARDS[4]],
+    hand: INITIAL_CARDS.slice(1, 4),
     slots: {
       "slot-1": null,
       "slot-2": null,
@@ -61,7 +63,7 @@ const initialPlayers: PlayerData[] = [
     health: 30,
     energy: 10,
     status: "online",
-    hand: [INITIAL_CARDS[2]],
+    hand: INITIAL_CARDS.slice(2, 5),
     slots: {
       "slot-1": null,
       "slot-2": null,
@@ -73,7 +75,6 @@ const initialPlayers: PlayerData[] = [
 
 
 export default function Home() {
-  const { toast } = useToast();
   const [players, setPlayers] = useState<PlayerData[]>(initialPlayers);
   const [selectedCard, setSelectedCard] = useState<{cardId: string, playerId: string} | null>(null);
 
@@ -81,7 +82,6 @@ export default function Home() {
     const player = players.find(p => p.id === playerId);
     if (player && player.isHuman) {
       setSelectedCard(prevState => {
-        // If the same card is clicked again, deselect it.
         if (prevState && prevState.cardId === cardId) {
           return null;
         }
@@ -106,38 +106,44 @@ export default function Home() {
             return prevPlayers;
         };
         
-        const card = player.hand[cardIndex];
+        const cardToPlace = player.hand[cardIndex];
 
         // Place card in slot and remove from hand
         const newHand = [...player.hand];
         newHand.splice(cardIndex, 1);
-        const newSlots = { ...player.slots, [slotId]: card };
+        const newSlots = { ...player.slots, [slotId]: cardToPlace };
 
         newPlayers[playerIndex] = { ...player, hand: newHand, slots: newSlots };
         
-        // This is a state update, so it should be clean
-        toast({
-            title: "Card Placed",
-            description: `${card.name} has been deployed.`,
-        });
-
         setSelectedCard(null);
         return newPlayers;
     });
   };
+  
+  const handleEndTurn = () => {
+    console.log("Turn ended");
+    // Future game logic here
+  };
+
 
   return (
     <SidebarProvider defaultOpen={false}>
       <AppSidebar />
       <SidebarInset>
         <div className="flex flex-col h-screen bg-background text-foreground overflow-hidden">
-           <main className="flex-1 p-2 md:p-4 lg:p-6 overflow-y-auto">
+           <main className="flex-1 p-2 md:p-4 lg:p-6 overflow-y-auto relative">
              <GameBoard
                 players={players}
                 onSelectCard={handleSelectCard}
                 onSelectSlot={handleSelectSlot}
                 selectedCardId={selectedCard?.cardId ?? null}
             />
+             <div className="absolute bottom-4 right-4">
+                <Button onClick={handleEndTurn} className="font-headline">
+                  <Swords className="mr-2 h-4 w-4" />
+                  End Turn
+                </Button>
+            </div>
           </main>
         </div>
       </SidebarInset>

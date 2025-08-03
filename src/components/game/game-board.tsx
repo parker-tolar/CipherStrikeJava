@@ -10,62 +10,77 @@ interface GameBoardProps {
   selectedCardId: string | null;
 }
 
+const Diamond = ({ className }: { className?: string }) => (
+    <div className={`diamond bg-secondary/20 border-2 border-dashed border-secondary/50 ${className}`} />
+);
+
 export function GameBoard({ players, onSelectCard, onSelectSlot, selectedCardId }: GameBoardProps) {
-  const getGridArea = (index: number) => {
-    const areas = ['player-one', 'player-two', 'player-three', 'player-four'];
-    return areas[index];
-  };
+  const getPlayer = (position: number) => players[position];
 
   return (
     <div
-      className="h-full w-full grid gap-4"
+      className="h-full w-full grid gap-2"
       style={{
         gridTemplateAreas: `
-          'player-two   top-banner   player-three'
-          'mid-left-path center mid-right-path'
-          'player-one   bottom-path   player-four'
+          'player-two . p2-path . player-three'
+          '. center-path-t . center-path-t .'
+          'p1-path center-path-l center center-path-r p3-path'
+          '. center-path-b . center-path-b .'
+          'player-one . p0-path . player-four'
         `,
-        gridTemplateRows: '1fr auto 1fr',
-        gridTemplateColumns: '350px 1fr 350px',
+        gridTemplateRows: '1fr auto 1fr auto 1fr',
+        gridTemplateColumns: '1fr auto 1fr auto 1fr',
       }}
     >
-      <div style={{gridArea: 'top-banner'}} className="flex items-center justify-center">
-        <div className="w-64 h-20 pentagon bg-secondary/20 border-2 border-dashed border-secondary/50" />
+      {/* Player Areas */}
+      <div style={{ gridArea: 'player-one' }}>
+        <PlayerArea player={getPlayer(0)} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} position="bottom-left" />
+      </div>
+      <div style={{ gridArea: 'player-two' }}>
+        <PlayerArea player={getPlayer(1)} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} position="top-left" />
+      </div>
+      <div style={{ gridArea: 'player-three' }}>
+        <PlayerArea player={getPlayer(2)} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} position="top-right" />
+      </div>
+      <div style={{ gridArea: 'player-four' }}>
+        <PlayerArea player={getPlayer(3)} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} position="bottom-right" />
       </div>
 
-      {players.map((player, index) => (
-        <div key={player.id} style={{ gridArea: getGridArea(index) }}>
-          <PlayerArea
-            player={player}
-            onSelectCard={onSelectCard}
-            onSelectSlot={onSelectSlot}
-            selectedCardId={selectedCardId}
-            position={getGridArea(index) as any}
-          />
-        </div>
-      ))}
-      <div
-        style={{ gridArea: 'center' }}
-        className="flex flex-col items-center justify-center gap-4"
-      >
+      {/* Center Spawn */}
+      <div style={{ gridArea: 'center' }} className="flex items-center justify-center">
         <div className="w-32 h-32 bg-primary/10 border-2 border-dashed border-primary/50 diamond flex items-center justify-center">
             <p className="text-primary font-headline text-lg -rotate-45">Spawn</p>
         </div>
-        
-        <Button className="font-headline absolute">
-          <Swords className="mr-2 h-4 w-4" />
-          End Turn
-        </Button>
       </div>
-      <div style={{gridArea: 'mid-left-path'}} className="flex items-center justify-end">
-         <div className="w-12 h-12 bg-secondary/20 border-2 border-dashed border-secondary/50 diamond" />
+
+      {/* Minion Paths */}
+      <div style={{ gridArea: 'p0-path' }} className="flex items-center justify-center flex-col gap-2">
+        <Diamond className="w-12 h-12" />
+        <Diamond className="w-12 h-12" />
       </div>
-       <div style={{gridArea: 'mid-right-path'}} className="flex items-center justify-start">
-         <div className="w-12 h-12 bg-secondary/20 border-2 border-dashed border-secondary/50 diamond" />
+      <div style={{ gridArea: 'p1-path' }} className="flex items-center justify-center flex-row gap-2">
+        <Diamond className="w-12 h-12" />
+        <Diamond className="w-12 h-12" />
       </div>
-       <div style={{gridArea: 'bottom-path'}} className="flex items-center justify-around">
-         <div className="w-12 h-12 bg-secondary/20 border-2 border-dashed border-secondary/50 diamond" />
-         <div className="w-12 h-12 bg-secondary/20 border-2 border-dashed border-secondary/50 diamond" />
+       <div style={{ gridArea: 'p2-path' }} className="flex items-center justify-center flex-col gap-2">
+        <Diamond className="w-12 h-12" />
+        <Diamond className="w-12 h-12" />
+      </div>
+      <div style={{ gridArea: 'p3-path' }} className="flex items-center justify-center flex-row gap-2">
+        <Diamond className="w-12 h-12" />
+        <Diamond className="w-12 h-12" />
+      </div>
+       <div style={{ gridArea: 'center-path-t' }} className="flex items-center justify-center">
+        <Diamond className="w-12 h-12" />
+      </div>
+       <div style={{ gridArea: 'center-path-b' }} className="flex items-center justify-center">
+        <Diamond className="w-12 h-12" />
+      </div>
+        <div style={{ gridArea: 'center-path-l' }} className="flex items-center justify-center">
+        <Diamond className="w-12 h-12" />
+      </div>
+       <div style={{ gridArea: 'center-path-r' }} className="flex items-center justify-center">
+        <Diamond className="w-12 h-12" />
       </div>
     </div>
   );

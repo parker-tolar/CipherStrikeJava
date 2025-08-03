@@ -10,7 +10,7 @@ interface PlayerHandProps {
 
 export function PlayerHand({ hand, isHuman, onSelectCard, selectedCardId }: PlayerHandProps) {
   return (
-    <div className="h-40 bg-card/50 rounded-lg p-2 flex items-center justify-center gap-1 border-2 border-dashed border-secondary">
+    <div className="flex-1 bg-card/50 rounded-lg p-2 flex items-center justify-center gap-1 border-2 border-dashed border-secondary min-h-[140px]">
       {hand.length > 0 ? (
         hand.map((card, index) => (
           <div
