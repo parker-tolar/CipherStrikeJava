@@ -12,3 +12,15 @@ export interface CardData {
   imageUrl: string;
   aiHint?: string;
 }
+
+export interface PlayerData {
+    id: string;
+    name: string;
+    isHuman: boolean;
+    health: number;
+    energy: number;
+    status: string;
+    hand: CardData[];
+    slots: { [key: string]: CardData | null };
+    color: string;
+}

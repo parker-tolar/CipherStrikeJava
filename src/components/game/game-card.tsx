@@ -3,21 +3,34 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/componen
 import { Badge } from '@/components/ui/badge';
 import type { CardData } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { Swords, Shield, Cpu } from 'lucide-react';
+import { Swords, Shield, Zap } from 'lucide-react';
 
 interface GameCardProps {
   card: CardData;
   isDraggable: boolean;
+  isFaceDown?: boolean;
   className?: string;
 }
 
-export function GameCard({ card, isDraggable, className }: GameCardProps) {
+export function GameCard({ card, isDraggable, isFaceDown = false, className }: GameCardProps) {
   const handleDragStart = (e: React.DragEvent<HTMLDivElement>) => {
     e.dataTransfer.setData('cardId', card.id);
   };
   
   const categoryColor = 
     card.type === 'Character' ? 'bg-accent/80' : 'bg-secondary';
+
+  if (isFaceDown) {
+    return (
+        <div className="w-[150px] aspect-[3/4] bg-card border-2 border-primary/50 rounded-lg flex items-center justify-center perspective">
+            <div className="w-full h-full relative preserve-3d">
+                <div className="absolute w-full h-full backface-hidden flex items-center justify-center rounded-lg bg-secondary border-2 border-primary">
+                     <Zap className="w-10 h-10 text-primary animate-pulse" />
+                </div>
+            </div>
+        </div>
+    );
+  }
 
 
   return (
