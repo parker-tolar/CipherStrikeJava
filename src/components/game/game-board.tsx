@@ -47,7 +47,7 @@ export function GameBoard({ players, onSelectCard, onSelectSlot, selectedCardId 
                     <div 
                         key={player.id}
                         className={cn(
-                          'flex z-10', 
+                          'flex z-10 p-2', 
                           gridPositionClasses[position],
                           playerAlignmentClasses[position]
                         )}
