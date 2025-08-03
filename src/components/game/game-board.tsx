@@ -12,7 +12,10 @@ interface GameBoardProps {
 }
 
 const Diamond = ({ className, children }: { className?: string, children?: React.ReactNode }) => (
-    <div className={cn('diamond bg-secondary/20 border-2 border-dashed border-secondary/50 flex items-center justify-center', className)}>
+    <div className={cn(
+      'diamond bg-secondary/20 border-2 border-dashed border-cyan-700/50 flex items-center justify-center bg-cyan-400/10 hover:ring-2 hover:ring-cyan-500 transition-all', 
+      className
+    )}>
         {children && <div className="text-muted-foreground font-headline text-xs">{children}</div>}
     </div>
 );

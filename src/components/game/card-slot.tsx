@@ -22,7 +22,7 @@ export function CardSlot({ id, card, onClick, isEnemySlot = false, isSelectable 
       id={id}
       onClick={onClick}
       className={cn(
-        'w-full h-full min-h-[133px] aspect-[3/4] rounded-lg border-2 border-dashed transition-all duration-300 flex items-center justify-center',
+        'w-[100px] h-[133px] rounded-lg border-2 border-dashed transition-all duration-300 flex items-center justify-center',
         isEnemySlot ? 'border-destructive/50' : 'border-primary/50',
         canInteract && 'cursor-pointer border-solid bg-primary/10 scale-105 shadow-[0_0_15px_rgba(125,249,255,0.5)] hover:bg-primary/20',
         card && 'border-solid'
