@@ -16,7 +16,7 @@ const initialPlayers: PlayerData[] = [
     health: 30,
     energy: 10,
     status: "online",
-    hand: INITIAL_CARDS.slice(0, 5),
+    hand: INITIAL_CARDS.slice(0, 3),
     slots: {
       "slot-1": null,
       "slot-2": null,
@@ -31,7 +31,7 @@ const initialPlayers: PlayerData[] = [
     health: 30,
     energy: 10,
     status: "online",
-    hand: [],
+    hand: [INITIAL_CARDS[3]],
     slots: {
       "slot-1": INITIAL_CARDS[5],
       "slot-2": null,
@@ -46,7 +46,7 @@ const initialPlayers: PlayerData[] = [
     health: 30,
     energy: 10,
     status: "online",
-    hand: [],
+    hand: [INITIAL_CARDS[4]],
     slots: {
       "slot-1": INITIAL_CARDS[6],
       "slot-2": null,
@@ -61,7 +61,7 @@ const initialPlayers: PlayerData[] = [
     health: 30,
     energy: 10,
     status: "online",
-    hand: [],
+    hand: [INITIAL_CARDS[2]],
     slots: {
       "slot-1": null,
       "slot-2": null,
@@ -75,22 +75,35 @@ const initialPlayers: PlayerData[] = [
 export default function Home() {
   const { toast } = useToast();
   const [players, setPlayers] = useState<PlayerData[]>(initialPlayers);
+  const [selectedCard, setSelectedCard] = useState<{cardId: string, playerId: string} | null>(null);
 
-  const handleDropCard = (cardId: string, slotId: string, playerId: string) => {
+  const handleSelectCard = (cardId: string, playerId: string) => {
+    const player = players.find(p => p.id === playerId);
+    if (player && player.isHuman) {
+      setSelectedCard({ cardId, playerId });
+    }
+  };
+
+  const handleSelectSlot = (slotId: string, playerId: string) => {
+    if (!selectedCard || selectedCard.playerId !== playerId) return;
+
     let cardName = 'Card';
     setPlayers(prevPlayers => {
         const newPlayers = [...prevPlayers];
-        const playerIndex = newPlayers.findIndex(p => p.id === playerId);
+        const playerIndex = newPlayers.findIndex(p => p.id === selectedCard.playerId);
         if (playerIndex === -1) return prevPlayers;
 
         const player = newPlayers[playerIndex];
-        const card = player.hand.find(c => c.id === cardId);
+        const card = player.hand.find(c => c.id === selectedCard.cardId);
 
-        if (!card || player.slots[slotId]) return prevPlayers;
+        if (!card || player.slots[slotId]) {
+            setSelectedCard(null);
+            return prevPlayers;
+        };
 
         cardName = card.name;
 
-        const newHand = player.hand.filter(c => c.id !== cardId);
+        const newHand = player.hand.filter(c => c.id !== selectedCard.cardId);
         const newSlots = { ...player.slots, [slotId]: card };
 
         newPlayers[playerIndex] = { ...player, hand: newHand, slots: newSlots };
@@ -102,6 +115,7 @@ export default function Home() {
         title: "Card Placed",
         description: `${cardName} has been deployed.`,
     });
+    setSelectedCard(null);
   };
 
   return (
@@ -112,7 +126,9 @@ export default function Home() {
            <main className="flex-1 p-2 md:p-4 lg:p-6 overflow-y-auto">
              <GameBoard
                 players={players}
-                onDropCard={handleDropCard}
+                onSelectCard={handleSelectCard}
+                onSelectSlot={handleSelectSlot}
+                selectedCardId={selectedCard?.cardId ?? null}
             />
           </main>
         </div>

@@ -7,15 +7,14 @@ import { Swords, Shield, Zap } from 'lucide-react';
 
 interface GameCardProps {
   card: CardData;
-  isDraggable: boolean;
+  isPlayable: boolean;
+  onSelect?: () => void;
+  isSelected?: boolean;
   isFaceDown?: boolean;
   className?: string;
 }
 
-export function GameCard({ card, isDraggable, isFaceDown = false, className }: GameCardProps) {
-  const handleDragStart = (e: React.DragEvent<HTMLDivElement>) => {
-    e.dataTransfer.setData('cardId', card.id);
-  };
+export function GameCard({ card, isPlayable, onSelect, isSelected = false, isFaceDown = false, className }: GameCardProps) {
   
   const categoryColor = 
     card.type === 'Character' ? 'bg-accent/80' : 'bg-secondary';
@@ -32,15 +31,14 @@ export function GameCard({ card, isDraggable, isFaceDown = false, className }: G
     );
   }
 
-
   return (
     <Card
-      draggable={isDraggable}
-      onDragStart={handleDragStart}
+      onClick={onSelect}
       className={cn(
         'w-[150px] aspect-[3/4] flex flex-col relative overflow-hidden transition-all duration-300 border-2 border-primary/20',
         'shadow-[0_0_2px_hsl(var(--primary)/0.5),_0_0_5px_hsl(var(--primary)/0.5),_0_0_10px_hsl(var(--primary)/0.3)]',
-        isDraggable && 'cursor-grab hover:scale-105 hover:shadow-[0_0_5px_hsl(var(--primary)),_0_0_15px_hsl(var(--primary)),_0_0_25px_hsl(var(--primary)/0.8)]',
+        isPlayable && 'cursor-pointer hover:scale-105 hover:shadow-[0_0_5px_hsl(var(--primary)),_0_0_15px_hsl(var(--primary)),_0_0_25px_hsl(var(--primary)/0.8)]',
+        isSelected && 'ring-4 ring-primary shadow-[0_0_15px_hsl(var(--primary)),_0_0_30px_hsl(var(--primary))] scale-105',
         className
       )}
     >

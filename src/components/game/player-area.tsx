@@ -7,7 +7,9 @@ import { Badge } from '../ui/badge';
 
 interface PlayerAreaProps {
   player: PlayerData;
-  onDropCard: (cardId: string, slotId: string, playerId: string) => void;
+  onSelectCard: (cardId: string, playerId: string) => void;
+  onSelectSlot: (slotId: string, playerId: string) => void;
+  selectedCardId: string | null;
   position: 'player-one' | 'player-two' | 'player-three' | 'player-four';
 }
 
@@ -18,7 +20,7 @@ const positionClasses = {
     'player-four': 'items-end justify-start text-left', // Bottom-right
 };
 
-export function PlayerArea({ player, onDropCard, position }: PlayerAreaProps) {
+export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId, position }: PlayerAreaProps) {
     const isTop = position === 'player-two' || 'player-three';
     const isLeft = position === 'player-one' || 'player-two';
     
@@ -55,7 +57,12 @@ export function PlayerArea({ player, onDropCard, position }: PlayerAreaProps) {
         {/* Hand and Slots */}
         <div className="flex-1 flex gap-4" style={layoutStyle}>
             {/* Player Hand */}
-            <PlayerHand hand={player.hand} isHuman={player.isHuman}/>
+            <PlayerHand 
+                hand={player.hand} 
+                isHuman={player.isHuman}
+                onSelectCard={(cardId) => onSelectCard(cardId, player.id)}
+                selectedCardId={selectedCardId}
+            />
 
             {/* Card Slots */}
             <div className="grid grid-cols-3 gap-2 flex-1">
@@ -64,8 +71,9 @@ export function PlayerArea({ player, onDropCard, position }: PlayerAreaProps) {
                         key={id} 
                         id={id} 
                         card={card} 
-                        onDrop={(cardId) => onDropCard(cardId, id, player.id)}
+                        onClick={() => onSelectSlot(id, player.id)}
                         isEnemySlot={!player.isHuman}
+                        isSelectable={!!selectedCardId && player.isHuman}
                     />
                 ))}
             </div>

@@ -5,10 +5,12 @@ import { Button } from '@/components/ui/button';
 
 interface GameBoardProps {
   players: PlayerData[];
-  onDropCard: (cardId: string, slotId: string, playerId: string) => void;
+  onSelectCard: (cardId: string, playerId: string) => void;
+  onSelectSlot: (slotId: string, playerId: string) => void;
+  selectedCardId: string | null;
 }
 
-export function GameBoard({ players, onDropCard }: GameBoardProps) {
+export function GameBoard({ players, onSelectCard, onSelectSlot, selectedCardId }: GameBoardProps) {
   const getGridArea = (index: number) => {
     const areas = ['player-one', 'player-two', 'player-three', 'player-four'];
     return areas[index];
@@ -31,7 +33,9 @@ export function GameBoard({ players, onDropCard }: GameBoardProps) {
         <div key={player.id} style={{ gridArea: getGridArea(index) }}>
           <PlayerArea
             player={player}
-            onDropCard={onDropCard}
+            onSelectCard={onSelectCard}
+            onSelectSlot={onSelectSlot}
+            selectedCardId={selectedCardId}
             position={getGridArea(index) as any}
           />
         </div>
