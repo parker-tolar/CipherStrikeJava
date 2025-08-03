@@ -3,11 +3,9 @@
 import { useState } from "react";
 import { GameBoard } from "@/components/game/game-board";
 import AppSidebar from "@/components/app-sidebar";
-import { type CardData, type PlayerData } from "@/lib/types";
+import { type PlayerData } from "@/lib/types";
 import { INITIAL_CARDS } from "@/lib/initial-cards";
 import { SidebarProvider } from "@/components/ui/sidebar";
-import { Button } from "@/components/ui/button";
-import { Swords } from "lucide-react";
 
 const initialPlayers: PlayerData[] = [
   {
@@ -119,16 +117,10 @@ export default function Home() {
         return newPlayers;
     });
   };
-  
-  const handleEndTurn = () => {
-    console.log("Turn ended");
-    // Future game logic here
-  };
-
 
   return (
-    <SidebarProvider defaultOpen={false}>
-       <div className="flex h-screen w-full bg-background text-foreground">
+    <SidebarProvider>
+      <div className="flex h-screen w-full bg-background text-foreground">
         <AppSidebar />
         <main className="flex-1 relative overflow-hidden">
             <GameBoard
@@ -137,12 +129,6 @@ export default function Home() {
               onSelectSlot={handleSelectSlot}
               selectedCardId={selectedCard?.cardId ?? null}
             />
-            <div className="absolute bottom-4 right-4 z-20">
-              <Button onClick={handleEndTurn} className="font-headline">
-                <Swords className="mr-2 h-4 w-4" />
-                End Turn
-              </Button>
-            </div>
         </main>
       </div>
     </SidebarProvider>

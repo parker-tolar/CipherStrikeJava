@@ -1,6 +1,8 @@
 import type { PlayerData } from '@/lib/types';
 import { PlayerArea } from './player-area';
 import { cn } from '@/lib/utils';
+import { Button } from '../ui/button';
+import { Swords } from 'lucide-react';
 
 interface GameBoardProps {
   players: PlayerData[];
@@ -15,72 +17,67 @@ const Diamond = ({ className, children }: { className?: string, children?: React
     </div>
 );
 
+const Hud = ({ className }: { className?: string }) => (
+    <div className={cn('clip-trapezoid bg-secondary/20 border-2 border-dashed border-secondary/50', className)}></div>
+);
+
 export function GameBoard({ players, onSelectCard, onSelectSlot, selectedCardId }: GameBoardProps) {
-  const playerPositions: ('bottom-left' | 'top-left' | 'top-right' | 'bottom-right')[] = [
-    'bottom-left', // Main player
-    'top-left',
-    'top-right',
-    'bottom-right',
-  ];
-  
-  const gridPositionClasses = {
-    'bottom-left': 'col-start-1 row-start-4 col-span-2 row-span-2',
-    'top-left': 'col-start-1 row-start-1 col-span-2 row-span-2',
-    'top-right': 'col-start-4 row-start-1 col-span-2 row-span-2',
-    'bottom-right': 'col-start-4 row-start-4 col-span-2 row-span-2',
+  const [player1, player2, player3, player4] = players;
+
+  const handleEndTurn = () => {
+    console.log("Turn ended");
+    // Future game logic here
   };
-  
-  const playerAlignmentClasses = {
-    'bottom-left': 'justify-start items-end',
-    'top-left': 'justify-start items-start',
-    'top-right': 'justify-end items-start',
-    'bottom-right': 'justify-end items-end',
-  }
 
   return (
-     <div className="w-full h-full p-4">
-        <div className="grid grid-cols-5 grid-rows-5 w-full h-full gap-2 relative">
+    <div className="w-full h-full p-4">
+        <div className="grid grid-cols-7 grid-rows-7 w-full h-full gap-2 relative">
             {/* Player Areas */}
-            {players.map((player, index) => {
-                const position = playerPositions[index];
-                return (
-                    <div 
-                        key={player.id}
-                        className={cn(
-                          'flex z-10 p-2', 
-                          gridPositionClasses[position],
-                          playerAlignmentClasses[position]
-                        )}
-                    >
-                        <PlayerArea 
-                            player={player} 
-                            onSelectCard={onSelectCard} 
-                            onSelectSlot={onSelectSlot} 
-                            selectedCardId={selectedCardId} 
-                            position={position}
-                        />
-                    </div>
-                )
-            })}
-            
-            {/* Minion paths */}
-            <div className="col-start-2 row-start-2 flex items-center justify-center"><Diamond className="w-12 h-12" /></div>
-            <div className="col-start-2 row-start-4 flex items-center justify-center"><Diamond className="w-12 h-12" /></div>
-            <div className="col-start-4 row-start-2 flex items-center justify-center"><Diamond className="w-12 h-12" /></div>
-            <div className="col-start-4 row-start-4 flex items-center justify-center"><Diamond className="w-12 h-12" /></div>
-            
-            <div className="col-start-3 row-start-2 flex items-center justify-center"><Diamond className="w-12 h-12" /></div>
-            <div className="col-start-2 row-start-3 flex items-center justify-center"><Diamond className="w-12 h-12" /></div>
-            <div className="col-start-4 row-start-3 flex items-center justify-center"><Diamond className="w-12 h-12" /></div>
-            <div className="col-start-3 row-start-4 flex items-center justify-center"><Diamond className="w-12 h-12" /></div>
+            <div className="col-start-1 row-start-1 col-span-2 row-span-2">
+                <PlayerArea player={player2} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} position="top-left" />
+            </div>
+            <div className="col-start-6 row-start-1 col-span-2 row-span-2">
+                <PlayerArea player={player3} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} position="top-right" />
+            </div>
+            <div className="col-start-1 row-start-6 col-span-2 row-span-2">
+                 <PlayerArea player={player1} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} position="bottom-left" />
+            </div>
+            <div className="col-start-6 row-start-6 col-span-2 row-span-2">
+                 <PlayerArea player={player4} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} position="bottom-right" />
+            </div>
+
+             {/* Top and Bottom HUDs */}
+            <div className="col-start-3 row-start-1 col-span-3 flex items-center justify-center">
+                <Hud className="w-full h-16" />
+            </div>
+            <div className="col-start-3 row-start-7 col-span-3 flex items-center justify-center">
+                <Hud className="w-full h-16" />
+            </div>
+
+            {/* Minion Paths (Enemy Slots) */}
+            <div className="col-start-4 row-start-2 flex items-center justify-center"><Diamond className="w-16 h-16" /></div>
+            <div className="col-start-2 row-start-4 flex items-center justify-center"><Diamond className="w-16 h-16" /></div>
+            <div className="col-start-6 row-start-4 flex items-center justify-center"><Diamond className="w-16 h-16" /></div>
+            <div className="col-start-4 row-start-6 flex items-center justify-center"><Diamond className="w-16 h-16" /></div>
+
+            <div className="col-start-3 row-start-3 flex items-center justify-center"><Diamond className="w-16 h-16" /></div>
+            <div className="col-start-5 row-start-3 flex items-center justify-center"><Diamond className="w-16 h-16" /></div>
+            <div className="col-start-3 row-start-5 flex items-center justify-center"><Diamond className="w-16 h-16" /></div>
+            <div className="col-start-5 row-start-5 flex items-center justify-center"><Diamond className="w-16 h-16" /></div>
             
             {/* Center Spawn */}
-            <div className="col-start-3 row-start-3 flex items-center justify-center">
+            <div className="col-start-4 row-start-4 flex items-center justify-center">
                 <Diamond className="w-24 h-24 bg-primary/10 border-primary/50">
                     Spawn
                 </Diamond>
             </div>
         </div>
-     </div>
+        <div className="absolute bottom-4 right-4 z-20">
+          <Button onClick={handleEndTurn} className="font-headline">
+            <Swords className="mr-2 h-4 w-4" />
+            End Turn
+          </Button>
+        </div>
+    </div>
   );
 }
