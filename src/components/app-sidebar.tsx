@@ -35,20 +35,20 @@ export default function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <Link href="/" passHref>
-              <SidebarMenuButton asChild isActive={pathname === '/'}>
+              <SidebarMenuButton asChild isActive={pathname === '/'} tooltip="Game Board">
                 <span>
                   <Gamepad2 />
-                  Game Board
+                  <span>Game Board</span>
                 </span>
               </SidebarMenuButton>
             </Link>
           </SidebarMenuItem>
           <SidebarMenuItem>
             <Link href="/collection" passHref>
-              <SidebarMenuButton asChild isActive={pathname === '/collection'}>
+              <SidebarMenuButton asChild isActive={pathname === '/collection'} tooltip="Card Collection">
                 <span>
                   <Layers3 />
-                  Card Collection
+                  <span>Card Collection</span>
                 </span>
               </SidebarMenuButton>
             </Link>
@@ -58,9 +58,9 @@ export default function AppSidebar() {
       <SidebarFooter>
          <SidebarMenu>
           <SidebarMenuItem>
-             <SidebarMenuButton>
+             <SidebarMenuButton tooltip="Settings">
                <Settings />
-              Settings
+               <span>Settings</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
