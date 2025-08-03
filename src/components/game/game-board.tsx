@@ -1,7 +1,5 @@
 import { PlayerArea } from './player-area';
 import type { PlayerData, CardData } from '@/lib/types';
-import { Swords } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 
 interface GameBoardProps {
   players: PlayerData[];
