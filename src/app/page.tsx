@@ -77,6 +77,7 @@ export default function Home() {
   const [players, setPlayers] = useState<PlayerData[]>(initialPlayers);
 
   const handleDropCard = (cardId: string, slotId: string, playerId: string) => {
+    let cardName = 'Card';
     setPlayers(prevPlayers => {
         const newPlayers = [...prevPlayers];
         const playerIndex = newPlayers.findIndex(p => p.id === playerId);
@@ -87,19 +88,21 @@ export default function Home() {
 
         if (!card || player.slots[slotId]) return prevPlayers;
 
+        cardName = card.name;
+
         const newHand = player.hand.filter(c => c.id !== cardId);
         const newSlots = { ...player.slots, [slotId]: card };
 
         newPlayers[playerIndex] = { ...player, hand: newHand, slots: newSlots };
-
-        toast({
-            title: "Card Placed",
-            description: `${card.name} has been deployed.`,
-        });
-
+        
         return newPlayers;
     });
-};
+
+    toast({
+        title: "Card Placed",
+        description: `${cardName} has been deployed.`,
+    });
+  };
 
   return (
     <SidebarProvider defaultOpen={false}>
