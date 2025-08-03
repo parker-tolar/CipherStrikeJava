@@ -25,7 +25,7 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
   const handAndSlotsOrder = position.includes('top') ? 'flex-col-reverse' : 'flex-col';
 
   return (
-    <div className={cn("flex gap-4", layoutClasses[position])}>
+    <div className={cn("flex items-center gap-4", layoutClasses[position])}>
       {/* Cipher and Stats */}
       <div className={cn("flex flex-col items-center gap-2", isLeft ? 'order-first' : 'order-last')}>
         <div className="w-20 h-20 rounded-full bg-secondary border-2 border-primary flex items-center justify-center">
@@ -46,7 +46,7 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
       
       {/* Hand and Slots */}
       <div className={cn("flex gap-2", handAndSlotsOrder)}>
-          <div className="grid grid-cols-3 gap-1">
+          <div className="grid grid-cols-3 gap-1 min-w-[312px]">
               {Object.entries(player.slots).map(([id, card]) => (
                   <CardSlot
                       key={id}

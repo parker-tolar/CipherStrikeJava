@@ -17,10 +17,10 @@ const playerPositions: ('top-left' | 'top-right' | 'bottom-left' | 'bottom-right
 ];
 
 const gridPositions = {
-    'bottom-left': 'col-start-1 row-start-5',
-    'top-left': 'col-start-1 row-start-1',
-    'top-right': 'col-start-5 row-start-1',
-    'bottom-right': 'col-start-5 row-start-5',
+    'bottom-left': 'col-start-1 row-start-4 col-span-2 row-span-2',
+    'top-left': 'col-start-1 row-start-1 col-span-2 row-span-2',
+    'top-right': 'col-start-4 row-start-1 col-span-2 row-span-2',
+    'bottom-right': 'col-start-4 row-start-4 col-span-2 row-span-2',
 };
 
 const Diamond = ({ className, children }: { className?: string, children?: React.ReactNode }) => (
