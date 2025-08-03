@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { GameBoard } from "@/components/game/game-board";
 import AppSidebar from "@/components/app-sidebar";
-import { useToast } from "@/hooks/use-toast";
 import { type CardData, type PlayerData } from "@/lib/types";
 import { INITIAL_CARDS } from "@/lib/initial-cards";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
@@ -77,7 +76,6 @@ const initialPlayers: PlayerData[] = [
 export default function Home() {
   const [players, setPlayers] = useState<PlayerData[]>(initialPlayers);
   const [selectedCard, setSelectedCard] = useState<{cardId: string, playerId: string} | null>(null);
-  const { toast } = useToast();
 
   const handleSelectCard = (cardId: string, playerId: string) => {
     const player = players.find(p => p.id === playerId);
@@ -118,11 +116,6 @@ export default function Home() {
         
         setSelectedCard(null);
         
-        toast({
-          title: "Card Played!",
-          description: `${cardToPlace.name} has been deployed.`,
-        });
-
         return newPlayers;
     });
   };
@@ -145,7 +138,7 @@ export default function Home() {
                 onSelectSlot={handleSelectSlot}
                 selectedCardId={selectedCard?.cardId ?? null}
             />
-             <div className="absolute bottom-4 right-4 z-10">
+             <div className="absolute bottom-4 right-4 z-20">
                 <Button onClick={handleEndTurn} className="font-headline">
                   <Swords className="mr-2 h-4 w-4" />
                   End Turn

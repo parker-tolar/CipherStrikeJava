@@ -9,20 +9,6 @@ interface GameBoardProps {
   selectedCardId: string | null;
 }
 
-const positions = {
-    'bottom-left': 'col-start-1 row-start-4 col-span-2 row-span-2',
-    'top-left': 'col-start-1 row-start-1 col-span-2 row-span-2',
-    'top-right': 'col-start-4 row-start-1 col-span-2 row-span-2',
-    'bottom-right': 'col-start-4 row-start-4 col-span-2 row-span-2',
-};
-
-const playerAlignments = {
-    'bottom-left': 'justify-start items-end',
-    'top-left': 'justify-start items-start',
-    'top-right': 'justify-end items-start',
-    'bottom-right': 'justify-end items-end',
-}
-
 const Diamond = ({ className, children }: { className?: string, children?: React.ReactNode }) => (
     <div className={cn('diamond bg-secondary/20 border-2 border-dashed border-secondary/50 flex items-center justify-center', className)}>
         {children && <div className="text-muted-foreground font-headline text-xs">{children}</div>}
@@ -30,12 +16,26 @@ const Diamond = ({ className, children }: { className?: string, children?: React
 );
 
 export function GameBoard({ players, onSelectCard, onSelectSlot, selectedCardId }: GameBoardProps) {
-  const playerPositions: ('top-left' | 'top-right' | 'bottom-left' | 'bottom-right')[] = [
+  const playerPositions: ('bottom-left' | 'top-left' | 'top-right' | 'bottom-right')[] = [
     'bottom-left', // Main player
     'top-left',
     'top-right',
     'bottom-right',
   ];
+  
+  const gridPositionClasses = {
+    'bottom-left': 'col-start-1 row-start-4 col-span-2 row-span-2',
+    'top-left': 'col-start-1 row-start-1 col-span-2 row-span-2',
+    'top-right': 'col-start-4 row-start-1 col-span-2 row-span-2',
+    'bottom-right': 'col-start-4 row-start-4 col-span-2 row-span-2',
+  };
+  
+  const playerAlignmentClasses = {
+    'bottom-left': 'justify-start items-end',
+    'top-left': 'justify-start items-start',
+    'top-right': 'justify-end items-start',
+    'bottom-right': 'justify-end items-end',
+  }
 
   return (
      <div className="w-full h-full p-4">
@@ -46,7 +46,10 @@ export function GameBoard({ players, onSelectCard, onSelectSlot, selectedCardId 
                 return (
                     <div 
                         key={player.id}
-                        className={cn('flex', positions[position], playerAlignments[position]
+                        className={cn(
+                          'flex z-10', 
+                          gridPositionClasses[position],
+                          playerAlignmentClasses[position]
                         )}
                     >
                         <PlayerArea 

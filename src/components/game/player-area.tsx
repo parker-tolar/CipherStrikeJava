@@ -1,7 +1,7 @@
 import type { PlayerData } from '@/lib/types';
 import { PlayerHand } from './player-hand';
 import { CardSlot } from './card-slot';
-import { User, Heart, Zap, Shield } from 'lucide-react';
+import { User, Heart, Zap } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface PlayerAreaProps {
