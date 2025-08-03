@@ -9,19 +9,19 @@ interface GameBoardProps {
   selectedCardId: string | null;
 }
 
-const playerPositions: ('top-left' | 'top-right' | 'bottom-left' | 'bottom-right')[] = [
-    'bottom-left', // Main player
-    'top-left',
-    'top-right',
-    'bottom-right',
-];
-
-const gridPositions = {
+const positions = {
     'bottom-left': 'col-start-1 row-start-4 col-span-2 row-span-2',
     'top-left': 'col-start-1 row-start-1 col-span-2 row-span-2',
     'top-right': 'col-start-4 row-start-1 col-span-2 row-span-2',
     'bottom-right': 'col-start-4 row-start-4 col-span-2 row-span-2',
 };
+
+const playerAlignments = {
+    'bottom-left': 'justify-start items-end',
+    'top-left': 'justify-start items-start',
+    'top-right': 'justify-end items-start',
+    'bottom-right': 'justify-end items-end',
+}
 
 const Diamond = ({ className, children }: { className?: string, children?: React.ReactNode }) => (
     <div className={cn('diamond bg-secondary/20 border-2 border-dashed border-secondary/50 flex items-center justify-center', className)}>
@@ -30,19 +30,23 @@ const Diamond = ({ className, children }: { className?: string, children?: React
 );
 
 export function GameBoard({ players, onSelectCard, onSelectSlot, selectedCardId }: GameBoardProps) {
+  const playerPositions: ('top-left' | 'top-right' | 'bottom-left' | 'bottom-right')[] = [
+    'bottom-left', // Main player
+    'top-left',
+    'top-right',
+    'bottom-right',
+  ];
 
   return (
      <div className="w-full h-full p-4">
-        <div className="grid grid-cols-5 grid-rows-5 w-full h-full gap-2">
+        <div className="grid grid-cols-5 grid-rows-5 w-full h-full gap-2 relative">
             {/* Player Areas */}
             {players.map((player, index) => {
                 const position = playerPositions[index];
                 return (
                     <div 
                         key={player.id}
-                        className={cn('flex', gridPositions[position], 
-                          position.includes('right') ? 'justify-end' : 'justify-start',
-                          position.includes('top') ? 'items-start' : 'items-end'
+                        className={cn('flex', positions[position], playerAlignments[position]
                         )}
                     >
                         <PlayerArea 
