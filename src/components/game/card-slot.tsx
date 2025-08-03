@@ -24,9 +24,9 @@ export function CardSlot({ id, card, onClick, isEnemySlot = false, isSelectable 
       className={cn(
         'w-[100px] h-[133px] rounded-lg transition-all duration-300 flex items-center justify-center',
         !card && 'border-2 border-transparent',
-        isEnemySlot ? 'border-destructive/50' : 'border-primary/50',
-        canInteract && 'cursor-pointer border-solid bg-primary/10 scale-105 shadow-[0_0_15px_rgba(125,249,255,0.5)] hover:bg-primary/20',
-        card && 'border-solid'
+        isEnemySlot && 'border-destructive/50',
+        card && 'border-solid border-primary/50',
+        canInteract && 'cursor-pointer border-solid bg-primary/10 scale-105 shadow-[0_0_15px_rgba(125,249,255,0.5)] hover:bg-primary/20'
       )}
     >
       {card ? (
