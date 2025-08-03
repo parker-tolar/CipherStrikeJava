@@ -77,6 +77,7 @@ const initialPlayers: PlayerData[] = [
 export default function Home() {
   const [players, setPlayers] = useState<PlayerData[]>(initialPlayers);
   const [selectedCard, setSelectedCard] = useState<{cardId: string, playerId: string} | null>(null);
+  const { toast } = useToast();
 
   const handleSelectCard = (cardId: string, playerId: string) => {
     const player = players.find(p => p.id === playerId);
@@ -116,6 +117,12 @@ export default function Home() {
         newPlayers[playerIndex] = { ...player, hand: newHand, slots: newSlots };
         
         setSelectedCard(null);
+        
+        toast({
+          title: "Card Played!",
+          description: `${cardToPlace.name} has been deployed.`,
+        });
+
         return newPlayers;
     });
   };

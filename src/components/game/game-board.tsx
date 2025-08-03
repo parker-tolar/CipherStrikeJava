@@ -1,5 +1,5 @@
 import { PlayerArea } from './player-area';
-import type { PlayerData, CardData } from '@/lib/types';
+import type { PlayerData } from '@/lib/types';
 
 interface GameBoardProps {
   players: PlayerData[];
