@@ -1,9 +1,20 @@
 // @/lib/cipher-ability-resolver.ts
 'use server';
 
-import type { GameState } from '@/lib/types';
+import type { GameState, GameCardData, PlayerState } from '@/lib/types';
 import { cipherCards } from '@/lib/card-data/cipher-cards';
 import { cloneDeep } from 'lodash';
+
+/**
+ * Draws a specified number of cards from a player's deck to their hand.
+ * This is a helper function and does not modify the state directly, but returns the new hand and deck.
+ */
+function drawCards(player: PlayerState, amount: number): { hand: GameCardData[], deck: GameCardData[] } {
+    const newCards = player.deck.slice(0, amount);
+    const remainingDeck = player.deck.slice(amount);
+    const newHand = [...player.hand, ...newCards];
+    return { hand: newHand, deck: remainingDeck };
+}
 
 interface CipherAbilityContext {
   playerId: string;
@@ -11,6 +22,7 @@ interface CipherAbilityContext {
   abilityIndex: number;
   gameState: GameState;
   targetId?: string;
+  recursionCount?: number; // Guard against infinite loops
 }
 
 export async function resolveCipherAbility({
@@ -18,7 +30,8 @@ export async function resolveCipherAbility({
   isAscended,
   abilityIndex,
   gameState,
-  targetId
+  targetId,
+  recursionCount = 0
 }: CipherAbilityContext): Promise<GameState> {
   const state = cloneDeep(gameState);
   const player = state.players.find(p => p.id === playerId);
@@ -29,95 +42,150 @@ export async function resolveCipherAbility({
 
   const cardFace = isAscended ? cipherData.back : cipherData.front;
   
-  if (player.cipherAbilityUsed) return state;
+  if (player.cipherAbilityUsed && recursionCount === 0) return state;
 
-  player.cipherAbilityUsed = true;
+  if (recursionCount === 0) {
+    player.cipherAbilityUsed = true;
+  }
   
   switch (cardFace.name) {
     case 'Ixital, the Chronobeast':
     case 'Ixital, Ascended':
-      if (abilityIndex === 1) { // Move minions back
-        const distance = isAscended ? 3 : 3;
-        state.minions = state.minions.map(minion => ({
-          ...minion,
-          positionIndex: Math.max(0, minion.positionIndex - distance)
-        }));
-      }
-      if (abilityIndex === 2) { // Damage veil/titan
-        if(state.veilIntegrity > 0) {
-            state.veilIntegrity -= isAscended ? 15 : 12;
-        } else {
-            state.titanHP -= isAscended ? 15 : 12;
+        if(abilityIndex === 0) { // +1/+2: Deck peek and draw
+            const drawAmount = isAscended ? 2 : 1;
+            // Note: Peek/reorder logic is not implemented yet, just drawing.
+            const { hand, deck } = drawCards(player, drawAmount);
+            player.hand = hand;
+            player.deck = deck;
+        } else if (abilityIndex === 1) { // -3/-4: Move minions back
+            const distance = isAscended ? 4 : 3;
+            state.minions = state.minions.map(minion => ({
+                ...minion,
+                positionIndex: Math.max(0, minion.positionIndex - distance)
+            }));
+        } else if (abilityIndex === 2) { // -10: Damage veil/titan with coin flip repeat
+            const damage = isAscended ? 15 : 12;
+            if(state.veilIntegrity > 0) {
+                state.veilIntegrity = Math.max(0, state.veilIntegrity - damage);
+            } else {
+                state.titanHP = Math.max(0, state.titanHP - damage);
+            }
+
+            // Coin flip for repeat
+            const flip = Math.random();
+            if (flip > 0.5 && recursionCount < 2) {
+                // Repeat this ability
+                return resolveCipherAbility({ playerId, isAscended, abilityIndex, gameState: state, targetId, recursionCount: recursionCount + 1 });
+            }
         }
-      }
-      break;
+        break;
 
     case 'Wesnik, Greenhouse Sentry':
-      if (abilityIndex === 0) { // +2: Deal 2 damage to a minion or titan
-        if (targetId) {
-          const targetMinion = state.minions.find(m => m.id === targetId);
-          if (targetMinion) {
-            targetMinion.hp -= 2;
-          }
-        } else {
-            // As a fallback if no target somehow, damage titan
-            state.titanHP -=2;
-        }
-      } else if (abilityIndex === 1) { // -2: Deal 3 damage to all minions
-        state.minions.forEach(minion => minion.hp -= 3);
-      } else if (abilityIndex === 2) { // -6: Paralyze 3 minions until your next turn, deal 3 damage to a titan
-        state.minions.slice(0, 3).forEach(minion => minion.paralyzed = true);
-        state.titanHP -= 3;
-      }
-      break;
-
     case 'Wesnik, Ascended':
-        if(abilityIndex === 0) { // +2: Deal 4 damage to a minion or titan
+        const wesnikDamage = isAscended ? 4 : 2;
+        const wesnikAllMinionDamage = isAscended ? 5 : 3;
+
+        if (abilityIndex === 0) { // +2: Damage target and draw
             if (targetId) {
                 const targetMinion = state.minions.find(m => m.id === targetId);
-                if (targetMinion) targetMinion.hp -= 4;
+                if (targetMinion) {
+                    targetMinion.hp -= wesnikDamage;
+                }
             } else {
-                state.titanHP -= 4;
+                state.titanHP -= wesnikDamage;
             }
-        } else if (abilityIndex === 1) { // -2: Deal 5 damage to all minions
-            state.minions.forEach(minion => minion.hp -= 5);
-        } else if (abilityIndex === 2) { // -6: Paralyze all minions, deal 3 damage to titan
-            state.minions.forEach(minion => minion.paralyzed = true);
+            const { hand, deck } = drawCards(player, 1);
+            player.hand = hand;
+            player.deck = deck;
+
+        } else if (abilityIndex === 1) { // -2: Damage all minions and draw
+            state.minions.forEach(minion => minion.hp -= wesnikAllMinionDamage);
+            const { hand, deck } = drawCards(player, 1);
+            player.hand = hand;
+            player.deck = deck;
+
+        } else if (abilityIndex === 2) { // -6: Paralyze and damage titan
+            const numToParalyze = isAscended ? state.minions.length : 3;
+            state.minions.slice(0, numToParalyze).forEach(minion => minion.paralyzed = true);
             state.titanHP -= 3;
+        } else if (abilityIndex === 3) { // -20: Ultimate
+            player.currentEE = player.eeMax;
+            const numToDraw = isAscended ? 2 : 1;
+            // Auto-cast logic not implemented, just drawing for now
+            const { hand: handBattle, deck: deckBattle } = drawCards(player, numToDraw);
+            player.hand = handBattle;
+            player.deck = deckBattle;
+            const { hand: handSurvival, deck: deckSurvival } = drawCards(player, numToDraw);
+            player.hand = handSurvival;
+            player.deck = deckSurvival;
         }
         break;
 
     case 'Urana, Pride Guardian':
     case 'Urana, Ascended':
-       if (abilityIndex === 0) {
-         let minionsHit = 0;
-         state.minions.forEach(m => {
-           if (m.hp > 0) {
-             m.hp -= isAscended ? 2 : 1;
-             minionsHit++;
-           }
-         });
-         player.corePower += minionsHit * (isAscended ? 2 : 1);
-         player.cipherHP += minionsHit * 2;
-       }
-      break;
+        if (abilityIndex === 0) { // +1/+2: Damage all minions, gain CP/HP
+            let minionsHit = 0;
+            const damage = isAscended ? 2 : 1;
+            state.minions.forEach(m => {
+                if (m.hp > 0) {
+                    m.hp -= damage;
+                    minionsHit++;
+                }
+            });
+            player.corePower += minionsHit * (isAscended ? 2 : 1);
+            player.cipherHP += minionsHit * 2;
+        } else if (abilityIndex === 1) { // -10/-20: Gain CP based on active Ciphers
+            const activeCiphers = state.players.filter(p => p.cipherHP > 0).length;
+            const cpGain = (isAscended ? 20 : 10) * activeCiphers;
+            state.corePower += cpGain;
+        } else if (abilityIndex === 2) { // -20/-40: Damage and gain CP
+            const damage = isAscended ? 20 : 10;
+            const cpGain = isAscended ? 40 : 20;
+            if(targetId) {
+                const targetMinion = state.minions.find(m => m.id === targetId);
+                if (targetMinion) targetMinion.hp -= damage;
+            } else {
+                state.titanHP -= damage;
+            }
+            state.corePower += cpGain;
+        }
+        break;
 
     case 'Orion, Starborn Phoenix':
     case 'Orion, Ascended':
-      if (abilityIndex === 1) {
-        const amount = isAscended ? 5 : 3;
-        player.currentEE = Math.min(player.eeMax, player.currentEE + amount);
-      }
-      if (abilityIndex === 2) {
-        state.titanHP -= isAscended ? 25 : 12;
-      }
-      break;
+        if(abilityIndex === 0) { // +2: Damage and coin flip for draw
+            const damage = isAscended ? 7 : 4;
+            if(targetId){
+                 const targetMinion = state.minions.find(m => m.id === targetId);
+                 if (targetMinion) targetMinion.hp -= damage;
+            } else {
+                state.titanHP -= damage;
+            }
+            if(Math.random() > 0.5) {
+                const { hand, deck } = drawCards(player, 2);
+                player.hand = hand;
+                player.deck = deck;
+            }
+        } else if (abilityIndex === 1) { // -4: Recharge EE and draw
+            const amount = isAscended ? 5 : 3;
+            player.currentEE = Math.min(player.eeMax, player.currentEE + amount);
+            const { hand, deck } = drawCards(player, 2); // 1 survival, 1 battle
+            player.hand = hand;
+            player.deck = deck;
+        } else if (abilityIndex === 2) { // -12: Damage titan and draw
+            state.titanHP -= isAscended ? 25 : 12;
+            const { hand, deck } = drawCards(player, 2); // 2 battle cards
+            player.hand = hand;
+            player.deck = deck;
+        }
+        break;
 
     default:
       console.warn(`Unknown cipher or ability: ${cardFace.name}`);
       break;
   }
   
+  // Filter out defeated minions
   state.minions = state.minions.filter(m => m.hp > 0);
 
   return state;

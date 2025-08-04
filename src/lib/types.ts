@@ -56,6 +56,7 @@ export interface PlayerState {
   corePower: number;
   status: string;
   hand: GameCardData[];
+  deck: GameCardData[];
   color: string;
   cipher: CipherCardData;
   cipherAscended: boolean;

@@ -24,6 +24,7 @@ const initialPlayers: PlayerState[] = [
     corePower: 5,
     status: "online",
     hand: greenCards.slice(0, 5),
+    deck: greenCards.slice(5),
     color: "green",
     cipher: cipherCards.find(c => c.id === 'cipher-2')!,
     cipherAscended: false,
@@ -40,6 +41,7 @@ const initialPlayers: PlayerState[] = [
     corePower: 5,
     status: "online",
     hand: redCards.slice(0, 5),
+    deck: redCards.slice(5),
     color: "red",
     cipher: cipherCards.find(c => c.id === 'cipher-4')!,
     cipherAscended: false,
@@ -56,6 +58,7 @@ const initialPlayers: PlayerState[] = [
     corePower: 5,
     status: "online",
     hand: blueCards.slice(0, 5),
+    deck: blueCards.slice(5),
     color: "blue",
     cipher: cipherCards.find(c => c.id === 'cipher-1')!,
     cipherAscended: false,
@@ -72,6 +75,7 @@ const initialPlayers: PlayerState[] = [
     corePower: 5,
     status: "online",
     hand: whiteCards.slice(0, 5),
+    deck: whiteCards.slice(5),
     color: "yellow",
     cipher: cipherCards.find(c => c.id === 'cipher-3')!,
     cipherAscended: false,
@@ -239,13 +243,17 @@ export default function Home() {
       const updatedPlayers = prevGameState.players.map(p => {
         if (p.isHuman) {
           const newEEMax = p.eeMax + 1;
-          const newCard = ALL_CARDS[Math.floor(Math.random() * ALL_CARDS.length)];
+           // Draw a card from the player's deck
+          const [newCard, ...remainingDeck] = p.deck;
+          const newHand = newCard ? [...p.hand, newCard] : p.hand;
+
           return {
             ...p,
             eeMax: newEEMax,
             currentEE: newEEMax, // Refill EE
             cipherAbilityUsed: false, // Reset ability usage
-            hand: [...p.hand, { ...newCard, id: crypto.randomUUID() }]
+            hand: newHand,
+            deck: remainingDeck,
           };
         }
         return p;
