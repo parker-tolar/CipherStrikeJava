@@ -63,7 +63,8 @@ export interface MinionState {
     id: string;
     hp: number;
     maxHp: number;
-    slotId: string;
+    ownerId: string;
+    positionIndex: number;
 }
 
 export interface GameState {

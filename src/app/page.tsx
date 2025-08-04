@@ -74,20 +74,12 @@ const initialPlayers: PlayerState[] = [
   },
 ];
 
-const initialMinions: MinionState[] = [
-  // Player 1 (bottom-left)
-  { id: 'minion-bl-1', hp: 6, maxHp: 6, slotId: 'slot-bl-1' },
-  { id: 'minion-bl-2', hp: 12, maxHp: 12, slotId: 'slot-bl-2' },
-  // Player 2 (top-left)
-  { id: 'minion-tl-1', hp: 6, maxHp: 6, slotId: 'slot-tl-1' },
-  { id: 'minion-tl-2', hp: 12, maxHp: 12, slotId: 'slot-tl-2' },
-  // Player 3 (top-right)
-  { id: 'minion-tr-1', hp: 6, maxHp: 6, slotId: 'slot-tr-1' },
-  { id: 'minion-tr-2', hp: 12, maxHp: 12, slotId: 'slot-tr-2' },
-  // Player 4 (bottom-right)
-  { id: 'minion-br-1', hp: 6, maxHp: 6, slotId: 'slot-br-1' },
-  { id: 'minion-br-2', hp: 12, maxHp: 12, slotId: 'slot-br-2' },
-];
+// Generate initial minions for each player
+const initialMinions: MinionState[] = initialPlayers.flatMap(player => [
+  { id: crypto.randomUUID(), hp: 6, maxHp: 6, ownerId: player.id, positionIndex: 0 },
+  { id: crypto.randomUUID(), hp: 1, maxHp: 1, ownerId: player.id, positionIndex: 0 },
+]);
+
 
 const initialGameState: GameState = {
   titanHP: 100,
@@ -185,7 +177,17 @@ export default function Home() {
     // In a real game, you'd check if ALL players are ready.
     // For now, we'll just log it. The phase change will be handled by a master "End All Turns" button later.
     
-    // Logic for the end of the current player's turn
+    // This is where turn transition logic will go.
+    // 1. Check if all players are ready.
+    // 2. If so, set game phase to "TitanTurn".
+    // 3. During TitanTurn, advance all minions:
+    //    setGameState(prev => ({
+    //      ...prev,
+    //      minions: prev.minions.map(m => ({ ...m, positionIndex: m.positionIndex + 1 }))
+    //    }));
+    // 4. After minion movement/attacks, start next player turn.
+    
+    // For now, let's just handle individual player resource refresh.
     setPlayers(prevPlayers => prevPlayers.map(p => {
       if (p.id === playerId) {
         const newEEMax = p.eeMax + 1;
@@ -202,9 +204,6 @@ export default function Home() {
       return p;
     }));
     
-    // The game phase will now be advanced by a separate mechanism,
-    // once all players have indicated they are ready.
-    // For now, we stay in PlayerTurn.
   };
 
   // This is a placeholder for dropping a card on a slot

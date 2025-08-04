@@ -14,7 +14,23 @@ const Diamond = ({ className, children }: { className?: string, children?: React
     </div>
 );
 
+// Define the paths for minions for each player quadrant
+const paths = {
+  'wesnik': ['spawn', 'slot-bl-1', 'slot-bl-2', 'slot-bl-3'],     // Bottom-left
+  'orion': ['spawn', 'slot-tl-1', 'slot-tl-2', 'slot-tl-3'],     // Top-left
+  'ixital': ['spawn', 'slot-tr-1', 'slot-tr-2', 'slot-tr-3'],      // Top-right
+  'urana': ['spawn', 'slot-br-1', 'slot-br-2', 'slot-br-3'],   // Bottom-right
+};
+
 const battlefieldSlots = [
+  // Center Spawn
+  { x: 0, y: 0, id: 'spawn', isSpawn: true },
+  
+  // Bottom-left lane
+  { x: -1, y: -1, id: 'slot-bl-1' },
+  { x: -2, y: -2, id: 'slot-bl-2' },
+  { x: -3, y: -3, id: 'slot-bl-3' },
+
   // Top-left lane
   { x: -1, y: 1, id: 'slot-tl-1' },
   { x: -2, y: 2, id: 'slot-tl-2' },
@@ -25,18 +41,10 @@ const battlefieldSlots = [
   { x: 2, y: 2, id: 'slot-tr-2' },
   { x: 3, y: 3, id: 'slot-tr-3' },
 
-  // Bottom-left lane
-  { x: -1, y: -1, id: 'slot-bl-1' },
-  { x: -2, y: -2, id: 'slot-bl-2' },
-  { x: -3, y: -3, id: 'slot-bl-3' },
-
   // Bottom-right lane
   { x: 1, y: -1, id: 'slot-br-1' },
   { x: 2, y: -2, id: 'slot-br-2' },
   { x: 3, y: -3, id: 'slot-br-3' },
-  
-  // Center Spawn
-  { x: 0, y: 0, id: 'spawn', isSpawn: true },
 ];
 
 const TILE_SIZE = 5; // rem - Increased for more spacing
@@ -57,6 +65,19 @@ export function GameBoard({ players, gameState, onSelectCard, onSelectSlot, onUs
   const [player1, player2, player3, player4] = players;
   const { minions } = gameState;
   const isMobile = useIsMobile();
+
+  // Group minions by their current slot for efficient rendering
+  const minionsBySlot = minions.reduce((acc, minion) => {
+    const playerPath = paths[minion.ownerId as keyof typeof paths];
+    if (playerPath && minion.positionIndex < playerPath.length) {
+      const slotId = playerPath[minion.positionIndex];
+      if (!acc[slotId]) {
+        acc[slotId] = [];
+      }
+      acc[slotId].push(minion);
+    }
+    return acc;
+  }, {} as Record<string, MinionState[]>);
 
   return (
     <div className="w-full h-full p-4 overflow-visible">
@@ -86,7 +107,7 @@ export function GameBoard({ players, gameState, onSelectCard, onSelectSlot, onUs
                     const top = `calc(50% - ${slot.y * TILE_SIZE}rem)`;
                     const left = `calc(50% + ${slot.x * TILE_SIZE}rem)`;
                     const transform = `translate(-50%, -50%)`;
-                    const minionInSlot = minions.find(m => m.slotId === slot.id);
+                    const minionsInSlot = minionsBySlot[slot.id] || [];
 
                     return (
                         <div
@@ -95,11 +116,22 @@ export function GameBoard({ players, gameState, onSelectCard, onSelectSlot, onUs
                             style={{ top, left, transform }}
                         >
                             {slot.isSpawn ? (
-                                <Diamond className="w-24 h-24 bg-primary/10 border-primary/50">
-                                    Spawn
+                                <Diamond className="w-24 h-24 bg-primary/10 border-primary/50 relative">
+                                    <span className="absolute text-center">Spawn</span>
+                                    {minionsInSlot.length > 0 && (
+                                      <div className="absolute flex flex-wrap gap-1 items-center justify-center">
+                                        {minionsInSlot.map(minion => (
+                                          <Minion key={minion.id} hp={minion.hp} maxHp={minion.maxHp} />
+                                        ))}
+                                      </div>
+                                    )}
                                 </Diamond>
-                            ) : minionInSlot ? (
-                                <Minion hp={minionInSlot.hp} maxHp={minionInSlot.maxHp} />
+                            ) : minionsInSlot.length > 0 ? (
+                                <div className="relative flex items-center justify-center w-16 h-16">
+                                    {minionsInSlot.map(minion => (
+                                        <Minion key={minion.id} hp={minion.hp} maxHp={minion.maxHp} />
+                                    ))}
+                                </div>
                             ) : (
                                 <Diamond />
                             )}
