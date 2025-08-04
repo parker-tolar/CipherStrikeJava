@@ -2,6 +2,7 @@ import type { PlayerState, GameState } from '@/lib/types';
 import { PlayerArea } from './player-area';
 import { cn } from '@/lib/utils';
 import { GameStats } from './game-stats';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 const Diamond = ({ className, children }: { className?: string, children?: React.ReactNode }) => (
     <div className={cn(
@@ -43,38 +44,40 @@ interface GameBoardProps {
   players: PlayerState[];
   gameState: GameState;
   onSelectCard: (cardId: string, playerId:string) => void;
-  onSelectSlot: (slotId: string, playerId: string) => void;
+  onSelectSlot: (slotId: string) => void;
   onUseCipherAbility: (playerId: string) => void;
-  onEndTurn: () => void;
+  onEndTurn: (playerId: string) => void;
   selectedCardId: string | null;
+  selectedPlayerId: string | null;
 }
 
-export function GameBoard({ players, gameState, onSelectCard, onSelectSlot, onUseCipherAbility, onEndTurn, selectedCardId }: GameBoardProps) {
+export function GameBoard({ players, gameState, onSelectCard, onSelectSlot, onUseCipherAbility, onEndTurn, selectedCardId, selectedPlayerId }: GameBoardProps) {
   const [player1, player2, player3, player4] = players;
+  const isMobile = useIsMobile();
 
   return (
     <div className="w-full h-full p-4 overflow-visible">
         <GameStats gameState={gameState} />
         <div 
-          className="grid grid-cols-5 w-full h-full gap-2 relative overflow-visible z-0"
-          style={{ gridTemplateRows: '220px 1fr 1fr 1fr 220px' }}
+          className="w-full h-full relative flex flex-col sm:grid sm:grid-cols-5 sm:gap-2"
+          style={{ gridTemplateRows: isMobile ? 'auto' : '220px 1fr 1fr 1fr 220px' }}
         >
             {/* Player Areas */}
-            <div className="col-start-1 row-start-1 col-span-2 row-span-1 z-10">
-                <PlayerArea player={player2} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} onUseCipherAbility={onUseCipherAbility} onEndTurn={onEndTurn} position="top-left" isCurrentPlayer={gameState.currentPlayerId === player2.id} />
+            <div className="order-2 sm:col-start-1 sm:row-start-1 sm:col-span-2 sm:row-span-1 z-10">
+                <PlayerArea player={player2} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} selectedPlayerId={selectedPlayerId} onUseCipherAbility={onUseCipherAbility} onEndTurn={onEndTurn} position="top-left" isCurrentPlayer={gameState.currentPlayerId === player2.id} />
             </div>
-            <div className="col-start-4 row-start-1 col-span-2 row-span-1 z-10">
-                <PlayerArea player={player3} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} onUseCipherAbility={onUseCipherAbility} onEndTurn={onEndTurn} position="top-right" isCurrentPlayer={gameState.currentPlayerId === player3.id}/>
+            <div className="order-3 sm:col-start-4 sm:row-start-1 sm:col-span-2 sm:row-span-1 z-10">
+                <PlayerArea player={player3} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} selectedPlayerId={selectedPlayerId} onUseCipherAbility={onUseCipherAbility} onEndTurn={onEndTurn} position="top-right" isCurrentPlayer={gameState.currentPlayerId === player3.id}/>
             </div>
-            <div className="col-start-1 row-start-5 col-span-2 row-span-1 z-10">
-                 <PlayerArea player={player1} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} onUseCipherAbility={onUseCipherAbility} onEndTurn={onEndTurn} position="bottom-left" isCurrentPlayer={gameState.currentPlayerId === player1.id}/>
+            <div className="order-1 sm:col-start-1 sm:row-start-5 sm:col-span-2 sm:row-span-1 z-10">
+                 <PlayerArea player={player1} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} selectedPlayerId={selectedPlayerId} onUseCipherAbility={onUseCipherAbility} onEndTurn={onEndTurn} position="bottom-left" isCurrentPlayer={gameState.currentPlayerId === player1.id}/>
             </div>
-            <div className="col-start-4 row-start-5 col-span-2 row-span-1 z-10">
-                 <PlayerArea player={player4} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} onUseCipherAbility={onUseCipherAbility} onEndTurn={onEndTurn} position="bottom-right" isCurrentPlayer={gameState.currentPlayerId === player4.id}/>
+            <div className="order-4 sm:col-start-4 sm:row-start-5 sm:col-span-2 sm:row-span-1 z-10">
+                 <PlayerArea player={player4} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} selectedPlayerId={selectedPlayerId} onUseCipherAbility={onUseCipherAbility} onEndTurn={onEndTurn} position="bottom-right" isCurrentPlayer={gameState.currentPlayerId === player4.id}/>
             </div>
 
             {/* Battlefield */}
-            <div className="col-start-1 row-start-1 col-span-5 row-span-5 relative flex items-center justify-center pointer-events-none">
+            <div className="hidden sm:flex col-start-1 row-start-1 col-span-5 row-span-5 relative items-center justify-center pointer-events-none">
               <div className="relative w-0 h-0">
                 {battlefieldSlots.map((slot) => {
                     const top = `calc(50% - ${slot.y * TILE_SIZE}rem)`;

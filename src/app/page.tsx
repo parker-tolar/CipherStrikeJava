@@ -27,7 +27,7 @@ const initialPlayers: PlayerState[] = [
   {
     id: "orion",
     name: "Orion",
-    isHuman: false,
+    isHuman: true,
     cipherHP: 5,
     currentEE: 10,
     eeMax: 10,
@@ -42,7 +42,7 @@ const initialPlayers: PlayerState[] = [
   {
     id: "ixital",
     name: "Ixital",
-    isHuman: false,
+    isHuman: true,
     cipherHP: 5,
     currentEE: 10,
     eeMax: 10,
@@ -57,7 +57,7 @@ const initialPlayers: PlayerState[] = [
   {
     id: "urana",
     name: "Urana",
-    isHuman: false,
+    isHuman: true,
     cipherHP: 5,
     currentEE: 10,
     eeMax: 10,
@@ -77,33 +77,37 @@ const initialGameState: GameState = {
   corePower: 100,
   veilTargetable: false,
   currentPhase: "PlayerTurn",
-  currentPlayerId: "wesnik",
+  currentPlayerId: "wesnik", // This can be used to track who's "in focus" or for sequential events if needed
 };
 
 export default function Home() {
   const [players, setPlayers] = useState<PlayerState[]>(initialPlayers);
   const [gameState, setGameState] = useState<GameState>(initialGameState);
   const [selectedCardId, setSelectedCard] = useState<string | null>(null);
+  const [selectedPlayerId, setSelectedPlayerId] = useState<string | null>(null);
   
-  const humanPlayer = players.find(p => p.isHuman);
-
   const handleSelectCard = (cardId: string, playerId: string) => {
-    if (playerId !== gameState.currentPlayerId || !humanPlayer || playerId !== humanPlayer.id) return;
+    if (gameState.currentPhase !== 'PlayerTurn') return;
+    
+    const player = players.find(p => p.id === playerId);
+    if (!player) return;
 
-    const card = humanPlayer.hand.find(c => c.id === cardId);
-    if (!card || card.cost > humanPlayer.currentEE) {
+    const card = player.hand.find(c => c.id === cardId);
+    if (!card || card.cost > player.currentEE) {
         console.log("Not enough EE or card not found");
         setSelectedCard(null);
+        setSelectedPlayerId(null);
         return;
     }
     
     setSelectedCard(prevId => prevId === cardId ? null : cardId);
+    setSelectedPlayerId(playerId);
   };
   
-  const handlePlayCard = (cardId: string) => {
+  const handlePlayCard = (cardId: string, playerId: string) => {
     setPlayers(prevPlayers => {
         return prevPlayers.map(p => {
-            if (p.id === gameState.currentPlayerId && p.isHuman) {
+            if (p.id === playerId) {
                 const cardToPlay = p.hand.find(c => c.id === cardId);
                 if (!cardToPlay || p.currentEE < cardToPlay.cost) return p;
 
@@ -119,10 +123,11 @@ export default function Home() {
         });
     });
     setSelectedCard(null);
+    setSelectedPlayerId(null);
   };
 
   const handleUseCipherAbility = (playerId: string) => {
-    if (playerId !== gameState.currentPlayerId) return;
+    if (gameState.currentPhase !== 'PlayerTurn') return;
 
     setPlayers(prevPlayers => prevPlayers.map(p => {
         if (p.id === playerId && !p.cipherAbilityUsed) {
@@ -137,14 +142,17 @@ export default function Home() {
     }));
   };
 
-  const handleEndTurn = () => {
+  const handleEndTurn = (playerId: string) => {
     if (gameState.currentPhase !== 'PlayerTurn') return;
     
-    console.log(`Ending turn for ${gameState.currentPlayerId}`);
+    console.log(`Player ${playerId} is ready.`);
+    
+    // In a real game, you'd check if ALL players are ready.
+    // For now, we'll just log it. The phase change will be handled by a master "End All Turns" button later.
     
     // Logic for the end of the current player's turn
     setPlayers(prevPlayers => prevPlayers.map(p => {
-      if (p.id === gameState.currentPlayerId) {
+      if (p.id === playerId) {
         const newEEMax = p.eeMax + 1;
         // Mock drawing 1 card. In a real game, you'd pull from a deck.
         const newCard = ALL_CARDS[Math.floor(Math.random() * ALL_CARDS.length)];
@@ -158,26 +166,18 @@ export default function Home() {
       }
       return p;
     }));
-
-    // Switch to next player (simple rotation for now)
-    const currentPlayerIndex = players.findIndex(p => p.id === gameState.currentPlayerId);
-    const nextPlayerIndex = (currentPlayerIndex + 1) % players.length;
-    const nextPlayerId = players[nextPlayerIndex].id;
-
-    setGameState(prevGameState => ({
-        ...prevGameState,
-        // For now, we'll just cycle through players. Titan turn logic will come later.
-        currentPlayerId: nextPlayerId, 
-    }));
-    setSelectedCard(null);
+    
+    // The game phase will now be advanced by a separate mechanism,
+    // once all players have indicated they are ready.
+    // For now, we stay in PlayerTurn.
   };
 
   // This is a placeholder for dropping a card on a slot
-  const handleSelectSlot = (slotId: string, playerId: string) => {
-    if (!selectedCardId || playerId !== gameState.currentPlayerId) return;
+  const handleSelectSlot = (slotId: string) => {
+    if (!selectedCardId || !selectedPlayerId) return;
     
-    console.log(`Card ${selectedCardId} placed in slot ${slotId}`);
-    handlePlayCard(selectedCardId);
+    console.log(`Card ${selectedCardId} from player ${selectedPlayerId} placed in slot ${slotId}`);
+    handlePlayCard(selectedCardId, selectedPlayerId);
   };
 
   return (
@@ -192,6 +192,7 @@ export default function Home() {
               onUseCipherAbility={handleUseCipherAbility}
               onEndTurn={handleEndTurn}
               selectedCardId={selectedCardId}
+              selectedPlayerId={selectedPlayerId}
             />
           </div>
         </main>

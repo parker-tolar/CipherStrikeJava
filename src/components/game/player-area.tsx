@@ -5,20 +5,23 @@ import { cn } from '@/lib/utils';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip';
 import { Button } from '../ui/button';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 interface PlayerAreaProps {
   player: PlayerState;
   onSelectCard: (cardId: string, playerId: string) => void;
-  onSelectSlot: (slotId: string, playerId: string) => void;
+  onSelectSlot: (slotId: string) => void;
   onUseCipherAbility: (playerId: string) => void;
-  onEndTurn: () => void;
+  onEndTurn: (playerId: string) => void;
   selectedCardId: string | null;
+  selectedPlayerId: string | null;
   position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
-  isCurrentPlayer: boolean;
+  isCurrentPlayer: boolean; // Retained for potential focus/highlighting logic
 }
 
-export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId, onUseCipherAbility, onEndTurn, position, isCurrentPlayer }: PlayerAreaProps) {
+export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId, selectedPlayerId, onUseCipherAbility, onEndTurn, position, isCurrentPlayer }: PlayerAreaProps) {
   const isTop = position.includes('top');
+  const isMobile = useIsMobile();
   
   const layoutAlignment = position.includes('left') ? 'items-start' : 'items-end';
   const cipherAndStatsOrder = position.includes('left') ? 'flex-row' : 'flex-row-reverse';
@@ -29,7 +32,7 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
     ? 'text-yellow-300'
     : 'text-green-400';
 
-  const canUseAbility = player.isHuman && isCurrentPlayer && !player.cipherAbilityUsed;
+  const canUseAbility = player.isHuman && !player.cipherAbilityUsed;
 
   const PlayerInfo = () => (
     <div className={cn("flex gap-4 items-center", cipherAndStatsOrder)}>
@@ -41,18 +44,18 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
                 <div
                   data-color={player.color}
                   className={cn(
-                  "w-16 h-16 rounded-full border-2 flex items-center justify-center shrink-0 cursor-pointer hover:scale-110 transition-transform",
+                  "w-12 h-12 sm:w-16 sm:h-16 rounded-full border-2 flex items-center justify-center shrink-0 cursor-pointer hover:scale-110 transition-transform",
                   "data-[color=green]:bg-green-800/50 data-[color=green]:border-green-400",
                   "data-[color=red]:bg-red-800/50 data-[color=red]:border-red-400",
                   "data-[color=blue]:bg-blue-800/50 data-[color=blue]:border-blue-400",
                   "data-[color=yellow]:bg-yellow-700/50 data-[color=yellow]:border-yellow-400",
-                  isCurrentPlayer && "ring-4 ring-primary animate-pulse"
+                  isCurrentPlayer && "ring-4 ring-primary animate-pulse" // Highlight can be based on focus later
                 )}>
-                  <User className="w-8 h-8 text-primary" />
+                  <User className="w-6 h-6 sm:w-8 sm:h-8 text-primary" />
                 </div>
               </PopoverTrigger>
             </TooltipTrigger>
-            <TooltipContent side={isTop ? 'bottom' : 'top'} data-color={player.color} className="z-50 max-w-xs">
+            <TooltipContent side={isTop ? 'bottom' : 'top'} data-color={player.color} className="z-50 max-w-xs md:max-w-sm">
                <div className="flex flex-col gap-1 text-center">
                 <p className="font-bold text-base">{player.name}</p>
                 <p className="text-xs">{isCurrentPlayer ? "CURRENT TURN" : "Waiting..."}</p>
@@ -60,7 +63,7 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>
-        <PopoverContent side={isTop ? 'bottom' : 'top'} className="w-80 z-50 max-w-xs">
+        <PopoverContent side={isTop ? 'bottom' : 'top'} className="w-80 z-50 max-w-xs md:max-w-sm">
           <div className="grid gap-4">
             <div className="space-y-2">
               <h4 className="font-medium leading-none text-primary">{player.cipher.front.name}</h4>
@@ -85,7 +88,7 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
         </PopoverContent>
       </Popover>
       <div className="flex flex-col gap-y-1">
-        <span className="font-bold text-primary truncate">{player.name}</span>
+        <span className="font-bold text-primary truncate text-sm sm:text-base">{player.name}</span>
         <div className="flex items-center gap-2 text-xs">
           <Heart className={cn("w-3 h-3", healthColor)} />
           <div className="flex items-center gap-1">
@@ -101,22 +104,18 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
           <Zap className="w-3 h-3 text-yellow-500" />
           <span className="font-bold">{player.currentEE}/{player.eeMax}</span>
         </div>
-        <div className="flex items-center gap-2 text-xs">
-          <Zap className="w-3 h-3 text-purple-400" />
-          <span className="font-bold">{player.corePower}</span>
-        </div>
       </div>
     </div>
   );
 
   const HandAndSlots = () => (
-      <div className={cn("flex h-[150px] gap-2", position.includes('left') ? 'flex-row' : 'flex-row-reverse')}>
-        <div className="overflow-x-auto max-w-[300px] h-[140px]">
+      <div className={cn("flex h-auto sm:h-[150px] gap-2 w-full", isMobile ? 'flex-col' : (position.includes('left') ? 'flex-row' : 'flex-row-reverse'))}>
+        <div className="overflow-x-auto w-full max-w-[90vw] sm:max-w-[300px] h-auto sm:h-[140px]">
           <PlayerHand
             hand={player.hand}
             isHuman={player.isHuman}
             onSelectCard={(cardId) => onSelectCard(cardId, player.id)}
-            selectedCardId={selectedCardId}
+            selectedCardId={selectedPlayerId === player.id ? selectedCardId : null}
             playerColor={player.color}
             currentEE={player.currentEE}
             isCurrentPlayer={isCurrentPlayer}
@@ -126,10 +125,10 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
     );
 
   const Actions = () => {
-    if (!isCurrentPlayer || !player.isHuman) return null;
+    if (!player.isHuman) return null;
 
     return (
-      <div className="flex flex-col gap-2">
+      <div className={cn("flex gap-2", isMobile ? 'flex-row w-full' : 'flex-col')}>
          <Button 
             size="sm" 
             className="font-headline px-2 w-full text-xs h-7"
@@ -140,29 +139,33 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
             <Sparkles className="mr-1 h-3 w-3" />
             {player.cipherAbilityUsed ? 'Ability Used' : 'Use Ability'}
         </Button>
-        <Button onClick={onEndTurn} size="sm" className="font-headline tracking-wider h-7">
+        <Button onClick={() => onEndTurn(player.id)} size="sm" className="font-headline tracking-wider h-7">
           End Turn
         </Button>
       </div>
     )
   }
   
-    const orderedLayout = isTop ? (
-        <>
-            <PlayerInfo />
-            <Actions />
-            <HandAndSlots />
-        </>
-    ) : (
-        <>
-            <HandAndSlots />
-            <Actions />
-            <PlayerInfo />
-        </>
-    )
+  const orderedLayout = isMobile || isTop ? (
+      <>
+          <PlayerInfo />
+          <HandAndSlots />
+          <Actions />
+      </>
+  ) : (
+      <>
+          <HandAndSlots />
+          <PlayerInfo />
+          <Actions />
+      </>
+  )
 
   return (
-    <div className={cn("flex flex-col w-full h-full gap-2 transition-all duration-500", layoutAlignment, isCurrentPlayer ? 'opacity-100' : 'opacity-60')}>
+    <div className={cn(
+      "flex flex-col w-full h-full p-2 gap-2 transition-all duration-500 min-h-[280px] sm:min-h-0", 
+      layoutAlignment, 
+      isCurrentPlayer ? 'opacity-100' : 'opacity-80 hover:opacity-100'
+    )}>
       {orderedLayout}
     </div>
   );
