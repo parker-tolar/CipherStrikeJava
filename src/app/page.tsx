@@ -5,6 +5,7 @@ import { GameBoard } from "@/components/game/game-board";
 // import AppSidebar from "@/components/app-sidebar";
 import { type PlayerData } from "@/lib/types";
 import { ALL_CARDS } from "@/lib/initial-cards";
+import { cipherCards } from "@/lib/card-data/cipher-cards";
 // import { SidebarProvider } from "@/components/ui/sidebar";
 
 const initialPlayers: PlayerData[] = [
@@ -19,10 +20,7 @@ const initialPlayers: PlayerData[] = [
     status: "online",
     hand: ALL_CARDS.slice(0, 3),
     color: "green",
-    passive: {
-        name: "Overclock",
-        effect: "Starts with +2 bonus Energy each turn."
-    }
+    cipher: cipherCards.find(c => c.id === 'cipher-2')!
   },
   {
     id: "orion",
@@ -34,10 +32,7 @@ const initialPlayers: PlayerData[] = [
     status: "online",
     hand: ALL_CARDS.slice(3, 6),
     color: "red",
-    passive: {
-      name: "Aggressor Protocol",
-      effect: "Cards gain +1 Attack on the turn they are played."
-    }
+    cipher: cipherCards.find(c => c.id === 'cipher-4')!
   },
   {
     id: "ixital",
@@ -49,10 +44,7 @@ const initialPlayers: PlayerData[] = [
     status: "online",
     hand: ALL_CARDS.slice(1, 4),
     color: "blue",
-    passive: {
-      name: "Phase Shift",
-      effect: "The first time this Cipher is attacked each turn, ignore the damage."
-    }
+    cipher: cipherCards.find(c => c.id === 'cipher-1')!
   },
   {
     id: "urana",
@@ -64,10 +56,7 @@ const initialPlayers: PlayerData[] = [
     status: "online",
     hand: ALL_CARDS.slice(2, 5),
     color: "yellow",
-    passive: {
-        name: "Nano-repair",
-        effect: "Heals 1 HP at the start of each turn."
-    }
+    cipher: cipherCards.find(c => c.id === 'cipher-3')!
   },
 ];
 

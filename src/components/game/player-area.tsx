@@ -67,12 +67,12 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>
-        <PopoverContent side={isTop ? 'bottom' : 'top'} className="w-80">
+        <PopoverContent side={isTop ? 'bottom' : 'top'} className="w-80 z-50">
           <div className="grid gap-4">
             <div className="space-y-2">
-              <h4 className="font-medium leading-none text-primary">{player.name}</h4>
-              <p className="text-sm text-muted-foreground">
-                Cipher abilities and status effects will be shown here.
+              <h4 className="font-medium leading-none text-primary">{player.cipher.front.name}</h4>
+              <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+                {player.cipher.front.description}
               </p>
             </div>
             <div className="grid grid-cols-3 gap-2">
@@ -101,16 +101,16 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
       </Popover>
       <div className="flex flex-col gap-y-1">
         <span className="font-bold text-primary truncate">{player.name}</span>
-        {player.passive && (
+        {player.cipher && (
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
                 <span className="text-xs italic text-muted-foreground cursor-pointer hover:underline">
-                  {player.passive.name}
+                  {player.cipher.front.name}
                 </span>
               </TooltipTrigger>
-              <TooltipContent side={isTop ? 'bottom' : 'top'} className="z-50">
-                <p className="text-sm">{player.passive.effect}</p>
+              <TooltipContent side={isTop ? 'bottom' : 'top'} className="z-50 max-w-xs p-2 whitespace-pre-wrap">
+                <p className="text-sm">{player.cipher.front.description}</p>
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>

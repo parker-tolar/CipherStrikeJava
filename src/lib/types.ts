@@ -13,6 +13,21 @@ export interface GameCardData {
   aiHint?: string;
 }
 
+export interface CipherFace {
+  name: string;
+  hp: string;
+  color: CardColor;
+  type: "Cipher";
+  description: string;
+  special_effects: string;
+}
+
+export interface CipherCardData {
+  id: string;
+  front: CipherFace;
+  back: CipherFace;
+}
+
 export interface PlayerData {
     id: string;
     name: string;
@@ -24,8 +39,5 @@ export interface PlayerData {
     status: string;
     hand: GameCardData[];
     color: string;
-    passive?: {
-        name: string;
-        effect: string;
-    };
+    cipher: CipherCardData;
 }
