@@ -1,8 +1,9 @@
-import type { PlayerState, GameState } from '@/lib/types';
+import type { PlayerState, GameState, MinionState } from '@/lib/types';
 import { PlayerArea } from './player-area';
 import { cn } from '@/lib/utils';
 import { GameStats } from './game-stats';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { Minion } from './minion';
 
 const Diamond = ({ className, children }: { className?: string, children?: React.ReactNode }) => (
     <div className={cn(
@@ -14,22 +15,22 @@ const Diamond = ({ className, children }: { className?: string, children?: React
 );
 
 const battlefieldSlots = [
-  // Top-left lane (Jynx)
+  // Top-left lane
   { x: -1, y: 1, id: 'slot-tl-1' },
   { x: -2, y: 2, id: 'slot-tl-2' },
   { x: -3, y: 3, id: 'slot-tl-3' },
 
-  // Top-right lane (Vyper)
+  // Top-right lane
   { x: 1, y: 1, id: 'slot-tr-1' },
   { x: 2, y: 2, id: 'slot-tr-2' },
   { x: 3, y: 3, id: 'slot-tr-3' },
 
-  // Bottom-left lane (You)
+  // Bottom-left lane
   { x: -1, y: -1, id: 'slot-bl-1' },
   { x: -2, y: -2, id: 'slot-bl-2' },
   { x: -3, y: -3, id: 'slot-bl-3' },
 
-  // Bottom-right lane (Glitch)
+  // Bottom-right lane
   { x: 1, y: -1, id: 'slot-br-1' },
   { x: 2, y: -2, id: 'slot-br-2' },
   { x: 3, y: -3, id: 'slot-br-3' },
@@ -54,6 +55,7 @@ interface GameBoardProps {
 
 export function GameBoard({ players, gameState, onSelectCard, onSelectSlot, onUseCipherAbility, onAscendCipher, onEndTurn, selectedCardId, selectedPlayerId }: GameBoardProps) {
   const [player1, player2, player3, player4] = players;
+  const { minions } = gameState;
   const isMobile = useIsMobile();
 
   return (
@@ -84,6 +86,7 @@ export function GameBoard({ players, gameState, onSelectCard, onSelectSlot, onUs
                     const top = `calc(50% - ${slot.y * TILE_SIZE}rem)`;
                     const left = `calc(50% + ${slot.x * TILE_SIZE}rem)`;
                     const transform = `translate(-50%, -50%)`;
+                    const minionInSlot = minions.find(m => m.slotId === slot.id);
 
                     return (
                         <div
@@ -95,6 +98,8 @@ export function GameBoard({ players, gameState, onSelectCard, onSelectSlot, onUs
                                 <Diamond className="w-24 h-24 bg-primary/10 border-primary/50">
                                     Spawn
                                 </Diamond>
+                            ) : minionInSlot ? (
+                                <Minion hp={minionInSlot.hp} maxHp={minionInSlot.maxHp} />
                             ) : (
                                 <Diamond />
                             )}

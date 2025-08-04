@@ -59,6 +59,13 @@ export interface PlayerState {
   cipherAbilityUsed: boolean;
 }
 
+export interface MinionState {
+    id: string;
+    hp: number;
+    maxHp: number;
+    slotId: string;
+}
+
 export interface GameState {
   titanHP: number;
   veilIntegrity: number;
@@ -66,4 +73,5 @@ export interface GameState {
   veilTargetable: boolean;
   currentPhase: TurnPhase;
   currentPlayerId: string;
+  minions: MinionState[];
 }

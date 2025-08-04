@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import { GameBoard } from "@/components/game/game-board";
-import { type PlayerState, type GameState, type TurnPhase } from "@/lib/types";
+import { type PlayerState, type GameState, type MinionState } from "@/lib/types";
 import { ALL_CARDS } from "@/lib/initial-cards";
 import { cipherCards } from "@/lib/card-data/cipher-cards";
 
@@ -13,7 +13,7 @@ const initialPlayers: PlayerState[] = [
     name: "Wesnik",
     isHuman: true,
     cipherHP: 5,
-    bonusHealth: 5,
+    bonusHealth: 0,
     currentEE: 10,
     eeMax: 10,
     corePower: 5,
@@ -29,6 +29,7 @@ const initialPlayers: PlayerState[] = [
     name: "Orion",
     isHuman: true,
     cipherHP: 5,
+    bonusHealth: 0,
     currentEE: 10,
     eeMax: 10,
     corePower: 5,
@@ -44,6 +45,7 @@ const initialPlayers: PlayerState[] = [
     name: "Ixital",
     isHuman: true,
     cipherHP: 5,
+    bonusHealth: 0,
     currentEE: 10,
     eeMax: 10,
     corePower: 5,
@@ -59,6 +61,7 @@ const initialPlayers: PlayerState[] = [
     name: "Urana",
     isHuman: true,
     cipherHP: 5,
+    bonusHealth: 0,
     currentEE: 10,
     eeMax: 10,
     corePower: 5,
@@ -71,13 +74,29 @@ const initialPlayers: PlayerState[] = [
   },
 ];
 
+const initialMinions: MinionState[] = [
+  // Player 1 (bottom-left)
+  { id: 'minion-bl-1', hp: 6, maxHp: 6, slotId: 'slot-bl-1' },
+  { id: 'minion-bl-2', hp: 12, maxHp: 12, slotId: 'slot-bl-2' },
+  // Player 2 (top-left)
+  { id: 'minion-tl-1', hp: 6, maxHp: 6, slotId: 'slot-tl-1' },
+  { id: 'minion-tl-2', hp: 12, maxHp: 12, slotId: 'slot-tl-2' },
+  // Player 3 (top-right)
+  { id: 'minion-tr-1', hp: 6, maxHp: 6, slotId: 'slot-tr-1' },
+  { id: 'minion-tr-2', hp: 12, maxHp: 12, slotId: 'slot-tr-2' },
+  // Player 4 (bottom-right)
+  { id: 'minion-br-1', hp: 6, maxHp: 6, slotId: 'slot-br-1' },
+  { id: 'minion-br-2', hp: 12, maxHp: 12, slotId: 'slot-br-2' },
+];
+
 const initialGameState: GameState = {
   titanHP: 100,
   veilIntegrity: 100,
   corePower: 100,
   veilTargetable: false,
   currentPhase: "PlayerTurn",
-  currentPlayerId: "wesnik", // This can be used to track who's "in focus" or for sequential events if needed
+  currentPlayerId: "wesnik",
+  minions: initialMinions,
 };
 
 export default function Home() {
