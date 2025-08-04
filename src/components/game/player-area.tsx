@@ -3,6 +3,8 @@ import { PlayerHand } from './player-hand';
 import { CardSlot } from './card-slot';
 import { User, Heart, Zap } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip';
 
 interface PlayerAreaProps {
   player: PlayerData;
@@ -31,25 +33,68 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
 
   const cipherAndStatsOrder = position.includes('left') ? 'flex-row' : 'flex-row-reverse';
 
-  return (
-    <div className={cn("flex w-full h-full", layoutClasses[position], contentOrder[position])}>
-      
-      <div className={cn("flex gap-4 items-center", cipherAndStatsOrder)}>
-        <div className="w-16 h-16 rounded-full bg-secondary border-2 border-primary flex items-center justify-center shrink-0">
-          <User className="w-8 h-8 text-primary" />
+  const PlayerInfo = () => (
+    <div className={cn("flex gap-4 items-center", cipherAndStatsOrder)}>
+      <Popover>
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <PopoverTrigger asChild>
+                <div className="w-16 h-16 rounded-full bg-secondary border-2 border-primary flex items-center justify-center shrink-0 cursor-pointer hover:scale-110 transition-transform">
+                  <User className="w-8 h-8 text-primary" />
+                </div>
+              </PopoverTrigger>
+            </TooltipTrigger>
+            <TooltipContent side={isTop ? 'bottom' : 'top'}>
+              <p>{player.name}</p>
+              <p>HP: {player.health}</p>
+              <p>Energy: {player.energy}</p>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+        <PopoverContent side={isTop ? 'bottom' : 'top'} className="w-80">
+          <div className="grid gap-4">
+            <div className="space-y-2">
+              <h4 className="font-medium leading-none text-primary">{player.name}</h4>
+              <p className="text-sm text-muted-foreground">
+                Cipher abilities and status effects will be shown here.
+              </p>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+                <div className="flex flex-col items-center p-2 rounded-md bg-secondary">
+                    <span className="font-bold text-lg text-red-500">{player.health}</span>
+                    <span className="text-xs text-muted-foreground">HP</span>
+                </div>
+                <div className="flex flex-col items-center p-2 rounded-md bg-secondary">
+                    <span className="font-bold text-lg text-yellow-500">{player.energy}</span>
+                    <span className="text-xs text-muted-foreground">EE</span>
+                </div>
+                <div className="flex flex-col items-center p-2 rounded-md bg-secondary">
+                    <span className="font-bold text-lg text-purple-400">{player.corePower}</span>
+                    <span className="text-xs text-muted-foreground">CP</span>
+                </div>
+            </div>
+          </div>
+        </PopoverContent>
+      </Popover>
+      <div className="flex flex-col gap-y-1">
+        <span className="font-bold text-primary truncate">{player.name}</span>
+         <div className="flex items-center gap-2 text-xs">
+          <Heart className="w-3 h-3 text-red-500" />
+          <span className="font-bold">{player.health}</span>
         </div>
-        <div className="flex flex-col gap-y-1">
-          <span className="font-bold text-primary truncate">{player.name}</span>
-           <div className="flex items-center gap-2 text-xs">
-            <Heart className="w-3 h-3 text-red-500" />
-            <span className="font-bold">{player.health}</span>
-          </div>
-          <div className="flex items-center gap-2 text-xs">
-            <Zap className="w-3 h-3 text-yellow-500" />
-            <span className="font-bold">{player.energy}</span>
-          </div>
+        <div className="flex items-center gap-2 text-xs">
+          <Zap className="w-3 h-3 text-yellow-500" />
+          <span className="font-bold">{player.energy}</span>
         </div>
       </div>
+    </div>
+  );
+
+  return (
+    <div className={cn("flex w-full h-full justify-between", layoutClasses[position], contentOrder[position], 'gap-2')}>
+      
+      <PlayerInfo />
 
       <div className={cn("flex gap-2", position.includes('left') ? 'flex-row' : 'flex-row-reverse' )}>
         <PlayerHand
