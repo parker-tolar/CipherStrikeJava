@@ -82,11 +82,11 @@ export async function resolveCipherAbility({
          let minionsHit = 0;
          state.minions.forEach(m => {
            if (m.hp > 0) {
-             m.hp -= 1;
+             m.hp -= isAscended ? 2 : 1;
              minionsHit++;
            }
          });
-         player.corePower += minionsHit;
+         player.corePower += minionsHit * (isAscended ? 2 : 1);
          player.cipherHP += minionsHit * 2;
        }
       break;
