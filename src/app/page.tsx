@@ -4,7 +4,7 @@ import { useState } from "react";
 import { GameBoard } from "@/components/game/game-board";
 // import AppSidebar from "@/components/app-sidebar";
 import { type PlayerData } from "@/lib/types";
-import { INITIAL_CARDS } from "@/lib/initial-cards";
+import { ALL_CARDS } from "@/lib/initial-cards";
 // import { SidebarProvider } from "@/components/ui/sidebar";
 
 const initialPlayers: PlayerData[] = [
@@ -17,7 +17,7 @@ const initialPlayers: PlayerData[] = [
     energy: 10,
     corePower: 5,
     status: "online",
-    hand: INITIAL_CARDS.slice(0, 3),
+    hand: ALL_CARDS.slice(0, 3),
     color: "green",
     passive: {
         name: "Overclock",
@@ -32,7 +32,7 @@ const initialPlayers: PlayerData[] = [
     energy: 10,
     corePower: 5,
     status: "online",
-    hand: INITIAL_CARDS.slice(3, 6),
+    hand: ALL_CARDS.slice(3, 6),
     color: "red",
     passive: {
       name: "Aggressor Protocol",
@@ -47,7 +47,7 @@ const initialPlayers: PlayerData[] = [
     energy: 10,
     corePower: 5,
     status: "online",
-    hand: INITIAL_CARDS.slice(1, 4),
+    hand: ALL_CARDS.slice(1, 4),
     color: "blue",
     passive: {
       name: "Phase Shift",
@@ -62,7 +62,7 @@ const initialPlayers: PlayerData[] = [
     energy: 10,
     corePower: 5,
     status: "online",
-    hand: INITIAL_CARDS.slice(2, 5),
+    hand: ALL_CARDS.slice(2, 5),
     color: "yellow",
     passive: {
         name: "Nano-repair",

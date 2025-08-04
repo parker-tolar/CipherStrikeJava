@@ -1,7 +1,7 @@
 import AppSidebar from "@/components/app-sidebar";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { CardCollection } from "@/components/collection/card-collection";
-import { INITIAL_CARDS } from "@/lib/initial-cards";
+import { ALL_CARDS } from "@/lib/initial-cards";
 
 export default function CollectionPage() {
   return (
@@ -13,7 +13,7 @@ export default function CollectionPage() {
             <h1 className="text-xl font-headline text-primary">Card Collection</h1>
           </header>
           <main className="flex-1 p-4 md:p-6 lg:p-8 overflow-y-auto">
-            <CardCollection initialCards={INITIAL_CARDS} />
+            <CardCollection initialCards={ALL_CARDS} />
           </main>
         </div>
       </SidebarInset>
