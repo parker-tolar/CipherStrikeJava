@@ -41,7 +41,16 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
           <Tooltip>
             <TooltipTrigger asChild>
               <PopoverTrigger asChild>
-                <div className="w-16 h-16 rounded-full bg-secondary border-2 border-primary flex items-center justify-center shrink-0 cursor-pointer hover:scale-110 transition-transform">
+                <div className={cn(
+                  "w-16 h-16 rounded-full border-2 flex items-center justify-center shrink-0 cursor-pointer hover:scale-110 transition-transform",
+                  {
+                    'bg-green-800/50 border-green-400': player.name === 'Wesnik',
+                    'bg-red-800/50 border-red-400': player.name === 'Orion',
+                    'bg-blue-800/50 border-blue-400': player.name === 'Ixital',
+                    'bg-yellow-700/50 border-yellow-400': player.name === 'Glitch',
+                    'bg-secondary border-primary': !['Wesnik', 'Orion', 'Ixital', 'Glitch'].includes(player.name)
+                  }
+                )}>
                   <User className="w-8 h-8 text-primary" />
                 </div>
               </PopoverTrigger>
@@ -93,27 +102,29 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
   );
 
   return (
-    <div className={cn("flex w-full h-full justify-between", layoutClasses[position], contentOrder[position], 'gap-2')}>
+    <div className={cn("flex w-full h-full", layoutClasses[position], contentOrder[position], 'gap-2')}>
       
       <PlayerInfo />
 
-      <div className={cn("flex gap-2", position.includes('left') ? 'flex-row' : 'flex-row-reverse' )}>
-        <PlayerHand
-          hand={player.hand}
-          isHuman={player.isHuman}
-          onSelectCard={(cardId) => onSelectCard(cardId, player.id)}
-          selectedCardId={selectedCardId}
-        />
-        <div className="grid grid-cols-3 gap-1">
-            {Object.keys(player.slots).map((slotId) => (
-                <CardSlot
-                    key={slotId}
-                    id={slotId}
-                    card={player.slots[slotId]}
-                    onClick={() => onSelectSlot(slotId, player.id)}
-                    isSelectable={!!selectedCardId && player.isHuman}
-                />
-            ))}
+      <div className="flex h-[150px]">
+        <div className={cn("flex gap-2", position.includes('left') ? 'flex-row' : 'flex-row-reverse' )}>
+          <PlayerHand
+            hand={player.hand}
+            isHuman={player.isHuman}
+            onSelectCard={(cardId) => onSelectCard(cardId, player.id)}
+            selectedCardId={selectedCardId}
+          />
+          <div className="grid grid-cols-3 gap-1">
+              {Object.keys(player.slots).map((slotId) => (
+                  <CardSlot
+                      key={slotId}
+                      id={slotId}
+                      card={player.slots[slotId]}
+                      onClick={() => onSelectSlot(slotId, player.id)}
+                      isSelectable={!!selectedCardId && player.isHuman}
+                  />
+              ))}
+          </div>
         </div>
       </div>
     </div>

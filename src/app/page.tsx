@@ -9,11 +9,12 @@ import { INITIAL_CARDS } from "@/lib/initial-cards";
 
 const initialPlayers: PlayerData[] = [
   {
-    id: "player-1",
-    name: "You",
+    id: "wesnik",
+    name: "Wesnik",
     isHuman: true,
     health: 30,
     energy: 10,
+    corePower: 5,
     status: "online",
     hand: INITIAL_CARDS.slice(0, 3),
     slots: {
@@ -21,14 +22,15 @@ const initialPlayers: PlayerData[] = [
       "slot-2": null,
       "slot-3": null,
     },
-    color: "primary",
+    color: "green",
   },
   {
-    id: "player-2",
-    name: "Jynx",
+    id: "orion",
+    name: "Orion",
     isHuman: false,
     health: 30,
     energy: 10,
+    corePower: 5,
     status: "online",
     hand: INITIAL_CARDS.slice(3, 6),
     slots: {
@@ -36,14 +38,15 @@ const initialPlayers: PlayerData[] = [
       "slot-2": null,
       "slot-3": null,
     },
-    color: "destructive",
+    color: "red",
   },
   {
-    id: "player-3",
-    name: "Vyper",
+    id: "ixital",
+    name: "Ixital",
     isHuman: false,
     health: 30,
     energy: 10,
+    corePower: 5,
     status: "online",
     hand: INITIAL_CARDS.slice(1, 4),
     slots: {
@@ -51,14 +54,15 @@ const initialPlayers: PlayerData[] = [
       "slot-2": null,
       "slot-3": null,
     },
-    color: "yellow-400",
+    color: "blue",
   },
   {
-    id: "player-4",
+    id: "glitch",
     name: "Glitch",
     isHuman: false,
     health: 30,
     energy: 10,
+    corePower: 5,
     status: "online",
     hand: INITIAL_CARDS.slice(2, 5),
     slots: {
@@ -66,7 +70,7 @@ const initialPlayers: PlayerData[] = [
       "slot-2": null,
       "slot-3": null,
     },
-    color: "green-400",
+    color: "yellow",
   },
 ];
 
@@ -122,12 +126,14 @@ export default function Home() {
       <div className="flex h-screen w-full bg-background text-foreground">
         {/* <AppSidebar /> */}
         <main className="flex-1 relative overflow-hidden">
+          <div className="h-screen overflow-auto">
             <GameBoard
               players={players}
               onSelectCard={handleSelectCard}
               onSelectSlot={handleSelectSlot}
               selectedCardId={selectedCard?.cardId ?? null}
             />
+          </div>
         </main>
       </div>
   );
