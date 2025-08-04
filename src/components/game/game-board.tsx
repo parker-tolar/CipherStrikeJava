@@ -17,17 +17,17 @@ const Diamond = ({ className, children }: { className?: string, children?: React
 // Define the paths for minions for each player quadrant, moving from outside in.
 const spawnLanes: Record<string, string[]> = {
     // Bottom-left lanes
-    'bottom-left-path-M': ['slot-bl-3', 'slot-bl-2', 'slot-bl-1', 'center'],
-    'bottom-left-path-m': ['slot-bl-3', 'slot-bl-2', 'slot-bl-1', 'center'],
+    'bottom-left-path-M': ['slot-bl-1', 'slot-bl-2', 'slot-bl-3'],
+    'bottom-left-path-m': ['slot-bl-1', 'slot-bl-2', 'slot-bl-3'],
     // Top-left lanes
-    'top-left-path-M': ['slot-tl-3', 'slot-tl-2', 'slot-tl-1', 'center'],
-    'top-left-path-m': ['slot-tl-3', 'slot-tl-2', 'slot-tl-1', 'center'],
+    'top-left-path-M': ['slot-tl-1', 'slot-tl-2', 'slot-tl-3'],
+    'top-left-path-m': ['slot-tl-1', 'slot-tl-2', 'slot-tl-3'],
     // Top-right lanes
-    'top-right-path-M': ['slot-tr-3', 'slot-tr-2', 'slot-tr-1', 'center'],
-    'top-right-path-m': ['slot-tr-3', 'slot-tr-2', 'slot-tr-1', 'center'],
+    'top-right-path-M': ['slot-tr-1', 'slot-tr-2', 'slot-tr-3'],
+    'top-right-path-m': ['slot-tr-1', 'slot-tr-2', 'slot-tr-3'],
     // Bottom-right lanes
-    'bottom-right-path-M': ['slot-br-3', 'slot-br-2', 'slot-br-1', 'center'],
-    'bottom-right-path-m': ['slot-br-3', 'slot-br-2', 'slot-br-1', 'center'],
+    'bottom-right-path-M': ['slot-br-1', 'slot-br-2', 'slot-br-3'],
+    'bottom-right-path-m': ['slot-br-1', 'slot-br-2', 'slot-br-3'],
 };
 
 const battlefieldSlots = [

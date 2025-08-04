@@ -134,7 +134,7 @@ export default function Home() {
         return;
     }
     
-    setSelectedCard(prevId => prevId === cardId ? null : cardId);
+    setSelectedCard(prevId => prevId === cardId ? null : prevId);
     setSelectedPlayerId(playerId);
   };
   
