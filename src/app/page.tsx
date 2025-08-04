@@ -76,8 +76,8 @@ const initialPlayers: PlayerState[] = [
 
 // Generate initial minions for each player
 const initialMinions: MinionState[] = initialPlayers.flatMap(player => [
-  { id: crypto.randomUUID(), hp: 6, maxHp: 6, ownerId: player.id, positionIndex: 0 },
-  { id: crypto.randomUUID(), hp: 1, maxHp: 1, ownerId: player.id, positionIndex: 0 },
+  { id: crypto.randomUUID(), hp: 12, maxHp: 12, ownerId: player.id, positionIndex: 1 },
+  { id: crypto.randomUUID(), hp: 6, maxHp: 6, ownerId: player.id, positionIndex: 1 },
 ]);
 
 

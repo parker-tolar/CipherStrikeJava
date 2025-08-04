@@ -14,12 +14,12 @@ const Diamond = ({ className, children }: { className?: string, children?: React
     </div>
 );
 
-// Define the paths for minions for each player quadrant
+// Define the paths for minions for each player quadrant, moving from outside in.
 const paths = {
-  'wesnik': ['spawn', 'slot-bl-1', 'slot-bl-2', 'slot-bl-3'],     // Bottom-left
-  'orion': ['spawn', 'slot-tl-1', 'slot-tl-2', 'slot-tl-3'],     // Top-left
-  'ixital': ['spawn', 'slot-tr-1', 'slot-tr-2', 'slot-tr-3'],      // Top-right
-  'urana': ['spawn', 'slot-br-1', 'slot-br-2', 'slot-br-3'],   // Bottom-right
+  'wesnik': ['slot-bl-3', 'slot-bl-2', 'slot-bl-1', 'spawn'], // Bottom-left moves to center
+  'orion': ['slot-tl-3', 'slot-tl-2', 'slot-tl-1', 'spawn'], // Top-left moves to center
+  'ixital': ['slot-tr-3', 'slot-tr-2', 'slot-tr-1', 'spawn'], // Top-right moves to center
+  'urana': ['slot-br-3', 'slot-br-2', 'slot-br-1', 'spawn'], // Bottom-right moves to center
 };
 
 const battlefieldSlots = [
@@ -27,24 +27,24 @@ const battlefieldSlots = [
   { x: 0, y: 0, id: 'spawn', isSpawn: true },
   
   // Bottom-left lane
-  { x: -1, y: -1, id: 'slot-bl-1' },
-  { x: -2, y: -2, id: 'slot-bl-2' },
   { x: -3, y: -3, id: 'slot-bl-3' },
+  { x: -2, y: -2, id: 'slot-bl-2' },
+  { x: -1, y: -1, id: 'slot-bl-1' },
 
   // Top-left lane
-  { x: -1, y: 1, id: 'slot-tl-1' },
-  { x: -2, y: 2, id: 'slot-tl-2' },
   { x: -3, y: 3, id: 'slot-tl-3' },
+  { x: -2, y: 2, id: 'slot-tl-2' },
+  { x: -1, y: 1, id: 'slot-tl-1' },
 
   // Top-right lane
-  { x: 1, y: 1, id: 'slot-tr-1' },
-  { x: 2, y: 2, id: 'slot-tr-2' },
   { x: 3, y: 3, id: 'slot-tr-3' },
+  { x: 2, y: 2, id: 'slot-tr-2' },
+  { x: 1, y: 1, id: 'slot-tr-1' },
 
   // Bottom-right lane
-  { x: 1, y: -1, id: 'slot-br-1' },
-  { x: 2, y: -2, id: 'slot-br-2' },
   { x: 3, y: -3, id: 'slot-br-3' },
+  { x: 2, y: -2, id: 'slot-br-2' },
+  { x: 1, y: -1, id: 'slot-br-1' },
 ];
 
 const TILE_SIZE = 5; // rem - Increased for more spacing
@@ -115,29 +115,21 @@ export function GameBoard({ players, gameState, onSelectCard, onSelectSlot, onUs
                             className="absolute"
                             style={{ top, left, transform }}
                         >
-                            {minionsInSlot.length > 0 ? (
-                                <div className={cn(
-                                    "relative flex items-center justify-center w-16 h-16 z-20",
-                                    slot.isSpawn && "w-24 h-24"
-                                )}>
-                                    <div className="absolute w-full h-full flex flex-row flex-wrap items-center justify-center gap-1 p-2 z-30">
-                                      {minionsInSlot.map(minion => (
-                                        <Minion key={minion.id} hp={minion.hp} maxHp={minion.maxHp} />
-                                      ))}
-                                    </div>
-                                    {slot.isSpawn ? (
-                                        <Diamond className="w-24 h-24 bg-primary/10 border-primary/50 relative z-10">
-                                          <span className="absolute text-center z-20">Spawn</span>
-                                        </Diamond>
-                                    ) : (
-                                        <Diamond className="z-10" />
-                                    )}
-                                </div>
-                            ) : (
-                                <Diamond className={cn(slot.isSpawn && "w-24 h-24", "z-10")}>
+                             <div className={cn(
+                                "relative flex items-center justify-center w-16 h-16 z-20",
+                                slot.isSpawn && "w-24 h-24"
+                            )}>
+                                {minionsInSlot.length > 0 && (
+                                  <div className="absolute w-full h-full flex flex-row flex-wrap items-center justify-center gap-1 p-2 z-30">
+                                    {minionsInSlot.map(minion => (
+                                      <Minion key={minion.id} hp={minion.hp} maxHp={minion.maxHp} />
+                                    ))}
+                                  </div>
+                                )}
+                                <Diamond className={cn(slot.isSpawn ? 'w-24 h-24 bg-primary/10 border-primary/50 z-10' : 'z-10')}>
                                      {slot.isSpawn && <span className="absolute text-center z-20">Spawn</span>}
                                 </Diamond>
-                            )}
+                            </div>
                         </div>
                     );
                 })}
