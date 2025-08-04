@@ -16,9 +16,16 @@ export function Minion({ hp, maxHp, isTargetable = false, onClick, className }: 
     const hpPercentage = (hp / maxHp) * 100;
     const isLarge = maxHp >= 12;
 
+    const handleInteraction = (e: React.MouseEvent) => {
+        if (onClick) {
+            e.stopPropagation(); // Prevents the popover from closing immediately
+            onClick();
+        }
+    }
+
     return (
-        <div 
-            onClick={onClick}
+        <div
+            onClick={handleInteraction}
             className={cn(
             'diamond relative bg-destructive/20 border border-destructive/50 flex flex-col items-center justify-center group',
             isLarge ? 'w-10 h-10' : 'w-8 h-8',
@@ -27,12 +34,12 @@ export function Minion({ hp, maxHp, isTargetable = false, onClick, className }: 
             className,
         )}>
             <div className="absolute top-0 w-full h-0.5 bg-black/20 rounded-full">
-                <div 
+                <div
                     className="h-0.5 bg-red-500 rounded-full transition-all"
                     style={{ width: `${hpPercentage}%`}}
                 />
             </div>
-            
+
             <svg viewBox="0 0 100 100" className={cn(
                 "fill-current text-destructive/80 group-hover:text-destructive transition-colors",
                 isLarge ? 'w-6 h-6' : 'w-5 h-5'
