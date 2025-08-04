@@ -147,8 +147,6 @@ export async function resolveCipherAbility({
                 }
             });
             player.corePower += minionsHit * (isAscended ? 2 : 1);
-            // This was giving double HP, which was probably not intended. Removed.
-            // player.cipherHP += minionsHit * 2;
         } else if (abilityIndex === 1) { // -10/-20: Gain CP based on active Ciphers
             const activeCiphers = state.players.filter(p => p.cipherHP > 0).length;
             const cpGain = (isAscended ? 20 : 10) * activeCiphers;
@@ -172,7 +170,9 @@ export async function resolveCipherAbility({
             const damage = isAscended ? 7 : 4;
             if(targetId){
                  const targetMinion = state.minions.find(m => m.id === targetId);
-                 if (targetMinion) targetMinion.hp -= damage;
+                 if (targetMinion) {
+                    targetMinion.hp -= damage;
+                 }
             } else {
                 state.titanHP -= damage;
             }
@@ -200,9 +200,14 @@ export async function resolveCipherAbility({
       break;
   }
   
+  // Check for defeated minions and update veil integrity
+  const defeatedMinions = state.minions.filter(m => m.hp <= 0).length;
+  if (defeatedMinions > 0) {
+      state.veilIntegrity = Math.max(0, state.veilIntegrity - (defeatedMinions * 10));
+  }
+
   // Filter out defeated minions
   state.minions = state.minions.filter(m => m.hp > 0);
 
   return state;
 }
-
