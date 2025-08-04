@@ -34,8 +34,8 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
   const layoutClasses = {
     'bottom-left': 'items-start',
     'bottom-right': 'items-end',
-    'top-left': 'items-start',
-    'top-right': 'items-end',
+    'top-left': 'items-start flex-col-reverse',
+    'top-right': 'items-end flex-col-reverse',
   };
 
   const cipherAndStatsOrder = position.includes('left') ? 'flex-row' : 'flex-row-reverse';
@@ -156,20 +156,9 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
     );
 
   return (
-    <div className={cn("relative flex flex-col w-full h-full gap-2", layoutClasses[position])}>
-      {isTop ? (
-        <>
-          <div className="order-last">
-            <PlayerInfo />
-          </div>
-          <HandAndSlots />
-        </>
-      ) : (
-        <>
-          <PlayerInfo />
-          <HandAndSlots />
-        </>
-      )}
+    <div className={cn("flex flex-col w-full h-full gap-2", layoutClasses[position])}>
+      <PlayerInfo />
+      <HandAndSlots />
     </div>
   );
 }
