@@ -156,7 +156,7 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
     );
 
   return (
-    <div className={cn("flex flex-col w-full h-full gap-2", layoutClasses[position])}>
+    <div className={cn("relative flex flex-col w-full h-full gap-2", layoutClasses[position])}>
       {isTop ? (
         <>
           <div className="order-last">
