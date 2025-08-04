@@ -11,20 +11,21 @@ interface PlayerAreaProps {
   onSelectCard: (cardId: string, playerId: string) => void;
   onSelectSlot: (slotId: string, playerId: string) => void;
   onUseCipherAbility: (playerId: string) => void;
+  onEndTurn: () => void;
   selectedCardId: string | null;
   position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
   isCurrentPlayer: boolean;
 }
 
-export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId, onUseCipherAbility, position, isCurrentPlayer }: PlayerAreaProps) {
+export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId, onUseCipherAbility, onEndTurn, position, isCurrentPlayer }: PlayerAreaProps) {
   const isTop = position.includes('top');
   
   const layoutAlignment = position.includes('left') ? 'items-start' : 'items-end';
   const cipherAndStatsOrder = position.includes('left') ? 'flex-row' : 'flex-row-reverse';
 
-  const healthColor = player.cipherHP < 10
+  const healthColor = player.cipherHP < 3
     ? 'text-red-500'
-    : player.cipherHP < 20
+    : player.cipherHP < 5
     ? 'text-yellow-300'
     : 'text-green-400';
 
@@ -67,7 +68,7 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
                 {player.cipher.front.description}
               </p>
             </div>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 gap-2">
                 <div className="flex flex-col items-center p-2 rounded-md bg-secondary">
                   <div className="flex items-baseline">
                     <span className={cn("font-bold text-lg", healthColor)}>{player.cipherHP}</span>
@@ -77,15 +78,7 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
                       </span>
                     )}
                   </div>
-                  <span className="text-xs text-muted-foreground">HP</span>
-                </div>
-                <div className="flex flex-col items-center p-2 rounded-md bg-secondary">
-                    <span className="font-bold text-lg text-yellow-500">{player.currentEE}/{player.eeMax}</span>
-                    <span className="text-xs text-muted-foreground">EE</span>
-                </div>
-                <div className="flex flex-col items-center p-2 rounded-md bg-secondary">
-                    <span className="font-bold text-lg text-purple-400">{player.corePower}</span>
-                    <span className="text-xs text-muted-foreground">CP</span>
+                  <span className="text-xs text-muted-foreground">Cipher HP</span>
                 </div>
             </div>
           </div>
@@ -108,16 +101,10 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
           <Zap className="w-3 h-3 text-yellow-500" />
           <span className="font-bold">{player.currentEE}/{player.eeMax}</span>
         </div>
-         <Button 
-            size="sm" 
-            className="font-headline px-2 w-full text-xs h-7"
-            disabled={!canUseAbility}
-            onClick={() => onUseCipherAbility(player.id)}
-            variant={canUseAbility ? 'secondary' : 'outline'}
-          >
-            <Sparkles className="mr-1 h-3 w-3" />
-            {player.cipherAbilityUsed ? 'Ability Used' : 'Use Ability'}
-        </Button>
+        <div className="flex items-center gap-2 text-xs">
+          <Zap className="w-3 h-3 text-purple-400" />
+          <span className="font-bold">{player.corePower}</span>
+        </div>
       </div>
     </div>
   );
@@ -137,15 +124,39 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
         </div>
       </div>
     );
+
+  const Actions = () => {
+    if (!isCurrentPlayer || !player.isHuman) return null;
+
+    return (
+      <div className="flex flex-col gap-2">
+         <Button 
+            size="sm" 
+            className="font-headline px-2 w-full text-xs h-7"
+            disabled={!canUseAbility}
+            onClick={() => onUseCipherAbility(player.id)}
+            variant={canUseAbility ? 'secondary' : 'outline'}
+          >
+            <Sparkles className="mr-1 h-3 w-3" />
+            {player.cipherAbilityUsed ? 'Ability Used' : 'Use Ability'}
+        </Button>
+        <Button onClick={onEndTurn} size="sm" className="font-headline tracking-wider h-7">
+          End Turn
+        </Button>
+      </div>
+    )
+  }
   
     const orderedLayout = isTop ? (
         <>
             <PlayerInfo />
+            <Actions />
             <HandAndSlots />
         </>
     ) : (
         <>
             <HandAndSlots />
+            <Actions />
             <PlayerInfo />
         </>
     )

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -5,14 +6,13 @@ import { GameBoard } from "@/components/game/game-board";
 import { type PlayerState, type GameState, type TurnPhase } from "@/lib/types";
 import { ALL_CARDS } from "@/lib/initial-cards";
 import { cipherCards } from "@/lib/card-data/cipher-cards";
-import { Button } from "@/components/ui/button";
 
 const initialPlayers: PlayerState[] = [
   {
     id: "wesnik",
     name: "Wesnik",
     isHuman: true,
-    cipherHP: 30,
+    cipherHP: 5,
     bonusHealth: 5,
     currentEE: 10,
     eeMax: 10,
@@ -28,7 +28,7 @@ const initialPlayers: PlayerState[] = [
     id: "orion",
     name: "Orion",
     isHuman: false,
-    cipherHP: 8,
+    cipherHP: 5,
     currentEE: 10,
     eeMax: 10,
     corePower: 5,
@@ -43,7 +43,7 @@ const initialPlayers: PlayerState[] = [
     id: "ixital",
     name: "Ixital",
     isHuman: false,
-    cipherHP: 30,
+    cipherHP: 5,
     currentEE: 10,
     eeMax: 10,
     corePower: 5,
@@ -58,7 +58,7 @@ const initialPlayers: PlayerState[] = [
     id: "urana",
     name: "Urana",
     isHuman: false,
-    cipherHP: 18,
+    cipherHP: 5,
     currentEE: 10,
     eeMax: 10,
     corePower: 5,
@@ -190,16 +190,10 @@ export default function Home() {
               onSelectCard={handleSelectCard}
               onSelectSlot={handleSelectSlot}
               onUseCipherAbility={handleUseCipherAbility}
+              onEndTurn={handleEndTurn}
               selectedCardId={selectedCardId}
             />
           </div>
-           {gameState.currentPlayerId === humanPlayer?.id && (
-            <div className="absolute bottom-4 right-4 z-50">
-              <Button onClick={handleEndTurn} size="lg" className="font-headline tracking-wider">
-                End Turn
-              </Button>
-            </div>
-          )}
         </main>
       </div>
   );

@@ -45,10 +45,11 @@ interface GameBoardProps {
   onSelectCard: (cardId: string, playerId:string) => void;
   onSelectSlot: (slotId: string, playerId: string) => void;
   onUseCipherAbility: (playerId: string) => void;
+  onEndTurn: () => void;
   selectedCardId: string | null;
 }
 
-export function GameBoard({ players, gameState, onSelectCard, onSelectSlot, onUseCipherAbility, selectedCardId }: GameBoardProps) {
+export function GameBoard({ players, gameState, onSelectCard, onSelectSlot, onUseCipherAbility, onEndTurn, selectedCardId }: GameBoardProps) {
   const [player1, player2, player3, player4] = players;
 
   return (
@@ -60,16 +61,16 @@ export function GameBoard({ players, gameState, onSelectCard, onSelectSlot, onUs
         >
             {/* Player Areas */}
             <div className="col-start-1 row-start-1 col-span-2 row-span-1 z-10">
-                <PlayerArea player={player2} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} onUseCipherAbility={onUseCipherAbility} position="top-left" isCurrentPlayer={gameState.currentPlayerId === player2.id} />
+                <PlayerArea player={player2} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} onUseCipherAbility={onUseCipherAbility} onEndTurn={onEndTurn} position="top-left" isCurrentPlayer={gameState.currentPlayerId === player2.id} />
             </div>
             <div className="col-start-4 row-start-1 col-span-2 row-span-1 z-10">
-                <PlayerArea player={player3} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} onUseCipherAbility={onUseCipherAbility} position="top-right" isCurrentPlayer={gameState.currentPlayerId === player3.id}/>
+                <PlayerArea player={player3} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} onUseCipherAbility={onUseCipherAbility} onEndTurn={onEndTurn} position="top-right" isCurrentPlayer={gameState.currentPlayerId === player3.id}/>
             </div>
             <div className="col-start-1 row-start-5 col-span-2 row-span-1 z-10">
-                 <PlayerArea player={player1} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} onUseCipherAbility={onUseCipherAbility} position="bottom-left" isCurrentPlayer={gameState.currentPlayerId === player1.id}/>
+                 <PlayerArea player={player1} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} onUseCipherAbility={onUseCipherAbility} onEndTurn={onEndTurn} position="bottom-left" isCurrentPlayer={gameState.currentPlayerId === player1.id}/>
             </div>
             <div className="col-start-4 row-start-5 col-span-2 row-span-1 z-10">
-                 <PlayerArea player={player4} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} onUseCipherAbility={onUseCipherAbility} position="bottom-right" isCurrentPlayer={gameState.currentPlayerId === player4.id}/>
+                 <PlayerArea player={player4} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} onUseCipherAbility={onUseCipherAbility} onEndTurn={onEndTurn} position="bottom-right" isCurrentPlayer={gameState.currentPlayerId === player4.id}/>
             </div>
 
             {/* Battlefield */}
