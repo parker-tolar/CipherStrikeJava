@@ -109,7 +109,7 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
                   {player.passive.name}
                 </span>
               </TooltipTrigger>
-              <TooltipContent side="top">
+              <TooltipContent side={'top'}>
                 <p className="text-sm">{player.passive.effect}</p>
               </TooltipContent>
             </Tooltip>
