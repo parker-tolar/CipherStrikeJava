@@ -6,6 +6,10 @@ import { GameBoard } from "@/components/game/game-board";
 import { type PlayerState, type GameState, type MinionState, type Quadrant, type LaneType } from "@/lib/types";
 import { ALL_CARDS } from "@/lib/initial-cards";
 import { cipherCards } from "@/lib/card-data/cipher-cards";
+import { greenCards } from "@/lib/card-data/green-cards";
+import { redCards } from "@/lib/card-data/red-cards";
+import { blueCards } from "@/lib/card-data/blue-cards";
+import { whiteCards } from "@/lib/card-data/white-cards";
 import { resolveCipherAbility } from "@/lib/cipher-ability-resolver";
 
 const initialPlayers: PlayerState[] = [
@@ -19,7 +23,7 @@ const initialPlayers: PlayerState[] = [
     eeMax: 10,
     corePower: 5,
     status: "online",
-    hand: ALL_CARDS.slice(0, 5),
+    hand: greenCards.slice(0, 5),
     color: "green",
     cipher: cipherCards.find(c => c.id === 'cipher-2')!,
     cipherAscended: false,
@@ -35,7 +39,7 @@ const initialPlayers: PlayerState[] = [
     eeMax: 10,
     corePower: 5,
     status: "online",
-    hand: ALL_CARDS.slice(5, 10),
+    hand: redCards.slice(0, 5),
     color: "red",
     cipher: cipherCards.find(c => c.id === 'cipher-4')!,
     cipherAscended: false,
@@ -51,7 +55,7 @@ const initialPlayers: PlayerState[] = [
     eeMax: 10,
     corePower: 5,
     status: "online",
-    hand: ALL_CARDS.slice(10, 15),
+    hand: blueCards.slice(0, 5),
     color: "blue",
     cipher: cipherCards.find(c => c.id === 'cipher-1')!,
     cipherAscended: false,
@@ -67,7 +71,7 @@ const initialPlayers: PlayerState[] = [
     eeMax: 10,
     corePower: 5,
     status: "online",
-    hand: ALL_CARDS.slice(15, 20),
+    hand: whiteCards.slice(0, 5),
     color: "yellow",
     cipher: cipherCards.find(c => c.id === 'cipher-3')!,
     cipherAscended: false,
