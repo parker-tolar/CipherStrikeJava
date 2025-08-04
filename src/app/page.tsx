@@ -330,21 +330,23 @@ export default function Home() {
   return (
       <div className="flex h-screen w-full bg-background text-foreground">
         <main className="flex-1 relative">
-          <GameBoard
-            players={gameState.players}
-            gameState={gameState}
-            onSelectCard={handleSelectCard}
-            onSelectSlot={handleSelectSlot}
-            onUseCipherAbility={handleUseCipherAbility}
-            onAscendCipher={handleAscendCipher}
-            onEndTurn={handleEndTurn}
-            selectedCardId={selectedCardId}
-            selectedPlayerId={selectedPlayerId}
-            isTargeting={isTargeting}
-            targetableMinions={targetableMinions}
-            onSelectTarget={handleSelectTarget}
-            onInitiateTargeting={handleInitiateTargeting}
-          />
+          {gameState.currentPhase === 'PlayerTurn' && (
+            <GameBoard
+              players={gameState.players}
+              gameState={gameState}
+              onSelectCard={handleSelectCard}
+              onSelectSlot={handleSelectSlot}
+              onUseCipherAbility={handleUseCipherAbility}
+              onAscendCipher={handleAscendCipher}
+              onEndTurn={handleEndTurn}
+              selectedCardId={selectedCardId}
+              selectedPlayerId={selectedPlayerId}
+              isTargeting={isTargeting}
+              targetableMinions={targetableMinions}
+              onSelectTarget={handleSelectTarget}
+              onInitiateTargeting={handleInitiateTargeting}
+            />
+          )}
           {gameState.currentPhase === 'TitanTurn' && (
             <TitanTurn 
               d20Roll={gameState.d20Roll} 
