@@ -116,10 +116,10 @@ export function GameBoard({ players, gameState, onSelectCard, onSelectSlot, onUs
                             style={{ top, left, transform }}
                         >
                             {slot.isSpawn ? (
-                                <Diamond className="w-24 h-24 bg-primary/10 border-primary/50 relative">
-                                    <span className="absolute text-center">Spawn</span>
+                                <Diamond className="w-24 h-24 bg-primary/10 border-primary/50 relative z-10">
+                                    <span className="absolute text-center z-20">Spawn</span>
                                     {minionsInSlot.length > 0 && (
-                                      <div className="absolute flex flex-wrap gap-1 items-center justify-center">
+                                      <div className="absolute w-full h-full flex flex-row flex-wrap items-center justify-center gap-1 p-2 z-30">
                                         {minionsInSlot.map(minion => (
                                           <Minion key={minion.id} hp={minion.hp} maxHp={minion.maxHp} />
                                         ))}
@@ -127,13 +127,13 @@ export function GameBoard({ players, gameState, onSelectCard, onSelectSlot, onUs
                                     )}
                                 </Diamond>
                             ) : minionsInSlot.length > 0 ? (
-                                <div className="relative flex items-center justify-center w-16 h-16">
+                                <div className="relative flex items-center justify-center w-16 h-16 z-20">
                                     {minionsInSlot.map(minion => (
                                         <Minion key={minion.id} hp={minion.hp} maxHp={minion.maxHp} />
                                     ))}
                                 </div>
                             ) : (
-                                <Diamond />
+                                <Diamond className="z-10" />
                             )}
                         </div>
                     );
