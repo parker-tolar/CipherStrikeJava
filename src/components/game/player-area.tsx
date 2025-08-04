@@ -1,5 +1,3 @@
-
-
 import type { PlayerData } from '@/lib/types';
 import { PlayerHand } from './player-hand';
 import { CardSlot } from './card-slot';
