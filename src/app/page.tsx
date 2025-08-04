@@ -57,8 +57,8 @@ const initialPlayers: PlayerData[] = [
     color: "blue",
   },
   {
-    id: "glitch",
-    name: "Glitch",
+    id: "urana",
+    name: "Urana",
     isHuman: false,
     health: 30,
     energy: 10,

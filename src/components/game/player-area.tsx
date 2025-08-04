@@ -41,21 +41,20 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
           <Tooltip>
             <TooltipTrigger asChild>
               <PopoverTrigger asChild>
-                <div className={cn(
+                <div
+                  data-color={player.color}
+                  className={cn(
                   "w-16 h-16 rounded-full border-2 flex items-center justify-center shrink-0 cursor-pointer hover:scale-110 transition-transform",
-                  {
-                    'bg-green-800/50 border-green-400': player.name === 'Wesnik',
-                    'bg-red-800/50 border-red-400': player.name === 'Orion',
-                    'bg-blue-800/50 border-blue-400': player.name === 'Ixital',
-                    'bg-yellow-700/50 border-yellow-400': player.name === 'Glitch',
-                    'bg-secondary border-primary': !['Wesnik', 'Orion', 'Ixital', 'Glitch'].includes(player.name)
-                  }
+                  "data-[color=green]:bg-green-800/50 data-[color=green]:border-green-400",
+                  "data-[color=red]:bg-red-800/50 data-[color=red]:border-red-400",
+                  "data-[color=blue]:bg-blue-800/50 data-[color=blue]:border-blue-400",
+                  "data-[color=yellow]:bg-yellow-700/50 data-[color=yellow]:border-yellow-400"
                 )}>
                   <User className="w-8 h-8 text-primary" />
                 </div>
               </PopoverTrigger>
             </TooltipTrigger>
-            <TooltipContent side={isTop ? 'bottom' : 'top'}>
+            <TooltipContent side={isTop ? 'bottom' : 'top'} data-color={player.color}>
               <p>{player.name}</p>
               <p>HP: {player.health}</p>
               <p>Energy: {player.energy}</p>
@@ -113,6 +112,7 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
             isHuman={player.isHuman}
             onSelectCard={(cardId) => onSelectCard(cardId, player.id)}
             selectedCardId={selectedCardId}
+            playerColor={player.color}
           />
           <div className="grid grid-cols-3 gap-1">
               {Object.keys(player.slots).map((slotId) => (

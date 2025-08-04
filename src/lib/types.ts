@@ -19,6 +19,7 @@ export interface PlayerData {
     isHuman: boolean;
     health: number;
     energy: number;
+    corePower: number;
     status: string;
     hand: CardData[];
     slots: { [key: string]: CardData | null };

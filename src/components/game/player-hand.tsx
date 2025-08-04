@@ -1,17 +1,24 @@
 
 import type { CardData } from '@/lib/types';
 import { GameCard } from './game-card';
+import { cn } from '@/lib/utils';
 
 interface PlayerHandProps {
   hand: CardData[];
   isHuman: boolean;
   onSelectCard: (cardId: string) => void;
   selectedCardId: string | null;
+  playerColor: string;
 }
 
-export function PlayerHand({ hand, isHuman, onSelectCard, selectedCardId }: PlayerHandProps) {
+export function PlayerHand({ hand, isHuman, onSelectCard, selectedCardId, playerColor }: PlayerHandProps) {
   return (
-    <div className="w-[120px] h-full overflow-x-auto flex flex-row flex-nowrap space-x-2 p-2 bg-card/50 rounded-lg border border-secondary min-h-[140px] whitespace-nowrap">
+    <div 
+      data-color={playerColor}
+      className={cn(
+      "w-[120px] h-full overflow-x-auto flex flex-row flex-nowrap space-x-2 p-2 bg-card/50 rounded-lg border min-h-[140px] whitespace-nowrap",
+      "data-[color=green]:border-green-500/50 data-[color=red]:border-red-500/50 data-[color=blue]:border-blue-500/50 data-[color=yellow]:border-yellow-500/50"
+    )}>
       {hand.length > 0 ? (
         hand.map((card) => (
           <div

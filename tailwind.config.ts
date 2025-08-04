@@ -2,6 +2,12 @@ import type {Config} from 'tailwindcss';
 
 export default {
   darkMode: ['class'],
+  safelist: [
+    'bg-green-800/50', 'border-green-400', 'data-[color=green]:bg-green-800/50', 'data-[color=green]:border-green-400', 'data-[color=green]:border-green-500/50', 'data-[color=green]:bg-green-900/80', 'data-[color=green]:text-green-200', 'data-[color=green]:border-green-500', 'data-[color=green]:text-green-500',
+    'bg-red-800/50', 'border-red-400', 'data-[color=red]:bg-red-800/50', 'data-[color=red]:border-red-400', 'data-[color=red]:border-red-500/50', 'data-[color=red]:bg-red-900/80', 'data-[color=red]:text-red-200', 'data-[color=red]:border-red-500', 'data-[color=red]:text-red-500',
+    'bg-blue-800/50', 'border-blue-400', 'data-[color=blue]:bg-blue-800/50', 'data-[color=blue]:border-blue-400', 'data-[color=blue]:border-blue-500/50', 'data-[color=blue]:bg-blue-900/80', 'data-[color=blue]:text-blue-200', 'data-[color=blue]:border-blue-500', 'data-[color=blue]:text-blue-500',
+    'bg-yellow-700/50', 'border-yellow-400', 'data-[color=yellow]:bg-yellow-700/50', 'data-[color=yellow]:border-yellow-400', 'data-[color=yellow]:border-yellow-500/50', 'data-[color=yellow]:bg-yellow-900/80', 'data-[color=yellow]:text-yellow-200', 'data-[color=yellow]:border-yellow-500', 'data-[color=yellow]:text-yellow-500'
+  ],
   content: [
     './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
     './src/components/**/*.{js,ts,jsx,tsx,mdx}',

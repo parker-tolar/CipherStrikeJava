@@ -20,6 +20,10 @@ const TooltipContent = React.forwardRef<
     sideOffset={sideOffset}
     className={cn(
       "z-50 overflow-hidden rounded-md border bg-popover px-3 py-1.5 text-sm text-popover-foreground shadow-md animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
+      "data-[color=green]:bg-green-900/80 data-[color=green]:border-green-500/50 data-[color=green]:text-green-200",
+      "data-[color=red]:bg-red-900/80 data-[color=red]:border-red-500/50 data-[color=red]:text-red-200",
+      "data-[color=blue]:bg-blue-900/80 data-[color=blue]:border-blue-500/50 data-[color=blue]:text-blue-200",
+      "data-[color=yellow]:bg-yellow-900/80 data-[color=yellow]:border-yellow-500/50 data-[color=yellow]:text-yellow-200",
       className
     )}
     {...props}
