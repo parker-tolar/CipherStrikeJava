@@ -1,81 +1,12 @@
-import type { CardData } from './types';
+import type { GameCardData } from './types';
+import { greenCards } from './card-data/green-cards';
+import { whiteCards } from './card-data/white-cards';
+import { redCards } from './card-data/red-cards';
+import { blueCards } from './card-data/blue-cards';
 
-export const INITIAL_CARDS: CardData[] = [
-  {
-    id: 'c1',
-    name: 'Ghost-in-the-Code',
-    type: 'Character',
-    category: 'Hacker',
-    description: 'A phantom entity that slips through firewalls, corrupting data streams with ease.',
-    attack: 4,
-    defense: 2,
-    imageUrl: 'https://placehold.co/300x400.png',
-    aiHint: 'cyberpunk hacker',
-  },
-  {
-    id: 'c2',
-    name: 'Chrome Ronin',
-    type: 'Character',
-    category: 'Cyborg',
-    description: 'A masterless warrior with a body of steel and a blade that cuts through reality.',
-    attack: 6,
-    defense: 4,
-    imageUrl: 'https://placehold.co/300x400.png',
-    aiHint: 'cyberpunk samurai',
-  },
-  {
-    id: 'i1',
-    name: 'Neural Scrambler',
-    type: 'Item',
-    category: 'Software',
-    description: 'Fires a burst of chaotic data, overloading enemy cybernetics and causing system shutdowns.',
-    attack: 3,
-    defense: 0,
-    imageUrl: 'https://placehold.co/300x400.png',
-    aiHint: 'abstract data',
-  },
-  {
-    id: 'c3',
-    name: 'A.R.C. Drone',
-    type: 'Character',
-    category: 'Drone',
-    description: 'Automated Reconnaissance & Combat unit. Fast, agile, and deadly.',
-    attack: 3,
-    defense: 3,
-    imageUrl: 'https://placehold.co/300x400.png',
-    aiHint: 'futuristic drone',
-  },
-  {
-    id: 'i2',
-    name: 'Titanium Barrier',
-    type: 'Item',
-    category: 'Gear',
-    description: 'Deploys a temporary shield capable of withstanding heavy fire.',
-    attack: 0,
-    defense: 5,
-    imageUrl: 'https://placehold.co/300x400.png',
-    aiHint: 'energy shield',
-  },
-  {
-    id: 'e1',
-    name: 'Corp Enforcer',
-    type: 'Character',
-    category: 'Cyborg',
-    description: 'Mind-wiped and loyal to the corp, this enforcer knows only one command: eliminate.',
-    attack: 5,
-    defense: 5,
-    imageUrl: 'https://placehold.co/300x400.png',
-    aiHint: 'cyberpunk soldier',
-  },
-  {
-    id: 'e2',
-    name: 'Security Turret',
-    type: 'Character',
-    category: 'Drone',
-    description: 'An automated defense system with a high rate of fire. A static but deadly threat.',
-    attack: 4,
-    defense: 3,
-    imageUrl: 'https://placehold.co/300x400.png',
-    aiHint: 'robotic turret',
-  },
+export const ALL_CARDS: GameCardData[] = [
+    ...greenCards,
+    ...whiteCards,
+    ...redCards,
+    ...blueCards,
 ];

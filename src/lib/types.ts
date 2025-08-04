@@ -1,15 +1,15 @@
-export type CardType = "Character" | "Item";
-export type CardCategory = "Hacker" | "Cyborg" | "AI" | "Drone" | "Gear" | "Software";
+export type CardColor = "Green" | "White" | "Red" | "Blue";
+export type CardType = "Battle" | "Infusion" | "Cipher" | "Survival";
 
-export interface CardData {
+export interface GameCardData {
   id: string;
   name: string;
+  cost: string;
+  color: CardColor;
   type: CardType;
-  category: CardCategory;
   description: string;
-  attack: number;
-  defense: number;
-  imageUrl: string;
+  special_effects: string;
+  imageUrl?: string;
   aiHint?: string;
 }
 
@@ -22,7 +22,7 @@ export interface PlayerData {
     energy: number;
     corePower: number;
     status: string;
-    hand: CardData[];
+    hand: GameCardData[];
     color: string;
     passive?: {
         name: string;
