@@ -69,9 +69,11 @@ export interface MinionState {
     pathId: string; // e.g. "bottom-left-path-M"
     quadrant: Quadrant;
     positionIndex: number;
+    paralyzed?: boolean;
 }
 
 export interface GameState {
+  players: PlayerState[];
   titanHP: number;
   veilIntegrity: number;
   corePower: number;

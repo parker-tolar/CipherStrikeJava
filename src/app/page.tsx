@@ -6,6 +6,7 @@ import { GameBoard } from "@/components/game/game-board";
 import { type PlayerState, type GameState, type MinionState, type Quadrant, type LaneType } from "@/lib/types";
 import { ALL_CARDS } from "@/lib/initial-cards";
 import { cipherCards } from "@/lib/card-data/cipher-cards";
+import { resolveCipherAbility } from "@/lib/cipher-ability-resolver";
 
 const initialPlayers: PlayerState[] = [
   {
@@ -105,6 +106,7 @@ const initialMinions: MinionState[] = quadrants.flatMap((quadrant) => {
 
 
 const initialGameState: GameState = {
+  players: initialPlayers,
   titanHP: 100,
   veilIntegrity: 100,
   corePower: 100,
@@ -115,7 +117,6 @@ const initialGameState: GameState = {
 };
 
 export default function Home() {
-  const [players, setPlayers] = useState<PlayerState[]>(initialPlayers);
   const [gameState, setGameState] = useState<GameState>(initialGameState);
   const [selectedCardId, setSelectedCard] = useState<string | null>(null);
   const [selectedPlayerId, setSelectedPlayerId] = useState<string | null>(null);
@@ -123,7 +124,7 @@ export default function Home() {
   const handleSelectCard = (cardId: string, playerId: string) => {
     if (gameState.currentPhase !== 'PlayerTurn') return;
     
-    const player = players.find(p => p.id === playerId);
+    const player = gameState.players.find(p => p.id === playerId);
     if (!player) return;
 
     const card = player.hand.find(c => c.id === cardId);
@@ -139,57 +140,61 @@ export default function Home() {
   };
   
   const handlePlayCard = (cardId: string, playerId: string) => {
-    setPlayers(prevPlayers => {
-        return prevPlayers.map(p => {
-            if (p.id === playerId) {
-                const cardToPlay = p.hand.find(c => c.id === cardId);
-                if (!cardToPlay || (cardToPlay.cost && p.currentEE < cardToPlay.cost)) return p;
+    setGameState(prevGameState => {
+      const newPlayers = prevGameState.players.map(p => {
+          if (p.id === playerId) {
+              const cardToPlay = p.hand.find(c => c.id === cardId);
+              if (!cardToPlay || (cardToPlay.cost && p.currentEE < cardToPlay.cost)) return p;
 
-                console.log(`Player ${p.id} played ${cardToPlay.name}`);
+              console.log(`Player ${p.id} played ${cardToPlay.name}`);
 
-                return {
-                    ...p,
-                    currentEE: p.currentEE - (cardToPlay.cost || 0),
-                    hand: p.hand.filter(c => c.id !== cardId),
-                };
-            }
-            return p;
-        });
+              return {
+                  ...p,
+                  currentEE: p.currentEE - (cardToPlay.cost || 0),
+                  hand: p.hand.filter(c => c.id !== cardId),
+              };
+          }
+          return p;
+      });
+      return { ...prevGameState, players: newPlayers };
     });
     setSelectedCard(null);
     setSelectedPlayerId(null);
   };
 
-  const handleUseCipherAbility = (playerId: string) => {
+  const handleUseCipherAbility = (playerId: string, isAscended: boolean, abilityIndex: number) => {
     if (gameState.currentPhase !== 'PlayerTurn') return;
+    
+    const player = gameState.players.find(p => p.id === playerId);
+    if (!player || player.cipherAbilityUsed) return;
 
-    setPlayers(prevPlayers => prevPlayers.map(p => {
-        if (p.id === playerId && !p.cipherAbilityUsed) {
-            console.log(`Player ${p.id} used Cipher ability: ${p.cipher.front.name}`);
-            return { 
-                ...p, 
-                cipherAbilityUsed: true,
-                bonusHealth: (p.bonusHealth || 0) + 5 // Example effect
-            };
-        }
-        return p;
-    }));
-  };
+    const newState = resolveCipherAbility({
+        playerId,
+        isAscended,
+        abilityIndex,
+        gameState,
+    });
+    setGameState(newState);
+};
+
 
   const handleAscendCipher = (playerId: string) => {
     if (gameState.currentPhase !== 'PlayerTurn') return;
 
-    setPlayers(prevPlayers => prevPlayers.map(p => {
-      if (p.id === playerId && !p.cipherAscended && p.currentEE >= 10) {
-        console.log(`Player ${p.id} ascended their Cipher: ${p.cipher.back.name}`);
-        return {
-          ...p,
-          currentEE: p.currentEE - 10,
-          cipherAscended: true,
-        };
-      }
-      return p;
-    }));
+    setGameState(prevGameState => {
+        const newPlayers = prevGameState.players.map(p => {
+            if (p.id === playerId && !p.cipherAscended && p.currentEE >= 10) {
+                console.log(`Player ${p.id} ascended their Cipher: ${p.cipher.back.name}`);
+                return {
+                    ...p,
+                    currentEE: p.currentEE - 10,
+                    cipherAscended: true,
+                };
+            }
+            return p;
+        });
+        return { ...prevGameState, players: newPlayers };
+    });
   };
 
   const handleEndTurn = (playerId: string) => {
@@ -197,36 +202,23 @@ export default function Home() {
     
     console.log(`Player ${playerId} is ready.`);
     
-    // In a real game, you'd check if ALL players are ready.
-    // For now, we'll just log it. The phase change will be handled by a master "End All Turns" button later.
-    
-    // This is where turn transition logic will go.
-    // 1. Check if all players are ready.
-    // 2. If so, set game phase to "TitanTurn".
-    // 3. During TitanTurn, advance all minions:
-    //    setGameState(prev => ({
-    //      ...prev,
-    //      minions: prev.minions.map(m => ({ ...m, positionIndex: m.positionIndex + 1 }))
-    //    }));
-    // 4. After minion movement/attacks, start next player turn.
-    
-    // For now, let's just handle individual player resource refresh.
-    setPlayers(prevPlayers => prevPlayers.map(p => {
-      if (p.id === playerId) {
-        const newEEMax = p.eeMax + 1;
-        // Mock drawing 1 card. In a real game, you'd pull from a deck.
-        const newCard = ALL_CARDS[Math.floor(Math.random() * ALL_CARDS.length)];
-        return {
-          ...p,
-          eeMax: newEEMax,
-          currentEE: newEEMax,
-          cipherAbilityUsed: false,
-          hand: [...p.hand, { ...newCard, id: crypto.randomUUID() }]
-        };
-      }
-      return p;
-    }));
-    
+    setGameState(prevGameState => {
+      const newPlayers = prevGameState.players.map(p => {
+        if (p.id === playerId) {
+          const newEEMax = p.eeMax + 1;
+          const newCard = ALL_CARDS[Math.floor(Math.random() * ALL_CARDS.length)];
+          return {
+            ...p,
+            eeMax: newEEMax,
+            currentEE: newEEMax,
+            cipherAbilityUsed: false,
+            hand: [...p.hand, { ...newCard, id: crypto.randomUUID() }]
+          };
+        }
+        return p;
+      });
+      return { ...prevGameState, players: newPlayers };
+    });
   };
 
   // This is a placeholder for dropping a card on a slot
@@ -242,7 +234,7 @@ export default function Home() {
         <main className="flex-1 relative overflow-auto">
           <div className="h-screen overflow-auto">
             <GameBoard
-              players={players}
+              players={gameState.players}
               gameState={gameState}
               onSelectCard={handleSelectCard}
               onSelectSlot={handleSelectSlot}

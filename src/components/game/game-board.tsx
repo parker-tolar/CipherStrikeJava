@@ -16,16 +16,13 @@ const Diamond = ({ className, children }: { className?: string, children?: React
 
 // Define the paths for minions for each player quadrant, moving from outside in.
 const spawnLanes: Record<string, string[]> = {
-    // Bottom-left lanes
+    // Paths start one tile away from center and move outwards
     'bottom-left-path-M': ['slot-bl-1', 'slot-bl-2', 'slot-bl-3'],
     'bottom-left-path-m': ['slot-bl-1', 'slot-bl-2', 'slot-bl-3'],
-    // Top-left lanes
     'top-left-path-M': ['slot-tl-1', 'slot-tl-2', 'slot-tl-3'],
     'top-left-path-m': ['slot-tl-1', 'slot-tl-2', 'slot-tl-3'],
-    // Top-right lanes
     'top-right-path-M': ['slot-tr-1', 'slot-tr-2', 'slot-tr-3'],
     'top-right-path-m': ['slot-tr-1', 'slot-tr-2', 'slot-tr-3'],
-    // Bottom-right lanes
     'bottom-right-path-M': ['slot-br-1', 'slot-br-2', 'slot-br-3'],
     'bottom-right-path-m': ['slot-br-1', 'slot-br-2', 'slot-br-3'],
 };
@@ -34,17 +31,17 @@ const battlefieldSlots = [
   // Center
   { x: 0, y: 0, id: 'center' },
   
-  // Bottom-left path
-  { x: -3, y: -3, id: 'slot-bl-3' }, { x: -2, y: -2, id: 'slot-bl-2' }, { x: -1, y: -1, id: 'slot-bl-1' },
+  // Bottom-left path (outward from center)
+  { x: -1, y: -1, id: 'slot-bl-1' }, { x: -2, y: -2, id: 'slot-bl-2' }, { x: -3, y: -3, id: 'slot-bl-3' },
 
-  // Top-left path
-  { x: -3, y: 3, id: 'slot-tl-3' }, { x: -2, y: 2, id: 'slot-tl-2' }, { x: -1, y: 1, id: 'slot-tl-1' },
+  // Top-left path (outward from center)
+  { x: -1, y: 1, id: 'slot-tl-1' }, { x: -2, y: 2, id: 'slot-tl-2' }, { x: -3, y: 3, id: 'slot-tl-3' },
 
-  // Top-right path
-  { x: 3, y: 3, id: 'slot-tr-3' }, { x: 2, y: 2, id: 'slot-tr-2' }, { x: 1, y: 1, id: 'slot-tr-1' },
+  // Top-right path (outward from center)
+  { x: 1, y: 1, id: 'slot-tr-1' }, { x: 2, y: 2, id: 'slot-tr-2' }, { x: 3, y: 3, id: 'slot-tr-3' },
 
-  // Bottom-right path
-  { x: 3, y: -3, id: 'slot-br-3' }, { x: 2, y: -2, id: 'slot-br-2' }, { x: 1, y: -1, id: 'slot-br-1' },
+  // Bottom-right path (outward from center)
+  { x: 1, y: -1, id: 'slot-br-1' }, { x: 2, y: -2, id: 'slot-br-2' }, { x: 3, y: -3, id: 'slot-br-3' },
 ];
 
 
@@ -55,7 +52,7 @@ interface GameBoardProps {
   gameState: GameState;
   onSelectCard: (cardId: string, playerId:string) => void;
   onSelectSlot: (slotId: string) => void;
-  onUseCipherAbility: (playerId: string) => void;
+  onUseCipherAbility: (playerId: string, isAscended: boolean, abilityIndex: number) => void;
   onAscendCipher: (playerId: string) => void;
   onEndTurn: (playerId: string) => void;
   selectedCardId: string | null;

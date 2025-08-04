@@ -6,12 +6,13 @@ import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip';
 import { Button } from '../ui/button';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { Separator } from '../ui/separator';
 
 interface PlayerAreaProps {
   player: PlayerState;
   onSelectCard: (cardId: string, playerId: string) => void;
   onSelectSlot: (slotId: string) => void;
-  onUseCipherAbility: (playerId: string) => void;
+  onUseCipherAbility: (playerId: string, isAscended: boolean, abilityIndex: number) => void;
   onAscendCipher: (playerId: string) => void;
   onEndTurn: (playerId: string) => void;
   selectedCardId: string | null;
@@ -34,8 +35,8 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
     ? 'text-yellow-300'
     : 'text-green-400';
 
-  const canUseAbility = player.isHuman && !player.cipherAbilityUsed;
-  const canAscend = player.isHuman && !player.cipherAscended && player.currentEE >= 10;
+  const canUseAbility = player.isHuman && !player.cipherAbilityUsed && isCurrentPlayer;
+  const canAscend = player.isHuman && !player.cipherAscended && player.currentEE >= 10 && isCurrentPlayer;
 
   const PlayerInfo = () => (
     <div className={cn("flex gap-4 items-center", cipherAndStatsOrder)}>
@@ -74,19 +75,22 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
                 {cipher.description}
               </p>
             </div>
-            <div className="grid grid-cols-1 gap-2">
-                <div className="flex flex-col items-center p-2 rounded-md bg-secondary">
-                  <div className="flex items-baseline">
-                    <span className={cn("font-bold text-lg", healthColor)}>{player.cipherHP}</span>
-                    {player.bonusHealth && player.bonusHealth > 0 && (
-                      <span className="text-xs text-green-500 font-bold animate-pulse ml-1">
-                        +{player.bonusHealth}
-                      </span>
-                    )}
-                  </div>
-                  <span className="text-xs text-muted-foreground">Cipher HP</span>
-                </div>
-            </div>
+             <Separator />
+             <div className="flex flex-col gap-2">
+                <h5 className="text-sm font-medium">Abilities</h5>
+                {cipher.description.split('\n').map((ability, index) => (
+                    <Button
+                        key={index}
+                        size="sm"
+                        variant="outline"
+                        className="text-xs h-auto py-1 justify-start whitespace-normal"
+                        disabled={!canUseAbility}
+                        onClick={() => onUseCipherAbility(player.id, player.cipherAscended, index)}
+                    >
+                       <Sparkles className="mr-2 h-3 w-3 shrink-0" /> <span>{ability}</span>
+                    </Button>
+                ))}
+             </div>
           </div>
         </PopoverContent>
       </Popover>
@@ -136,7 +140,7 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
             size="sm" 
             className="font-headline px-2 w-full text-xs h-7"
             disabled={!canUseAbility}
-            onClick={() => onUseCipherAbility(player.id)}
+            onClick={() => onUseCipherAbility(player.id, player.cipherAscended, 0)}
             variant={canUseAbility ? 'secondary' : 'outline'}
           >
             <Sparkles className="mr-1 h-3 w-3" />
