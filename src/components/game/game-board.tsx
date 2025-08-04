@@ -18,15 +18,28 @@ const Hud = ({ className }: { className?: string }) => (
 );
 
 const battlefieldSlots = [
-  { x: -2, y: 2, id: 'slot-tl' },
-  { x: -1, y: 1, id: 'slot-tml' },
-  { x: 1, y: 1, id: 'slot-tmr' },
-  { x: 2, y: 2, id: 'slot-tr' },
+  // Top Vertical
+  { x: 0, y: 3, id: 'slot-t-1' },
+  { x: 0, y: 2, id: 'slot-t-2' },
+
+  // Bottom Vertical
+  { x: 0, y: -2, id: 'slot-b-1' },
+  { x: 0, y: -3, id: 'slot-b-2' },
+
+  // Left Diagonal
+  { x: -1, y: 1, id: 'slot-lu-1' },
+  { x: -2, y: 2, id: 'slot-lu-2' },
+  { x: -1, y: -1, id: 'slot-ld-1' },
+  { x: -2, y: -2, id: 'slot-ld-2' },
+
+  // Right Diagonal
+  { x: 1, y: 1, id: 'slot-ru-1' },
+  { x: 2, y: 2, id: 'slot-ru-2' },
+  { x: 1, y: -1, id: 'slot-rd-1' },
+  { x: 2, y: -2, id: 'slot-rd-2' },
+
+  // Center Spawn
   { x: 0, y: 0, id: 'spawn', isSpawn: true },
-  { x: -2, y: -2, id: 'slot-bl' },
-  { x: -1, y: -1, id: 'slot-bml' },
-  { x: 1, y: -1, id: 'slot-bmr' },
-  { x: 2, y: -2, id: 'slot-br' },
 ];
 
 const TILE_SIZE = 4; // rem
