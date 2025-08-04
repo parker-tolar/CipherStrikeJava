@@ -15,7 +15,7 @@ const Diamond = ({ className, children }: { className?: string, children?: React
 );
 
 // Define the paths for minions for each player quadrant, moving from outside in.
-const spawnLanes: Record<`${Quadrant}-path-${LaneType}`, string[]> = {
+const spawnLanes: Record<string, string[]> = {
     // Bottom-left lanes
     'bottom-left-path-M': ['spawn-bl-M', 'slot-bl-3', 'slot-bl-2', 'slot-bl-1', 'center'],
     'bottom-left-path-m': ['spawn-bl-m', 'slot-bl-3', 'slot-bl-2', 'slot-bl-1', 'center'],
