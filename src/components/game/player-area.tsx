@@ -40,17 +40,10 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
     'top-right': 'items-end',
   };
 
-  const contentOrder = {
-    'bottom-left': 'flex-col',
-    'bottom-right': 'flex-col',
-    'top-left': 'flex-col-reverse',
-    'top-right': 'flex-col-reverse',
-  }
-
   const cipherAndStatsOrder = position.includes('left') ? 'flex-row' : 'flex-row-reverse';
 
   const PlayerInfo = () => (
-    <div className={cn("flex gap-4 items-center", cipherAndStatsOrder, isTop ? 'order-last' : 'order-first')}>
+    <div className={cn("flex gap-4 items-center", cipherAndStatsOrder)}>
       <Popover>
         <TooltipProvider>
           <Tooltip>
@@ -116,20 +109,18 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
     </div>
   );
 
-  return (
-    <div className={cn("flex flex-col w-full h-full gap-2", layoutClasses[position])}>
-      
-      <PlayerInfo />
-
-      <div className={cn("flex h-[150px]", isTop ? 'order-first' : 'order-last')}>
+  const HandAndSlots = () => (
+      <div className={cn("flex h-[150px]")}>
         <div className={cn("flex gap-2", position.includes('left') ? 'flex-row' : 'flex-row-reverse' )}>
-          <PlayerHand
-            hand={player.hand}
-            isHuman={player.isHuman}
-            onSelectCard={(cardId) => onSelectCard(cardId, player.id)}
-            selectedCardId={selectedCardId}
-            playerColor={player.color}
-          />
+           <div className="overflow-x-auto max-w-full">
+            <PlayerHand
+              hand={player.hand}
+              isHuman={player.isHuman}
+              onSelectCard={(cardId) => onSelectCard(cardId, player.id)}
+              selectedCardId={selectedCardId}
+              playerColor={player.color}
+            />
+          </div>
           <div className="grid grid-cols-3 gap-1">
               {Object.keys(player.slots).map((slotId) => (
                   <CardSlot
@@ -143,6 +134,21 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
           </div>
         </div>
       </div>
+  );
+
+  return (
+    <div className={cn("flex flex-col w-full h-full gap-2", layoutClasses[position])}>
+      {isTop ? (
+        <>
+          <HandAndSlots />
+          <PlayerInfo />
+        </>
+      ) : (
+        <>
+          <PlayerInfo />
+          <HandAndSlots />
+        </>
+      )}
     </div>
   );
 }
