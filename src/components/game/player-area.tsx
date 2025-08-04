@@ -102,18 +102,16 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
       <div className="flex flex-col gap-y-1">
         <span className="font-bold text-primary truncate">{player.name}</span>
         {player.passive && (
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <span className="text-xs italic text-muted-foreground cursor-help w-fit">
-                  {player.passive.name}
-                </span>
-              </TooltipTrigger>
-              <TooltipContent side={isTop ? 'top' : 'bottom'}>
-                <p className="max-w-xs">{player.passive.effect}</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+          <Popover>
+            <PopoverTrigger>
+              <span className="text-xs italic text-muted-foreground cursor-pointer hover:underline">
+                {player.passive.name}
+              </span>
+            </PopoverTrigger>
+            <PopoverContent side={isTop ? 'top' : 'bottom'} className="max-w-xs p-2 z-50">
+               <p className="text-sm">{player.passive.effect}</p>
+            </PopoverContent>
+          </Popover>
         )}
          <div className="flex items-center gap-2 text-xs">
           <Heart className={cn("w-3 h-3", healthColor)} />
