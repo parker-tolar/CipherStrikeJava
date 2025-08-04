@@ -66,7 +66,7 @@ export interface MinionState {
     id: string;
     hp: number;
     maxHp: number;
-    laneId: `${Quadrant}-${LaneType}`;
+    pathId: `${Quadrant}-path-${LaneType}`;
     quadrant: Quadrant;
     positionIndex: number;
 }

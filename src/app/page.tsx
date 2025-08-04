@@ -86,7 +86,7 @@ const initialMinions: MinionState[] = quadrants.flatMap((quadrant) => {
         hp: 12,
         maxHp: 12,
         quadrant: quadrant,
-        laneId: `${quadrant}-M`,
+        pathId: `${quadrant}-path-M`,
         positionIndex: 0,
     });
 
@@ -96,7 +96,7 @@ const initialMinions: MinionState[] = quadrants.flatMap((quadrant) => {
         hp: 6,
         maxHp: 6,
         quadrant: quadrant,
-        laneId: `${quadrant}-m`,
+        pathId: `${quadrant}-path-m`,
         positionIndex: 0,
     });
 

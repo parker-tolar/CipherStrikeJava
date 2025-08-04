@@ -15,24 +15,24 @@ const Diamond = ({ className, children }: { className?: string, children?: React
 );
 
 // Define the paths for minions for each player quadrant, moving from outside in.
-const spawnLanes: Record<`${Quadrant}-${LaneType}`, string[]> = {
+const spawnLanes: Record<`${Quadrant}-path-${LaneType}`, string[]> = {
     // Bottom-left lanes
-    'bottom-left-M': ['spawn-bl-M', 'slot-bl-3', 'slot-bl-2', 'slot-bl-1', 'center'],
-    'bottom-left-m': ['spawn-bl-m', 'slot-bl-3', 'slot-bl-2', 'slot-bl-1', 'center'],
+    'bottom-left-path-M': ['spawn-bl-M', 'slot-bl-3', 'slot-bl-2', 'slot-bl-1', 'center'],
+    'bottom-left-path-m': ['spawn-bl-m', 'slot-bl-3', 'slot-bl-2', 'slot-bl-1', 'center'],
     // Top-left lanes
-    'top-left-M': ['spawn-tl-M', 'slot-tl-3', 'slot-tl-2', 'slot-tl-1', 'center'],
-    'top-left-m': ['spawn-tl-m', 'slot-tl-3', 'slot-tl-2', 'slot-tl-1', 'center'],
+    'top-left-path-M': ['spawn-tl-M', 'slot-tl-3', 'slot-tl-2', 'slot-tl-1', 'center'],
+    'top-left-path-m': ['spawn-tl-m', 'slot-tl-3', 'slot-tl-2', 'slot-tl-1', 'center'],
     // Top-right lanes
-    'top-right-M': ['spawn-tr-M', 'slot-tr-3', 'slot-tr-2', 'slot-tr-1', 'center'],
-    'top-right-m': ['spawn-tr-m', 'slot-tr-3', 'slot-tr-2', 'slot-tr-1', 'center'],
+    'top-right-path-M': ['spawn-tr-M', 'slot-tr-3', 'slot-tr-2', 'slot-tr-1', 'center'],
+    'top-right-path-m': ['spawn-tr-m', 'slot-tr-3', 'slot-tr-2', 'slot-tr-1', 'center'],
     // Bottom-right lanes
-    'bottom-right-M': ['spawn-br-M', 'slot-br-3', 'slot-br-2', 'slot-br-1', 'center'],
-    'bottom-right-m': ['spawn-br-m', 'slot-br-3', 'slot-br-2', 'slot-br-1', 'center'],
+    'bottom-right-path-M': ['spawn-br-M', 'slot-br-3', 'slot-br-2', 'slot-br-1', 'center'],
+    'bottom-right-path-m': ['spawn-br-m', 'slot-br-3', 'slot-br-2', 'slot-br-1', 'center'],
 };
 
 const battlefieldSlots = [
   // Center
-  { x: 0, y: 0, id: 'center', isSpawn: true },
+  { x: 0, y: 0, id: 'center' },
   
   // Bottom-left spawn and path
   { x: -5, y: -5, id: 'spawn-bl-M' }, { x: -4.5, y: -5.5, id: 'spawn-bl-m' },
@@ -73,7 +73,7 @@ export function GameBoard({ players, gameState, onSelectCard, onSelectSlot, onUs
 
   // Group minions by their current slot for efficient rendering
   const minionsBySlot = minions.reduce((acc, minion) => {
-    const lane = spawnLanes[minion.laneId];
+    const lane = spawnLanes[minion.pathId];
     if (lane && minion.positionIndex < lane.length) {
       const slotId = lane[minion.positionIndex];
       if (!acc[slotId]) {
@@ -113,6 +113,7 @@ export function GameBoard({ players, gameState, onSelectCard, onSelectSlot, onUs
                     const left = `calc(50% + ${slot.x * TILE_SIZE}rem)`;
                     const transform = `translate(-50%, -50%)`;
                     const minionsInSlot = minionsBySlot[slot.id] || [];
+                    const isSpawn = slot.id.startsWith('spawn-');
 
                     return (
                         <div
@@ -122,7 +123,7 @@ export function GameBoard({ players, gameState, onSelectCard, onSelectSlot, onUs
                         >
                              <div className={cn(
                                 "relative flex items-center justify-center w-16 h-16",
-                                slot.isSpawn && "w-24 h-24"
+                                isSpawn && "w-24 h-24"
                             )}>
                                 {minionsInSlot.length > 0 && (
                                   <div className="absolute w-full h-full flex flex-row flex-wrap items-center justify-center gap-1 p-1 z-30">
@@ -131,7 +132,7 @@ export function GameBoard({ players, gameState, onSelectCard, onSelectSlot, onUs
                                     ))}
                                   </div>
                                 )}
-                                <Diamond className={cn(slot.isSpawn ? 'w-24 h-24 bg-primary/10 border-primary/50 z-10' : 'z-20')}>
+                                <Diamond className={cn(isSpawn ? 'w-24 h-24 bg-primary/10 border-primary/50' : 'z-20', slot.id === 'center' ? 'z-10' : 'z-20')}>
                                      {slot.id === 'center' && <span className="absolute text-center z-20">Center</span>}
                                 </Diamond>
                             </div>
