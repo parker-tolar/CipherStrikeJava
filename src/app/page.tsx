@@ -140,8 +140,6 @@ export default function Home() {
   const [targetingState, setTargetingState] = useState<TargetingState | null>(null);
   
   const handleSelectCard = useCallback((cardId: string, playerId: string) => {
-    if (gameState.currentPhase !== 'PlayerTurn') return;
-    
     const player = gameState.players.find(p => p.id === playerId);
     if (!player || !player.isHuman) return;
 
@@ -155,7 +153,7 @@ export default function Home() {
     
     setSelectedCard(prevId => prevId === cardId ? null : cardId);
     setSelectedPlayerId(playerId);
-  }, [gameState.currentPhase, gameState.players]);
+  }, [gameState.players]);
   
   const handlePlayCard = useCallback((cardId: string, playerId: string) => {
     setGameState(prevGameState => {
@@ -181,8 +179,6 @@ export default function Home() {
   }, []);
 
   const handleUseCipherAbility = useCallback(async ({ playerId, isAscended, abilityIndex, targetId }: { playerId: string; isAscended: boolean; abilityIndex: number; targetId?: string }) => {
-    if (gameState.currentPhase !== 'PlayerTurn') return;
-    
     const player = gameState.players.find(p => p.id === playerId);
     if (!player || !player.isHuman || player.cipherAbilityUsed) return;
 
@@ -197,34 +193,25 @@ export default function Home() {
   }, [gameState]);
 
   const handleInitiateTargeting = useCallback((playerId: string, isAscended: boolean, abilityIndex: number) => {
-    if (gameState.currentPhase !== 'PlayerTurn') return;
     const player = gameState.players.find(p => p.id === playerId);
     if (!player || !player.isHuman) return;
 
     console.log(`Player ${playerId} is targeting for ability ${abilityIndex}`);
     setTargetingState({ playerId, isAscended, abilityIndex });
-  }, [gameState.currentPhase, gameState.players]);
+  }, [gameState.players]);
   
   const handleSelectTarget = useCallback(async (targetId: string) => {
     if (!targetingState) return;
     
     console.log(`Target ${targetId} selected for player ${targetingState.playerId}`);
 
-    if (targetId === 'titan-core') {
-       await handleUseCipherAbility({ ...targetingState, targetId: undefined });
-    } else {
-       await handleUseCipherAbility({ ...targetingState, targetId });
-    }
+    await handleUseCipherAbility({ ...targetingState, targetId });
 
     // Reset targeting mode
     setTargetingState(null);
   }, [targetingState, handleUseCipherAbility]);
 
   const handleAscendCipher = useCallback((playerId: string) => {
-    if (gameState.currentPhase !== 'PlayerTurn') return;
-    const player = gameState.players.find(p => p.id === playerId);
-    if (!player || !player.isHuman) return;
-
     setGameState(prevGameState => {
         const newPlayers = prevGameState.players.map(p => {
             if (p.id === playerId && !p.cipherAscended && p.currentEE >= 10) {
@@ -239,11 +226,9 @@ export default function Home() {
         });
         return { ...prevGameState, players: newPlayers };
     });
-  }, [gameState.currentPhase, gameState.players]);
+  }, []);
 
   const handleEndTurn = useCallback(() => {
-    if (gameState.currentPhase !== 'PlayerTurn') return;
-    
     console.log(`Human players ended their turn. Transitioning to Titan's Turn.`);
     
     setGameState(prevGameState => ({ 
@@ -251,15 +236,12 @@ export default function Home() {
         currentPhase: 'TitanTurn',
         d20Roll: Math.floor(Math.random() * 20) + 1,
       }));
-  }, [gameState.currentPhase]);
+  }, []);
 
   const handleTitanTurnEnd = useCallback((wasCorrect: boolean) => {
     console.log("Titan's turn ended. Advancing minions and starting new player turn.");
 
     setGameState(prevGameState => {
-      // This function should not run if it's not the Titan's turn.
-      if (prevGameState.currentPhase !== 'TitanTurn') return prevGameState;
-      
       let psychicDamage = prevGameState.d20Roll;
       if (wasCorrect) {
           psychicDamage = Math.floor(psychicDamage / 2);
@@ -268,7 +250,6 @@ export default function Home() {
           console.log(`Knowledge check failed! Full psychic damage of ${psychicDamage} applied.`);
       }
 
-      // Apply damage to all human players' Ciphers equally
       const humanPlayers = prevGameState.players.filter(p => p.isHuman);
       const damagePerPlayer = humanPlayers.length > 0 ? Math.floor(psychicDamage / humanPlayers.length) : 0;
 
@@ -307,17 +288,12 @@ export default function Home() {
     });
   }, []);
 
-  // This is a placeholder for dropping a card on a slot
   const handleSelectSlot = useCallback((slotId: string) => {
     if (!selectedCardId || !selectedPlayerId) return;
     
     console.log(`Card ${selectedCardId} from player ${selectedPlayerId} placed in slot ${slotId}`);
     handlePlayCard(selectedCardId, selectedPlayerId);
   }, [selectedCardId, selectedPlayerId, handlePlayCard]);
-  
-  const isTargeting = targetingState !== null;
-  // For now, assume all minions are targetable when targeting is active
-  const targetableMinions = isTargeting ? gameState.minions.map(m => m.id) : [];
   
   useEffect(() => {
     if (gameState.veilIntegrity <= 0 && !gameState.veilTargetable) {
@@ -327,6 +303,9 @@ export default function Home() {
       }));
     }
   }, [gameState.veilIntegrity, gameState.veilTargetable]);
+
+  const isTargeting = targetingState !== null;
+  const targetableMinions = isTargeting ? gameState.minions.map(m => m.id) : [];
 
   return (
       <div className="flex h-screen w-full bg-background text-foreground">
@@ -358,5 +337,3 @@ export default function Home() {
       </div>
   );
 }
-
-    

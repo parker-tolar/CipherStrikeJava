@@ -54,7 +54,8 @@ export function TitanTurn({ d20Roll, onContinue }: TitanTurnProps) {
     // For short answer, we can't verify yet, so we'll assume it's incorrect.
     const wasCorrect = challenge.challengeType === 'multiple_choice' && answer === challenge.options?.[0];
     setIsSubmitted(true);
-    onContinue(wasCorrect);
+    // Use a short timeout to allow the UI to update before calling onContinue
+    setTimeout(() => onContinue(wasCorrect), 100);
   };
 
   const ChallengeContent = () => {
@@ -79,7 +80,7 @@ export function TitanTurn({ d20Roll, onContinue }: TitanTurnProps) {
           <p className="font-mono text-primary p-4 bg-black/30 rounded-md">{challenge.question}</p>
           
           {challenge.challengeType === 'multiple_choice' && challenge.options && (
-            <RadioGroup onValueChange={setAnswer} className="space-y-2">
+            <RadioGroup onValueChange={setAnswer} value={answer} className="space-y-2">
               {challenge.options.map((option, index) => (
                 <div key={index} className="flex items-center space-x-2">
                   <RadioGroupItem value={option} id={`option-${index}`} />
