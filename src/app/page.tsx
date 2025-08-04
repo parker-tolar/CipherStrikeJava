@@ -13,17 +13,22 @@ const initialPlayers: PlayerData[] = [
     name: "Wesnik",
     isHuman: true,
     health: 30,
+    bonusHealth: 5,
     energy: 10,
     corePower: 5,
     status: "online",
     hand: INITIAL_CARDS.slice(0, 3),
     color: "green",
+    passive: {
+        name: "Overclock",
+        effect: "Starts with +2 bonus Energy each turn."
+    }
   },
   {
     id: "orion",
     name: "Orion",
     isHuman: false,
-    health: 30,
+    health: 8,
     energy: 10,
     corePower: 5,
     status: "online",
@@ -45,12 +50,16 @@ const initialPlayers: PlayerData[] = [
     id: "urana",
     name: "Urana",
     isHuman: false,
-    health: 30,
+    health: 18,
     energy: 10,
     corePower: 5,
     status: "online",
     hand: INITIAL_CARDS.slice(2, 5),
     color: "yellow",
+    passive: {
+        name: "Nano-repair",
+        effect: "Heals 1 HP at the start of each turn."
+    }
   },
 ];
 
@@ -72,14 +81,10 @@ export default function Home() {
   };
 
   const handleSelectSlot = (slotId: string, playerId: string) => {
-    if (!selectedCard || selectedCard.playerId !== playerId) return;
-
     // This logic is now defunct since slots are removed, 
     // but we'll keep the shell of the function in case we need it for other interactions.
+    if (!selectedCard || selectedCard.playerId !== playerId) return;
     console.log(`Slot ${slotId} selected by player ${playerId}. Card to place: ${selectedCard.cardId}`);
-    
-    // In a real implementation, you might drop a card onto a target on the board,
-    // which would be handled here.
     setSelectedCard(null);
   };
 

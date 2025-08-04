@@ -18,9 +18,14 @@ export interface PlayerData {
     name: string;
     isHuman: boolean;
     health: number;
+    bonusHealth?: number;
     energy: number;
     corePower: number;
     status: string;
     hand: CardData[];
     color: string;
+    passive?: {
+        name: string;
+        effect: string;
+    };
 }

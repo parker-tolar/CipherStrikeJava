@@ -1,6 +1,5 @@
 import type { PlayerData } from '@/lib/types';
 import { PlayerHand } from './player-hand';
-import { CardSlot } from './card-slot';
 import { User, Heart, Zap, Swords } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
@@ -41,6 +40,12 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
 
   const cipherAndStatsOrder = position.includes('left') ? 'flex-row' : 'flex-row-reverse';
 
+  const healthColor = player.health < 10
+    ? 'text-red-500'
+    : player.health < 20
+    ? 'text-yellow-300'
+    : 'text-green-400';
+
   const PlayerInfo = () => (
     <div className={cn("flex gap-4 items-center", cipherAndStatsOrder)}>
       <Popover>
@@ -78,8 +83,15 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
             </div>
             <div className="grid grid-cols-3 gap-2">
                 <div className="flex flex-col items-center p-2 rounded-md bg-secondary">
-                    <span className="font-bold text-lg text-red-500">{player.health}</span>
-                    <span className="text-xs text-muted-foreground">HP</span>
+                  <div className="flex items-baseline">
+                    <span className={cn("font-bold text-lg", healthColor)}>{player.health}</span>
+                    {player.bonusHealth && (
+                      <span className="text-xs text-green-500 font-bold animate-pulse ml-1">
+                        +{player.bonusHealth}
+                      </span>
+                    )}
+                  </div>
+                  <span className="text-xs text-muted-foreground">HP</span>
                 </div>
                 <div className="flex flex-col items-center p-2 rounded-md bg-secondary">
                     <span className="font-bold text-lg text-yellow-500">{player.energy}</span>
@@ -95,9 +107,30 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
       </Popover>
       <div className="flex flex-col gap-y-1">
         <span className="font-bold text-primary truncate">{player.name}</span>
+        {player.passive && (
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <span className="text-xs italic text-muted-foreground cursor-help w-fit">
+                  {player.passive.name}
+                </span>
+              </TooltipTrigger>
+              <TooltipContent side={isTop ? 'bottom' : 'top'}>
+                <p className="max-w-xs">{player.passive.effect}</p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        )}
          <div className="flex items-center gap-2 text-xs">
-          <Heart className="w-3 h-3 text-red-500" />
-          <span className="font-bold">{player.health}</span>
+          <Heart className={cn("w-3 h-3", healthColor)} />
+          <div className="flex items-center gap-1">
+            <span className={cn("font-bold", healthColor)}>{player.health}</span>
+            {player.bonusHealth && player.bonusHealth > 0 && (
+              <span className="text-green-400 text-xs animate-pulse font-semibold">
+                +{player.bonusHealth}
+              </span>
+            )}
+          </div>
         </div>
         <div className="flex items-center gap-2 text-xs">
           <Zap className="w-3 h-3 text-yellow-500" />
@@ -126,8 +159,10 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
     <div className={cn("flex flex-col w-full h-full gap-2", layoutClasses[position])}>
       {isTop ? (
         <>
+          <div className="order-last">
+            <PlayerInfo />
+          </div>
           <HandAndSlots />
-          <PlayerInfo />
         </>
       ) : (
         <>
