@@ -329,8 +329,8 @@ export default function Home() {
 
   return (
       <div className="flex h-screen w-full bg-background text-foreground">
-        <main className="flex-1 relative overflow-auto">
-          <div className="h-screen overflow-auto">
+        <main className="flex-1 relative">
+          <div>
             <GameBoard
               players={gameState.players}
               gameState={gameState}
@@ -357,5 +357,3 @@ export default function Home() {
       </div>
   );
 }
-
-    

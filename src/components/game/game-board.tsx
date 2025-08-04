@@ -119,7 +119,7 @@ export function GameBoard({
   const minionsBySlot = groupBy(minions.filter(m => getSlotIdForMinion(m) !== null), getSlotIdForMinion);
 
   return (
-    <div className="w-full h-full p-4 overflow-visible">
+    <div className="w-full h-full p-4">
         <GameStats gameState={gameState} />
         <div 
           className="w-full h-full relative flex flex-col gap-4 sm:grid sm:grid-cols-5 sm:gap-2"
@@ -140,7 +140,7 @@ export function GameBoard({
             </div>
 
             {/* Battlefield */}
-            <div className="hidden sm:flex col-start-1 row-start-1 col-span-5 row-span-5 relative items-center justify-center pointer-events-none">
+            <div className="hidden sm:flex col-start-1 row-start-1 col-span-5 row-span-5 relative items-center justify-center pointer-events-auto">
               <div className="relative w-0 h-0">
                 {/* Render the board diamonds */}
                 {battlefieldSlots.map((slot) => {
