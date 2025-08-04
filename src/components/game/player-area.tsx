@@ -50,7 +50,7 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
   const cipherAndStatsOrder = position.includes('left') ? 'flex-row' : 'flex-row-reverse';
 
   const PlayerInfo = () => (
-    <div className={cn("flex gap-4 items-center", cipherAndStatsOrder)}>
+    <div className={cn("flex gap-4 items-center", cipherAndStatsOrder, isTop ? 'order-last' : 'order-first')}>
       <Popover>
         <TooltipProvider>
           <Tooltip>
@@ -117,11 +117,11 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
   );
 
   return (
-    <div className={cn("flex w-full h-full", layoutClasses[position], contentOrder[position], 'gap-2')}>
+    <div className={cn("flex flex-col w-full h-full gap-2", layoutClasses[position])}>
       
       <PlayerInfo />
 
-      <div className="flex h-[150px]">
+      <div className={cn("flex h-[150px]", isTop ? 'order-first' : 'order-last')}>
         <div className={cn("flex gap-2", position.includes('left') ? 'flex-row' : 'flex-row-reverse' )}>
           <PlayerHand
             hand={player.hand}
