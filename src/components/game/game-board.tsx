@@ -53,14 +53,14 @@ export function GameBoard({ players, onSelectCard, onSelectSlot, selectedCardId 
   return (
     <div className="w-full h-full p-4">
         <div 
-          className="grid grid-cols-5 w-full h-full gap-2 relative"
+          className="grid grid-cols-5 w-full h-full gap-2 relative overflow-visible z-0"
           style={{ gridTemplateRows: '220px 1fr 1fr 1fr 220px' }}
         >
             {/* Player Areas */}
-            <div className="col-start-1 row-start-1 col-span-2 row-span-1">
+            <div className="col-start-1 row-start-1 col-span-2 row-span-1 z-10">
                 <PlayerArea player={player2} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} position="top-left" />
             </div>
-            <div className="col-start-4 row-start-1 col-span-2 row-span-1">
+            <div className="col-start-4 row-start-1 col-span-2 row-span-1 z-10">
                 <PlayerArea player={player3} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} position="top-right" />
             </div>
             <div className="col-start-1 row-start-5 col-span-2 row-span-1">
