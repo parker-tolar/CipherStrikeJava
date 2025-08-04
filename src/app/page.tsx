@@ -319,11 +319,13 @@ export default function Home() {
   const targetableMinions = isTargeting ? gameState.minions.map(m => m.id) : [];
 
   useEffect(() => {
-    setGameState(prevState => ({
-      ...prevState,
-      veilTargetable: prevState.veilIntegrity <= 0
-    }));
-  }, [gameState.veilIntegrity]);
+    if (gameState.veilIntegrity <= 0 && !gameState.veilTargetable) {
+      setGameState(prevState => ({
+        ...prevState,
+        veilTargetable: true
+      }));
+    }
+  }, [gameState.veilIntegrity, gameState.veilTargetable]);
 
   return (
       <div className="flex h-screen w-full bg-background text-foreground">
@@ -355,3 +357,5 @@ export default function Home() {
       </div>
   );
 }
+
+    

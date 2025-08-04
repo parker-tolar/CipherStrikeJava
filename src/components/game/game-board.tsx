@@ -90,16 +90,33 @@ export function GameBoard({
 
   useEffect(() => {
     const newPositions: Record<string, {x: number, y: number}> = {};
+    const existingIds = Object.keys(minionPositions);
+    const currentIds = minions.map(m => m.id);
+    
+    // Only generate positions for new minions
     minions.forEach(minion => {
-        newPositions[minion.id] = {
-            x: (Math.random() - 0.5) * 10,
-            y: (Math.random() - 0.5) * 10,
-        };
+        if (!existingIds.includes(minion.id)) {
+            newPositions[minion.id] = {
+                x: (Math.random() - 0.5) * 15, // Increased stagger range
+                y: (Math.random() - 0.5) * 15,
+            };
+        } else {
+            newPositions[minion.id] = minionPositions[minion.id];
+        }
     });
-    setMinionPositions(newPositions);
-  }, [minions.length]); // Re-calculate when minion count changes
 
-  const minionsBySlot = groupBy(minions.filter(m => getSlotIdForMinion(m)), getSlotIdForMinion);
+    // Clean up positions for minions that no longer exist
+    const finalPositions: Record<string, {x: number, y: number}> = {};
+    currentIds.forEach(id => {
+        if(newPositions[id]) {
+            finalPositions[id] = newPositions[id];
+        }
+    });
+
+    setMinionPositions(finalPositions);
+  }, [minions.length]); 
+
+  const minionsBySlot = groupBy(minions.filter(m => getSlotIdForMinion(m) !== null), getSlotIdForMinion);
 
   return (
     <div className="w-full h-full p-4 overflow-visible">
@@ -132,6 +149,26 @@ export function GameBoard({
                     const transform = `translate(-50%, -50%)`;
                     
                     const isCenter = slot.id === 'center';
+                    const minionsInSlot = minionsBySlot[slot.id] || [];
+
+                    const renderMinion = (minion: MinionState, isPopover: boolean) => {
+                        const position = minionPositions[minion.id] || { x: 0, y: 0 };
+                        const staggerX = isPopover ? 0 : position.x;
+                        const staggerY = isPopover ? 0 : position.y;
+                        const isTargetable = isTargeting && targetableMinions.includes(minion.id);
+
+                        return (
+                            <div key={minion.id} style={{ transform: isPopover ? 'none' : `translate(${staggerX}px, ${staggerY}px)`}}>
+                                 <Minion 
+                                    hp={minion.hp} 
+                                    maxHp={minion.maxHp}
+                                    isTargetable={isTargetable}
+                                    onClick={() => isTargetable && onSelectTarget(minion.id)}
+                                    className={isPopover ? "scale-150" : ""}
+                                />
+                            </div>
+                        );
+                    }
 
                     return (
                         <div
@@ -154,58 +191,31 @@ export function GameBoard({
                                     )} />
                                     </div>
                                 )}
+
+                                {minionsInSlot.length === 1 && renderMinion(minionsInSlot[0], false)}
+
+                                {minionsInSlot.length > 1 && (
+                                     <Popover>
+                                        <PopoverTrigger asChild>
+                                            <div className="absolute inset-0 flex items-center justify-center w-full h-full pointer-events-auto cursor-pointer">
+                                                {minionsInSlot.map(minion => {
+                                                    const position = minionPositions[minion.id] || { x: 0, y: 0 };
+                                                    return (
+                                                         <div key={minion.id} className="absolute" style={{ transform: `translate(${position.x}px, ${position.y}px)`}}>
+                                                            <Minion hp={minion.hp} maxHp={minion.maxHp} />
+                                                         </div>
+                                                    )
+                                                })}
+                                            </div>
+                                        </PopoverTrigger>
+                                        <PopoverContent className="w-auto p-2">
+                                            <div className="flex items-center justify-center gap-4">
+                                                {minionsInSlot.map(minion => renderMinion(minion, true))}
+                                            </div>
+                                        </PopoverContent>
+                                    </Popover>
+                                )}
                             </Diamond>
-                        </div>
-                    );
-                })}
-                {/* Render the minions on top of the board */}
-                 {minions.map(minion => {
-                    const slotId = getSlotIdForMinion(minion);
-                    const slot = battlefieldSlots.find(s => s.id === slotId);
-                    if (!slot) return null;
-
-                    const top = `calc(50% + ${slot.y * TILE_SIZE}rem)`;
-                    const left = `calc(50% + ${slot.x * TILE_SIZE}rem)`;
-                    const transform = `translate(-50%, -50%)`;
-                    
-                    const position = minionPositions[minion.id] || { x: 0, y: 0 };
-                    const staggerX = position.x;
-                    const staggerY = position.y;
-
-                    const minionElement = (
-                        <div style={{ transform: `translate(${staggerX}px, ${staggerY}px)`}}>
-                             <Minion 
-                                key={minion.id}
-                                hp={minion.hp} 
-                                maxHp={minion.maxHp}
-                                isTargetable={isTargeting && targetableMinions.includes(minion.id)}
-                                onClick={() => isTargeting && onSelectTarget(minion.id)}
-                                className="scale-150"
-                            />
-                        </div>
-                    );
-
-                    return (
-                        <div
-                            key={minion.id}
-                            className="absolute pointer-events-auto z-20"
-                            style={{ top, left, transform }}
-                        >
-                             <Popover>
-                                <PopoverTrigger asChild>{minionElement}</PopoverTrigger>
-                                <PopoverContent className="w-auto p-2">
-                                    <div className="flex gap-2">
-                                    <Minion 
-                                        key={minion.id}
-                                        hp={minion.hp} 
-                                        maxHp={minion.maxHp}
-                                        isTargetable={isTargeting && targetableMinions.includes(minion.id)}
-                                        onClick={() => isTargeting && onSelectTarget(minion.id)}
-                                        className="scale-150"
-                                    />
-                                    </div>
-                                </PopoverContent>
-                            </Popover>
                         </div>
                     );
                 })}
@@ -227,3 +237,6 @@ export function GameBoard({
   );
 }
 
+
+
+    
