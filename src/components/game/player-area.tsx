@@ -14,11 +14,10 @@ interface PlayerAreaProps {
   onSelectSlot: (slotId: string) => void;
   onUseCipherAbility: (args: { playerId: string; isAscended: boolean; abilityIndex: number; targetId?: string }) => void;
   onAscendCipher: (playerId: string) => void;
-  onEndTurn: (playerId: string) => void;
   selectedCardId: string | null;
   selectedPlayerId: string | null;
   position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
-  isCurrentPlayer: boolean;
+  isPlayerTurn: boolean;
   onInitiateTargeting: (playerId: string, isAscended: boolean, abilityIndex: number) => void;
 }
 
@@ -30,9 +29,8 @@ export function PlayerArea({
   selectedPlayerId, 
   onUseCipherAbility, 
   onAscendCipher, 
-  onEndTurn, 
   position, 
-  isCurrentPlayer,
+  isPlayerTurn,
   onInitiateTargeting
  }: PlayerAreaProps) {
   const isTop = position.includes('top');
@@ -48,8 +46,9 @@ export function PlayerArea({
     ? 'text-yellow-300'
     : 'text-green-400';
 
-  const canUseAbility = player.isHuman && !player.cipherAbilityUsed && isCurrentPlayer;
-  const canAscend = player.isHuman && !player.cipherAscended && player.currentEE >= 10 && isCurrentPlayer;
+  const canTakeAction = player.isHuman && isPlayerTurn;
+  const canUseAbility = canTakeAction && !player.cipherAbilityUsed;
+  const canAscend = canTakeAction && !player.cipherAscended && player.currentEE >= 10;
 
   const handleAbilityClick = (abilityIndex: number, abilityText: string) => {
     const requiresTarget = abilityText.toLowerCase().includes('target') || abilityText.toLowerCase().includes('a minion');
@@ -148,7 +147,7 @@ export function PlayerArea({
             selectedCardId={selectedPlayerId === player.id ? selectedCardId : null}
             playerColor={player.color}
             currentEE={player.currentEE}
-            isCurrentPlayer={isCurrentPlayer}
+            canTakeAction={canTakeAction}
           />
         </div>
       </div>
@@ -179,9 +178,6 @@ export function PlayerArea({
             <ChevronsUp className="mr-1 h-3 w-3" />
             {player.cipherAscended ? 'Ascended' : 'Ascend (10)'}
         </Button>
-        <Button onClick={() => onEndTurn(player.id)} size="sm" className="font-headline tracking-wider h-7">
-          Ready
-        </Button>
       </div>
     )
   }
@@ -204,6 +200,7 @@ export function PlayerArea({
     <div className={cn(
       "flex flex-col w-full h-full p-2 gap-2 transition-all duration-500 min-h-[280px] sm:min-h-0", 
       layoutAlignment, 
+      !canTakeAction && !player.isHuman && "opacity-50 saturate-50",
       'opacity-100'
     )}>
       {orderedLayout}

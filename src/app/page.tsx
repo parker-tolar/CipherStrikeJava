@@ -114,7 +114,7 @@ const initialGameState: GameState = {
   corePower: 100,
   veilTargetable: false,
   currentPhase: "PlayerTurn",
-  currentPlayerId: "wesnik",
+  currentPlayerId: "wesnik", // This can be seen as the 'first' player, but all human players can act
   minions: initialMinions,
 };
 
@@ -134,7 +134,7 @@ export default function Home() {
     if (gameState.currentPhase !== 'PlayerTurn') return;
     
     const player = gameState.players.find(p => p.id === playerId);
-    if (!player) return;
+    if (!player || !player.isHuman) return;
 
     const card = player.hand.find(c => c.id === cardId);
     if (!card || (card.cost && card.cost > player.currentEE)) {
@@ -144,7 +144,7 @@ export default function Home() {
         return;
     }
     
-    setSelectedCard(prevId => prevId === cardId ? null : prevId);
+    setSelectedCard(prevId => prevId === cardId ? null : cardId);
     setSelectedPlayerId(playerId);
   };
   
@@ -175,7 +175,7 @@ export default function Home() {
     if (gameState.currentPhase !== 'PlayerTurn') return;
     
     const player = gameState.players.find(p => p.id === playerId);
-    if (!player || player.cipherAbilityUsed) return;
+    if (!player || !player.isHuman || player.cipherAbilityUsed) return;
 
     const newState = await resolveCipherAbility({
         playerId,
@@ -188,8 +188,10 @@ export default function Home() {
   };
 
   const handleInitiateTargeting = (playerId: string, isAscended: boolean, abilityIndex: number) => {
-    // For now, we assume any ability that requires targeting will call this.
-    // A more robust system would check if the ability actually needs a target.
+    if (gameState.currentPhase !== 'PlayerTurn') return;
+    const player = gameState.players.find(p => p.id === playerId);
+    if (!player || !player.isHuman) return;
+
     console.log(`Player ${playerId} is targeting for ability ${abilityIndex}`);
     setTargetingState({ playerId, isAscended, abilityIndex });
   };
@@ -207,6 +209,8 @@ export default function Home() {
 
   const handleAscendCipher = (playerId: string) => {
     if (gameState.currentPhase !== 'PlayerTurn') return;
+    const player = gameState.players.find(p => p.id === playerId);
+    if (!player || !player.isHuman) return;
 
     setGameState(prevGameState => {
         const newPlayers = prevGameState.players.map(p => {
@@ -224,28 +228,23 @@ export default function Home() {
     });
   };
 
-  const handleEndTurn = (playerId: string) => {
-    if (gameState.currentPhase !== 'PlayerTurn' || gameState.currentPlayerId !== playerId) return;
+  const handleEndTurn = () => {
+    if (gameState.currentPhase !== 'PlayerTurn') return;
     
-    console.log(`Player ${playerId} ended their turn.`);
+    console.log(`Human players ended their turn.`);
     
+    // In a future implementation, this would switch to the 'TitanTurn' phase.
+    // For now, it will refresh all human players for their next simultaneous turn.
     setGameState(prevGameState => {
-      // --- Start of Turn Rotation Logic ---
-      const currentPlayerIndex = prevGameState.players.findIndex(p => p.id === playerId);
-      const nextPlayerIndex = (currentPlayerIndex + 1) % prevGameState.players.length;
-      const nextPlayer = prevGameState.players[nextPlayerIndex];
-      // --- End of Turn Rotation Logic ---
-
-      // Update the player who just ended their turn
       const updatedPlayers = prevGameState.players.map(p => {
-        if (p.id === playerId) {
+        if (p.isHuman) {
           const newEEMax = p.eeMax + 1;
           const newCard = ALL_CARDS[Math.floor(Math.random() * ALL_CARDS.length)];
           return {
             ...p,
             eeMax: newEEMax,
-            currentEE: newEEMax, // Refill EE at end of turn for next round
-            cipherAbilityUsed: false,
+            currentEE: newEEMax, // Refill EE
+            cipherAbilityUsed: false, // Reset ability usage
             hand: [...p.hand, { ...newCard, id: crypto.randomUUID() }]
           };
         }
@@ -255,7 +254,7 @@ export default function Home() {
       return { 
         ...prevGameState, 
         players: updatedPlayers,
-        currentPlayerId: nextPlayer.id, // Set the new current player
+        // currentPhase: 'TitanTurn', // Example for next step
       };
     });
   };

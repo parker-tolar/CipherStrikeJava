@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils';
 import { GameStats } from './game-stats';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Minion } from './minion';
+import { Button } from '@/components/ui/button';
 
 const Diamond = ({ className, children }: { className?: string, children?: React.ReactNode }) => (
     <div className={cn(
@@ -43,7 +44,7 @@ interface GameBoardProps {
   onSelectSlot: (slotId: string) => void;
   onUseCipherAbility: (args: { playerId: string; isAscended: boolean; abilityIndex: number; targetId?: string }) => void;
   onAscendCipher: (playerId: string) => void;
-  onEndTurn: (playerId: string) => void;
+  onEndTurn: () => void;
   selectedCardId: string | null;
   selectedPlayerId: string | null;
   isTargeting: boolean;
@@ -83,6 +84,8 @@ export function GameBoard({
     return acc;
   }, {} as Record<string, MinionState[]>);
 
+  const isPlayerTurn = gameState.currentPhase === 'PlayerTurn';
+
   return (
     <div className="w-full h-full p-4 overflow-visible">
         <GameStats gameState={gameState} />
@@ -92,16 +95,16 @@ export function GameBoard({
         >
             {/* Player Areas */}
             <div className="order-2 sm:col-start-1 sm:row-start-1 sm:col-span-2 sm:row-span-1 z-10">
-                <PlayerArea player={player2} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} selectedPlayerId={selectedPlayerId} onUseCipherAbility={onUseCipherAbility} onAscendCipher={onAscendCipher} onEndTurn={onEndTurn} position="top-left" isCurrentPlayer={gameState.currentPlayerId === player2.id} onInitiateTargeting={onInitiateTargeting} />
+                <PlayerArea player={player2} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} selectedPlayerId={selectedPlayerId} onUseCipherAbility={onUseCipherAbility} onAscendCipher={onAscendCipher} position="top-left" isPlayerTurn={isPlayerTurn} onInitiateTargeting={onInitiateTargeting} />
             </div>
             <div className="order-3 sm:col-start-4 sm:row-start-1 sm:col-span-2 sm:row-span-1 z-10">
-                <PlayerArea player={player3} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} selectedPlayerId={selectedPlayerId} onUseCipherAbility={onUseCipherAbility} onAscendCipher={onAscendCipher} onEndTurn={onEndTurn} position="top-right" isCurrentPlayer={gameState.currentPlayerId === player3.id} onInitiateTargeting={onInitiateTargeting} />
+                <PlayerArea player={player3} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} selectedPlayerId={selectedPlayerId} onUseCipherAbility={onUseCipherAbility} onAscendCipher={onAscendCipher} position="top-right" isPlayerTurn={isPlayerTurn} onInitiateTargeting={onInitiateTargeting} />
             </div>
             <div className="order-1 sm:col-start-1 sm:row-start-5 sm:col-span-2 sm:row-span-1 z-10">
-                 <PlayerArea player={player1} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} selectedPlayerId={selectedPlayerId} onUseCipherAbility={onUseCipherAbility} onAscendCipher={onAscendCipher} onEndTurn={onEndTurn} position="bottom-left" isCurrentPlayer={gameState.currentPlayerId === player1.id} onInitiateTargeting={onInitiateTargeting} />
+                 <PlayerArea player={player1} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} selectedPlayerId={selectedPlayerId} onUseCipherAbility={onUseCipherAbility} onAscendCipher={onAscendCipher} position="bottom-left" isPlayerTurn={isPlayerTurn} onInitiateTargeting={onInitiateTargeting} />
             </div>
             <div className="order-4 sm:col-start-4 sm:row-start-5 sm:col-span-2 sm:row-span-1 z-10">
-                 <PlayerArea player={player4} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} selectedPlayerId={selectedPlayerId} onUseCipherAbility={onUseCipherAbility} onAscendCipher={onAscendCipher} onEndTurn={onEndTurn} position="bottom-right" isCurrentPlayer={gameState.currentPlayerId === player4.id} onInitiateTargeting={onInitiateTargeting} />
+                 <PlayerArea player={player4} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} selectedPlayerId={selectedPlayerId} onUseCipherAbility={onUseCipherAbility} onAscendCipher={onAscendCipher} position="bottom-right" isPlayerTurn={isPlayerTurn} onInitiateTargeting={onInitiateTargeting} />
             </div>
 
             {/* Battlefield */}
@@ -141,6 +144,17 @@ export function GameBoard({
                     );
                 })}
               </div>
+            </div>
+
+             {/* End Turn Button */}
+            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30">
+                <Button 
+                    onClick={onEndTurn} 
+                    disabled={!isPlayerTurn}
+                    className="font-headline tracking-wider text-lg px-8 py-6"
+                >
+                    End Turn
+                </Button>
             </div>
         </div>
     </div>

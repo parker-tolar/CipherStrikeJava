@@ -9,10 +9,10 @@ interface PlayerHandProps {
   selectedCardId: string | null;
   playerColor: string;
   currentEE: number;
-  isCurrentPlayer: boolean;
+  canTakeAction: boolean;
 }
 
-export function PlayerHand({ hand, isHuman, onSelectCard, selectedCardId, playerColor, currentEE, isCurrentPlayer }: PlayerHandProps) {
+export function PlayerHand({ hand, isHuman, onSelectCard, selectedCardId, playerColor, currentEE, canTakeAction }: PlayerHandProps) {
   return (
     <div 
       data-color={playerColor}
@@ -22,7 +22,7 @@ export function PlayerHand({ hand, isHuman, onSelectCard, selectedCardId, player
     )}>
       {hand.length > 0 ? (
         hand.map((card) => {
-          const canPlay = isHuman && isCurrentPlayer && currentEE >= card.cost;
+          const canPlay = canTakeAction && currentEE >= card.cost;
           return (
             <div
               key={card.id}
