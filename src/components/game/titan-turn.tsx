@@ -1,18 +1,102 @@
 
 'use client';
 
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
+import { generateTitanChallenge } from '@/ai/flows/generate-titan-challenge';
+import type { GenerateTitanChallengeOutput } from '@/lib/types';
+import { Skeleton } from '../ui/skeleton';
 
 interface TitanTurnProps {
   d20Roll: number;
-  onContinue: () => void;
+  onContinue: (wasCorrect: boolean) => void;
 }
 
 export function TitanTurn({ d20Roll, onContinue }: TitanTurnProps) {
-  const psychicAttackDamage = d20Roll; // Example: damage is the d20 roll
+  const [challenge, setChallenge] = useState<GenerateTitanChallengeOutput | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [answer, setAnswer] = useState('');
+  const [isSubmitted, setIsSubmitted] = useState(false);
+
+  useEffect(() => {
+    const getChallenge = async () => {
+      setIsLoading(true);
+      try {
+        const result = await generateTitanChallenge({ d20Roll });
+        setChallenge(result);
+      } catch (error) {
+        console.error("Failed to generate Titan challenge:", error);
+        // Fallback to a static challenge
+        setChallenge({
+          threat: `The veil shudders as a psychic shockwave of intensity ${d20Roll} emanates from the abyss.`,
+          challengeType: 'multiple_choice',
+          question: 'Which forgotten star first whispered the echo of the void?',
+          options: ['Alnair', 'Xylos', 'The Cygnus Rift', 'Orions Belt'],
+        });
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    getChallenge();
+  }, [d20Roll]);
+
+  const handleSubmit = () => {
+    if (!challenge) return;
+    // For now, we assume the first option is correct for multiple choice
+    // For short answer, we can't verify yet, so we'll assume it's incorrect.
+    const wasCorrect = challenge.challengeType === 'multiple_choice' && answer === challenge.options?.[0];
+    setIsSubmitted(true);
+    onContinue(wasCorrect);
+  };
+
+  const ChallengeContent = () => {
+    if (isLoading || !challenge) {
+      return (
+        <div className="w-full p-6 bg-secondary/30 border border-border rounded-lg text-left space-y-4">
+          <Skeleton className="h-8 w-1/2" />
+          <Skeleton className="h-6 w-full" />
+          <div className="space-y-2 pt-4">
+            <Skeleton className="h-6 w-3/4" />
+            <Skeleton className="h-6 w-3/4" />
+            <Skeleton className="h-6 w-3/4" />
+          </div>
+        </div>
+      );
+    }
+    
+    return (
+       <div className="w-full p-6 bg-secondary/30 border border-border rounded-lg text-left space-y-4">
+          <h2 className="font-bold text-xl text-accent-foreground">Knowledge Check!</h2>
+          <p className="text-muted-foreground">The entity poses a cryptic question. A correct answer may weaken its psychic assault.</p>
+          <p className="font-mono text-primary p-4 bg-black/30 rounded-md">{challenge.question}</p>
+          
+          {challenge.challengeType === 'multiple_choice' && challenge.options && (
+            <RadioGroup onValueChange={setAnswer} className="space-y-2">
+              {challenge.options.map((option, index) => (
+                <div key={index} className="flex items-center space-x-2">
+                  <RadioGroupItem value={option} id={`option-${index}`} />
+                  <Label htmlFor={`option-${index}`}>{option}</Label>
+                </div>
+              ))}
+            </RadioGroup>
+          )}
+
+          {challenge.challengeType === 'short_answer' && (
+             <Input 
+                type="text"
+                placeholder="Your answer..."
+                value={answer}
+                onChange={(e) => setAnswer(e.target.value)}
+                className="bg-black/30"
+             />
+          )}
+        </div>
+    );
+  }
 
   return (
     <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center animate-in fade-in-50">
@@ -42,30 +126,10 @@ export function TitanTurn({ d20Roll, onContinue }: TitanTurnProps) {
               <h1 className="text-3xl md:text-4xl font-headline text-primary">A Malevolent Presence Emerges...</h1>
 
               <p className="text-lg text-muted-foreground">
-                The Titan stirs, its mind brushing against yours. It projects a chilling ultimatum across the veil, a psychic assault of pure dread. The projected psychic attack damage is <strong className="text-destructive">{psychicAttackDamage}</strong>.
+                {isLoading ? <Skeleton className="h-6 w-full" /> : challenge?.threat}
               </p>
 
-              <div className="w-full p-6 bg-secondary/30 border border-border rounded-lg text-left space-y-4">
-                <h2 className="font-bold text-xl text-accent-foreground">Knowledge Check!</h2>
-                <p className="text-muted-foreground">The entity poses a cryptic question. A correct answer may weaken its psychic assault.</p>
-                <p className="font-mono text-primary p-4 bg-black/30 rounded-md">"Which forgotten star first whispered the echo of the void?"</p>
-                
-                {/* Placeholder Multiple Choice */}
-                <RadioGroup defaultValue="option-one" className="space-y-2">
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="option-one" id="option-one" />
-                    <Label htmlFor="option-one">Alnair</Label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="option-two" id="option-two" />
-                    <Label htmlFor="option-two">Xylos</Label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="option-three" id="option-three" />
-                    <Label htmlFor="option-three">The Cygnus Rift</Label>
-                  </div>
-                </RadioGroup>
-              </div>
+              <ChallengeContent />
 
             </div>
           </div>
@@ -74,12 +138,13 @@ export function TitanTurn({ d20Roll, onContinue }: TitanTurnProps) {
         {/* Footer with Continue Button */}
         <div className="mt-6 flex justify-end pt-4 border-t border-border">
           <Button
-            onClick={onContinue}
+            onClick={handleSubmit}
             size="lg"
             variant="destructive"
             className="font-headline tracking-wider text-lg px-12 py-7"
+            disabled={isLoading || !answer || isSubmitted}
           >
-            Brace Yourselves
+            {isSubmitted ? "Continuing..." : "Brace Yourselves"}
           </Button>
         </div>
       </div>

@@ -246,12 +246,24 @@ export default function Home() {
       }));
   };
 
-  const handleTitanTurnEnd = () => {
+  const handleTitanTurnEnd = (wasCorrect: boolean) => {
     if (gameState.currentPhase !== 'TitanTurn') return;
 
     console.log("Titan's turn ended. Advancing minions and starting new player turn.");
 
     setGameState(prevGameState => {
+      let psychicDamage = prevGameState.d20Roll;
+      if (wasCorrect) {
+          psychicDamage = Math.floor(psychicDamage / 2);
+          console.log(`Knowledge check correct! Psychic damage reduced to ${psychicDamage}.`);
+      } else {
+          console.log(`Knowledge check failed! Full psychic damage of ${psychicDamage} applied.`);
+      }
+
+      // Apply damage to all human players' Ciphers equally
+      const humanPlayers = prevGameState.players.filter(p => p.isHuman);
+      const damagePerPlayer = Math.floor(psychicDamage / humanPlayers.length);
+
        const updatedPlayers = prevGameState.players.map(p => {
         if (p.isHuman) {
           const newEEMax = p.eeMax + 1;
@@ -260,6 +272,7 @@ export default function Home() {
 
           return {
             ...p,
+            cipherHP: p.cipherHP - damagePerPlayer,
             eeMax: newEEMax,
             currentEE: newEEMax,
             cipherAbilityUsed: false,

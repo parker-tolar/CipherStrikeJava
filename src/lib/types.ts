@@ -1,3 +1,5 @@
+import { z } from 'zod';
+
 export type CardColor = "Green" | "White" | "Red" | "Blue";
 export type CardType = "Character" | "Item" | "Battle" | "Infusion" | "Cipher" | "Survival";
 export type CardCategory = "Hacker" | "Cyborg" | "AI" | "Drone" | "Gear" | "Software";
@@ -84,3 +86,17 @@ export interface GameState {
   minions: MinionState[];
   d20Roll: number;
 }
+
+// Zod Schemas for Titan Challenge Flow
+export const GenerateTitanChallengeInputSchema = z.object({
+  d20Roll: z.number().describe('The result of a d20 roll, used to scale the threat level.'),
+});
+export type GenerateTitanChallengeInput = z.infer<typeof GenerateTitanChallengeInputSchema>;
+
+export const GenerateTitanChallengeOutputSchema = z.object({
+    threat: z.string().describe("A menacing, short (1-2 sentences) threat from the Titan, incorporating the d20 roll as a measure of its power."),
+    challengeType: z.enum(['multiple_choice', 'short_answer']).describe("The type of challenge to present to the players."),
+    question: z.string().describe("A cryptic, lore-based question for the players."),
+    options: z.array(z.string()).optional().describe("An array of 4 strings for a multiple-choice question. The first option should be the correct one."),
+});
+export type GenerateTitanChallengeOutput = z.infer<typeof GenerateTitanChallengeOutputSchema>;
