@@ -31,13 +31,7 @@ const ReadyButton = () => {
 export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId, position }: PlayerAreaProps) {
   const isTop = position.includes('top');
   
-  const layoutClasses = {
-    'bottom-left': 'items-start',
-    'bottom-right': 'items-end',
-    'top-left': 'items-start flex-col-reverse',
-    'top-right': 'items-end flex-col-reverse',
-  };
-
+  const layoutAlignment = position.includes('left') ? 'items-start' : 'items-end';
   const cipherAndStatsOrder = position.includes('left') ? 'flex-row' : 'flex-row-reverse';
 
   const healthColor = player.health < 10
@@ -156,9 +150,18 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
     );
 
   return (
-    <div className={cn("flex flex-col w-full h-full gap-2", layoutClasses[position])}>
-      <PlayerInfo />
-      <HandAndSlots />
+    <div className={cn("flex flex-col w-full h-full gap-2", layoutAlignment)}>
+      {isTop ? (
+        <>
+          <HandAndSlots />
+          <PlayerInfo />
+        </>
+      ) : (
+        <>
+          <PlayerInfo />
+          <HandAndSlots />
+        </>
+      )}
     </div>
   );
 }
