@@ -225,26 +225,38 @@ export default function Home() {
   };
 
   const handleEndTurn = (playerId: string) => {
-    if (gameState.currentPhase !== 'PlayerTurn') return;
+    if (gameState.currentPhase !== 'PlayerTurn' || gameState.currentPlayerId !== playerId) return;
     
-    console.log(`Player ${playerId} is ready.`);
+    console.log(`Player ${playerId} ended their turn.`);
     
     setGameState(prevGameState => {
-      const newPlayers = prevGameState.players.map(p => {
+      // --- Start of Turn Rotation Logic ---
+      const currentPlayerIndex = prevGameState.players.findIndex(p => p.id === playerId);
+      const nextPlayerIndex = (currentPlayerIndex + 1) % prevGameState.players.length;
+      const nextPlayer = prevGameState.players[nextPlayerIndex];
+      // --- End of Turn Rotation Logic ---
+
+      // Update the player who just ended their turn
+      const updatedPlayers = prevGameState.players.map(p => {
         if (p.id === playerId) {
           const newEEMax = p.eeMax + 1;
           const newCard = ALL_CARDS[Math.floor(Math.random() * ALL_CARDS.length)];
           return {
             ...p,
             eeMax: newEEMax,
-            currentEE: newEEMax,
+            currentEE: newEEMax, // Refill EE at end of turn for next round
             cipherAbilityUsed: false,
             hand: [...p.hand, { ...newCard, id: crypto.randomUUID() }]
           };
         }
         return p;
       });
-      return { ...prevGameState, players: newPlayers };
+
+      return { 
+        ...prevGameState, 
+        players: updatedPlayers,
+        currentPlayerId: nextPlayer.id, // Set the new current player
+      };
     });
   };
 
