@@ -6,6 +6,8 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { Minion } from './minion';
 import { Button } from '@/components/ui/button';
 import { ShieldAlert } from 'lucide-react';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { groupBy } from 'lodash';
 
 const Diamond = ({ className, children }: { className?: string, children?: React.ReactNode }) => (
     <div className={cn(
@@ -77,6 +79,14 @@ export function GameBoard({
 
   const isTitanTargetable = gameState.veilIntegrity <= 0;
 
+  const getSlotIdForMinion = (minion: MinionState): string | null => {
+      const lane = spawnLanes[minion.pathId];
+      if (!lane || minion.positionIndex >= lane.length) return null;
+      return lane[minion.positionIndex];
+  }
+
+  const minionsBySlot = groupBy(minions.filter(m => getSlotIdForMinion(m)), getSlotIdForMinion);
+
   return (
     <div className="w-full h-full p-4 overflow-visible">
         <GameStats gameState={gameState} />
@@ -106,65 +116,68 @@ export function GameBoard({
                     const top = `calc(50% + ${slot.y * TILE_SIZE}rem)`;
                     const left = `calc(50% + ${slot.x * TILE_SIZE}rem)`;
                     const transform = `translate(-50%, -50%)`;
+                    const minionsInSlot = minionsBySlot[slot.id] || [];
                     
+                    const diamondContent = (
+                        <div className="relative flex items-center justify-center w-16 h-16 z-20">
+                            <Diamond>
+                                {slot.id === 'center' && (
+                                    <div 
+                                    onClick={() => isTargeting && isTitanTargetable && onSelectTarget('titan-core')}
+                                    className={cn(
+                                        "absolute inset-0 flex items-center justify-center z-30",
+                                        isTargeting && isTitanTargetable ? 'pointer-events-auto cursor-pointer' : 'pointer-events-none'
+                                    )}
+                                    >
+                                    <ShieldAlert className={cn(
+                                        "w-8 h-8 transition-all",
+                                        isTitanTargetable ? "text-destructive animate-pulse" : "text-muted-foreground/30"
+                                    )} />
+                                    </div>
+                                )}
+                            </Diamond>
+                            {/* Render minions inside the diamond for visual representation */}
+                            {minionsInSlot.map((minion, index) => {
+                                const staggerX = (Math.random() - 0.5) * 10;
+                                const staggerY = (Math.random() - 0.5) * 10;
+                                return (
+                                    <div key={minion.id} className="absolute" style={{ transform: `translate(${staggerX}px, ${staggerY}px)` }}>
+                                        <Minion hp={minion.hp} maxHp={minion.maxHp} />
+                                    </div>
+                                )
+                            })}
+                        </div>
+                    );
+
                     return (
                         <div
                             key={slot.id}
-                            className="absolute"
+                            className="absolute pointer-events-auto"
                             style={{ top, left, transform }}
                         >
-                            <div className="relative flex items-center justify-center w-16 h-16 z-20">
-                                <Diamond>
-                                    {slot.id === 'center' && (
-                                      <div 
-                                        onClick={() => isTargeting && isTitanTargetable && onSelectTarget('titan-core')}
-                                        className={cn(
-                                          "absolute inset-0 flex items-center justify-center z-30",
-                                          isTargeting && isTitanTargetable ? 'pointer-events-auto cursor-pointer' : 'pointer-events-none'
-                                        )}
-                                      >
-                                        <ShieldAlert className={cn(
-                                          "w-8 h-8 transition-all",
-                                          isTitanTargetable ? "text-destructive animate-pulse" : "text-muted-foreground/30"
-                                        )} />
-                                      </div>
-                                    )}
-                                </Diamond>
-                            </div>
+                           {minionsInSlot.length > 0 ? (
+                               <Popover>
+                                   <PopoverTrigger asChild>{diamondContent}</PopoverTrigger>
+                                   <PopoverContent className="w-auto p-2">
+                                       <div className="flex gap-2">
+                                       {minionsInSlot.map(minion => (
+                                           <Minion 
+                                                key={minion.id}
+                                                hp={minion.hp} 
+                                                maxHp={minion.maxHp}
+                                                isTargetable={isTargeting && targetableMinions.includes(minion.id)}
+                                                onClick={() => isTargeting && onSelectTarget(minion.id)}
+                                                className="scale-150"
+                                            />
+                                       ))}
+                                       </div>
+                                   </PopoverContent>
+                               </Popover>
+                           ) : (
+                            diamondContent
+                           )}
                         </div>
                     );
-                })}
-                {/* Render the minions on top of the board */}
-                {minions.map((minion, index) => {
-                  const lane = spawnLanes[minion.pathId];
-                  if (!lane || minion.positionIndex >= lane.length) return null;
-
-                  const slotId = lane[minion.positionIndex];
-                  const slotData = battlefieldSlots.find(s => s.id === slotId);
-                  if (!slotData) return null;
-                  
-                  // Stagger minions within the same slot
-                  const staggerX = (index % 2 === 0) ? -2 : 2;
-                  const staggerY = (Math.floor(index / 2) % 2 === 0) ? -2 : 2;
-
-                  const top = `calc(50% + ${slotData.y * TILE_SIZE}rem + ${staggerY}px)`;
-                  const left = `calc(50% + ${slotData.x * TILE_SIZE}rem + ${staggerX}px)`;
-                  const transform = `translate(-50%, -50%)`;
-
-                  return (
-                    <div 
-                      key={minion.id}
-                      className="absolute z-30 pointer-events-auto"
-                      style={{ top, left, transform }}
-                    >
-                      <Minion 
-                        hp={minion.hp} 
-                        maxHp={minion.maxHp}
-                        isTargetable={isTargeting && targetableMinions.includes(minion.id)}
-                        onClick={() => isTargeting && onSelectTarget(minion.id)}
-                      />
-                    </div>
-                  );
                 })}
               </div>
             </div>

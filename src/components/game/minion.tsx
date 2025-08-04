@@ -9,9 +9,10 @@ interface MinionProps {
     maxHp: number;
     isTargetable?: boolean;
     onClick?: () => void;
+    className?: string;
 }
 
-export function Minion({ hp, maxHp, isTargetable = false, onClick }: MinionProps) {
+export function Minion({ hp, maxHp, isTargetable = false, onClick, className }: MinionProps) {
     const hpPercentage = (hp / maxHp) * 100;
     const isLarge = maxHp >= 12;
 
@@ -22,7 +23,8 @@ export function Minion({ hp, maxHp, isTargetable = false, onClick }: MinionProps
             'diamond relative bg-destructive/20 border border-destructive/50 flex flex-col items-center justify-center group',
             isLarge ? 'w-10 h-10' : 'w-8 h-8',
             isTargetable && 'cursor-pointer ring-2 ring-primary ring-offset-2 ring-offset-background animate-pulse',
-            onClick && 'pointer-events-auto'
+            onClick && 'pointer-events-auto',
+            className,
         )}>
             <div className="absolute top-0 w-full h-0.5 bg-black/20 rounded-full">
                 <div 
