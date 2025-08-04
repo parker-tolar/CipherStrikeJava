@@ -22,6 +22,5 @@ export interface PlayerData {
     corePower: number;
     status: string;
     hand: CardData[];
-    slots: { [key: string]: CardData | null };
     color: string;
 }

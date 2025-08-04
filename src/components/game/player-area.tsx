@@ -110,8 +110,7 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
 
   const HandAndSlots = () => (
       <div className={cn("flex h-[150px] gap-2", position.includes('left') ? 'flex-row' : 'flex-row-reverse')}>
-        
-        <div className="overflow-x-auto max-w-[300px] h-[140px]">
+        <div className="overflow-x-auto max-w-[300px] h-[140px] min-h-[140px]">
           <PlayerHand
             hand={player.hand}
             isHuman={player.isHuman}
@@ -120,19 +119,6 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
             playerColor={player.color}
           />
         </div>
-    
-        <div className="grid grid-cols-3 gap-1">
-          {Object.keys(player.slots).map((slotId) => (
-            <CardSlot
-              key={slotId}
-              id={slotId}
-              card={player.slots[slotId]}
-              onClick={() => onSelectSlot(slotId, player.id)}
-              isSelectable={!!selectedCardId && player.isHuman}
-            />
-          ))}
-        </div>
-    
       </div>
     );
 

@@ -17,11 +17,6 @@ const initialPlayers: PlayerData[] = [
     corePower: 5,
     status: "online",
     hand: INITIAL_CARDS.slice(0, 3),
-    slots: {
-      "slot-1": null,
-      "slot-2": null,
-      "slot-3": null,
-    },
     color: "green",
   },
   {
@@ -33,11 +28,6 @@ const initialPlayers: PlayerData[] = [
     corePower: 5,
     status: "online",
     hand: INITIAL_CARDS.slice(3, 6),
-    slots: {
-      "slot-1": null,
-      "slot-2": null,
-      "slot-3": null,
-    },
     color: "red",
   },
   {
@@ -49,11 +39,6 @@ const initialPlayers: PlayerData[] = [
     corePower: 5,
     status: "online",
     hand: INITIAL_CARDS.slice(1, 4),
-    slots: {
-      "slot-1": null,
-      "slot-2": null,
-      "slot-3": null,
-    },
     color: "blue",
   },
   {
@@ -65,11 +50,6 @@ const initialPlayers: PlayerData[] = [
     corePower: 5,
     status: "online",
     hand: INITIAL_CARDS.slice(2, 5),
-    slots: {
-      "slot-1": null,
-      "slot-2": null,
-      "slot-3": null,
-    },
     color: "yellow",
   },
 ];
@@ -94,32 +74,13 @@ export default function Home() {
   const handleSelectSlot = (slotId: string, playerId: string) => {
     if (!selectedCard || selectedCard.playerId !== playerId) return;
 
-    setPlayers(prevPlayers => {
-        const newPlayers = [...prevPlayers];
-        const playerIndex = newPlayers.findIndex(p => p.id === selectedCard.playerId);
-        if (playerIndex === -1) return prevPlayers;
-
-        const player = { ...newPlayers[playerIndex] };
-        const cardIndex = player.hand.findIndex(c => c.id === selectedCard.cardId);
-
-        if (cardIndex === -1 || player.slots[slotId]) {
-            setSelectedCard(null);
-            return prevPlayers;
-        };
-        
-        const cardToPlace = player.hand[cardIndex];
-
-        // Place card in slot and remove from hand
-        const newHand = [...player.hand];
-        newHand.splice(cardIndex, 1);
-        const newSlots = { ...player.slots, [slotId]: cardToPlace };
-
-        newPlayers[playerIndex] = { ...player, hand: newHand, slots: newSlots };
-        
-        setSelectedCard(null);
-        
-        return newPlayers;
-    });
+    // This logic is now defunct since slots are removed, 
+    // but we'll keep the shell of the function in case we need it for other interactions.
+    console.log(`Slot ${slotId} selected by player ${playerId}. Card to place: ${selectedCard.cardId}`);
+    
+    // In a real implementation, you might drop a card onto a target on the board,
+    // which would be handled here.
+    setSelectedCard(null);
   };
 
   return (
