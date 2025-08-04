@@ -109,7 +109,7 @@ export function GameBoard({ players, gameState, onSelectCard, onSelectSlot, onUs
             <div className="hidden sm:flex col-start-1 row-start-1 col-span-5 row-span-5 relative items-center justify-center pointer-events-none">
               <div className="relative w-0 h-0">
                 {battlefieldSlots.map((slot) => {
-                    const top = `calc(50% - ${slot.y * TILE_SIZE}rem)`;
+                    const top = `calc(50% + ${slot.y * TILE_SIZE}rem)`;
                     const left = `calc(50% + ${slot.x * TILE_SIZE}rem)`;
                     const transform = `translate(-50%, -50%)`;
                     const minionsInSlot = minionsBySlot[slot.id] || [];
@@ -132,7 +132,7 @@ export function GameBoard({ players, gameState, onSelectCard, onSelectSlot, onUs
                                   </div>
                                 )}
                                 <Diamond className={cn(slot.isSpawn ? 'w-24 h-24 bg-primary/10 border-primary/50 z-10' : 'z-10')}>
-                                     {slot.isSpawn && <span className="absolute text-center z-20">Center</span>}
+                                     {slot.id === 'center' && <span className="absolute text-center z-20">Center</span>}
                                 </Diamond>
                             </div>
                         </div>
