@@ -1,12 +1,12 @@
 import Image from 'next/image';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import type { CardData } from '@/lib/types';
+import type { GameCardData } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Swords, Shield, Zap } from 'lucide-react';
 
 interface GameCardProps {
-  card: CardData;
+  card: GameCardData;
   isPlayable: boolean;
   onSelect?: () => void;
   isSelected?: boolean;
@@ -45,11 +45,11 @@ export function GameCard({ card, isPlayable, onSelect, isSelected = false, isFac
     >
       <CardHeader className="p-1 pb-0">
         <Image 
-          src={card.imageUrl} 
+          src={card.imageUrl || 'https://placehold.co/300x400.png'} 
           alt={card.name} 
           width={100} 
           height={70} 
-          data-ai-hint={card.aiHint}
+          data-ai-hint={card.aiHint || 'cyberpunk concept'}
           className="rounded-sm object-cover h-[50px] w-full" 
         />
         <CardTitle className="text-[10px] font-headline pt-1 leading-tight truncate">{card.name}</CardTitle>
@@ -61,11 +61,7 @@ export function GameCard({ card, isPlayable, onSelect, isSelected = false, isFac
         <div className="flex items-center gap-1.5">
             <div className="flex items-center gap-0.5 text-red-400 font-bold text-[10px]">
                 <Swords size={10}/>
-                <span>{card.attack}</span>
-            </div>
-            <div className="flex items-center gap-0.5 text-blue-400 font-bold text-[10px]">
-                <Shield size={10}/>
-                <span>{card.defense}</span>
+                <span>{card.cost}</span>
             </div>
         </div>
          <Badge variant="outline" className={cn("border-none text-[9px] px-1 py-0", categoryColor)}>
