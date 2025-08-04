@@ -56,24 +56,29 @@ export async function resolveCipherAbility({
       break;
 
     case 'Wesnik, Greenhouse Sentry':
-    case 'Wesnik, Ascended':
-        if(isAscended) {
-            if(abilityIndex === 1) { // Deal 5 damage to all minions
-                state.minions.forEach(minion => minion.hp -= 5);
-            }
+      // Base form abilities
+      if (abilityIndex === 0) { // +2: Deal 2 damage to a minion or titan, draw a survival card.
+        // Simple logic: deals damage to the first minion for now. Will need targeting later.
+        if (state.minions.length > 0) {
+          state.minions[0].hp -= 2;
         } else {
-            if(abilityIndex === 0) { // Deal 1 damage to all minions, gain CP and HP
-                let minionsHit = 0;
-                state.minions.forEach(minion => {
-                    if(minion.hp > 0) {
-                        minion.hp -= 1;
-                        minionsHit++;
-                    }
-                });
-                player.corePower += minionsHit;
-                player.cipherHP += minionsHit;
-            }
+          state.titanHP -= 2;
         }
+        // TODO: Implement card draw
+      } else if (abilityIndex === 1) { // -2: Deal 3 damage to all minions, draw a survival card.
+        state.minions.forEach(minion => minion.hp -= 3);
+        // TODO: Implement card draw
+      } else if (abilityIndex === 2) { // -6: Paralyze 3 minions until your next turn, deal 3 damage to a titan.
+        state.minions.slice(0, 3).forEach(minion => minion.paralyzed = true);
+        state.titanHP -= 3;
+      }
+      break;
+
+    case 'Wesnik, Ascended':
+        if(abilityIndex === 1) { // Deal 5 damage to all minions
+            state.minions.forEach(minion => minion.hp -= 5);
+        }
+       // Other ascended abilities...
       break;
 
     case 'Urana, Pride Guardian':

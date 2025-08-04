@@ -27,7 +27,7 @@ export const cipherCards: CipherCardData[] = [
       hp: "5HP",
       color: "Green",
       type: "Cipher",
-      description: "+1: Deal 1 damage to all minions, gain 1 core power and 1 Cipher HP for each minion hit.\n-10: Gain 10 CP for every active Cipher.\n-20: Deal 10 damage to a minion or titan. Gain 20 core power.",
+      description: "+2: Deal 2 damage to a minion or titan, draw a survival card.\n-2: Deal 3 damage to all minions, draw a survival card.\n-6: Paralyze 3 minions until your next turn, deal 3 damage to a titan.\n-20: Refresh your EE, draw 1 survival card and 1 battle/infusion card. Cast them without paying their costs. Infused cards don’t trigger knowledge checks if cast this way.",
       special_effects: "Cipher abilities"
     },
     back: {
