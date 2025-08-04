@@ -2,6 +2,9 @@ export type CardColor = "Green" | "White" | "Red" | "Blue";
 export type CardType = "Character" | "Item" | "Battle" | "Infusion" | "Cipher" | "Survival";
 export type CardCategory = "Hacker" | "Cyborg" | "AI" | "Drone" | "Gear" | "Software";
 export type TurnPhase = "PlayerTurn" | "TitanTurn" | "Transition";
+export type Quadrant = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+export type LaneType = 'M' | 'm';
+
 
 export interface CardData {
   id: string;
@@ -63,7 +66,8 @@ export interface MinionState {
     id: string;
     hp: number;
     maxHp: number;
-    ownerId: string;
+    laneId: `${Quadrant}-${LaneType}`;
+    quadrant: Quadrant;
     positionIndex: number;
 }
 

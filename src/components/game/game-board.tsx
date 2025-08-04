@@ -1,4 +1,4 @@
-import type { PlayerState, GameState, MinionState } from '@/lib/types';
+import type { PlayerState, GameState, MinionState, Quadrant, LaneType } from '@/lib/types';
 import { PlayerArea } from './player-area';
 import { cn } from '@/lib/utils';
 import { GameStats } from './game-stats';
@@ -15,37 +15,42 @@ const Diamond = ({ className, children }: { className?: string, children?: React
 );
 
 // Define the paths for minions for each player quadrant, moving from outside in.
-const paths = {
-  'wesnik': ['slot-bl-3', 'slot-bl-2', 'slot-bl-1', 'spawn'], // Bottom-left moves to center
-  'orion': ['slot-tl-3', 'slot-tl-2', 'slot-tl-1', 'spawn'], // Top-left moves to center
-  'ixital': ['slot-tr-3', 'slot-tr-2', 'slot-tr-1', 'spawn'], // Top-right moves to center
-  'urana': ['slot-br-3', 'slot-br-2', 'slot-br-1', 'spawn'], // Bottom-right moves to center
+const spawnLanes: Record<`${Quadrant}-${LaneType}`, string[]> = {
+    // Bottom-left lanes
+    'bottom-left-M': ['spawn-bl-M', 'slot-bl-3', 'slot-bl-2', 'slot-bl-1', 'center'],
+    'bottom-left-m': ['spawn-bl-m', 'slot-bl-3', 'slot-bl-2', 'slot-bl-1', 'center'],
+    // Top-left lanes
+    'top-left-M': ['spawn-tl-M', 'slot-tl-3', 'slot-tl-2', 'slot-tl-1', 'center'],
+    'top-left-m': ['spawn-tl-m', 'slot-tl-3', 'slot-tl-2', 'slot-tl-1', 'center'],
+    // Top-right lanes
+    'top-right-M': ['spawn-tr-M', 'slot-tr-3', 'slot-tr-2', 'slot-tr-1', 'center'],
+    'top-right-m': ['spawn-tr-m', 'slot-tr-3', 'slot-tr-2', 'slot-tr-1', 'center'],
+    // Bottom-right lanes
+    'bottom-right-M': ['spawn-br-M', 'slot-br-3', 'slot-br-2', 'slot-br-1', 'center'],
+    'bottom-right-m': ['spawn-br-m', 'slot-br-3', 'slot-br-2', 'slot-br-1', 'center'],
 };
 
 const battlefieldSlots = [
-  // Center Spawn
-  { x: 0, y: 0, id: 'spawn', isSpawn: true },
+  // Center
+  { x: 0, y: 0, id: 'center', isSpawn: true },
   
-  // Bottom-left lane
-  { x: -3, y: -3, id: 'slot-bl-3' },
-  { x: -2, y: -2, id: 'slot-bl-2' },
-  { x: -1, y: -1, id: 'slot-bl-1' },
+  // Bottom-left spawn and path
+  { x: -5, y: -5, id: 'spawn-bl-M' }, { x: -4.5, y: -5.5, id: 'spawn-bl-m' },
+  { x: -3, y: -3, id: 'slot-bl-3' }, { x: -2, y: -2, id: 'slot-bl-2' }, { x: -1, y: -1, id: 'slot-bl-1' },
 
-  // Top-left lane
-  { x: -3, y: 3, id: 'slot-tl-3' },
-  { x: -2, y: 2, id: 'slot-tl-2' },
-  { x: -1, y: 1, id: 'slot-tl-1' },
+  // Top-left spawn and path
+  { x: -5, y: 5, id: 'spawn-tl-M' }, { x: -4.5, y: 5.5, id: 'spawn-tl-m' },
+  { x: -3, y: 3, id: 'slot-tl-3' }, { x: -2, y: 2, id: 'slot-tl-2' }, { x: -1, y: 1, id: 'slot-tl-1' },
 
-  // Top-right lane
-  { x: 3, y: 3, id: 'slot-tr-3' },
-  { x: 2, y: 2, id: 'slot-tr-2' },
-  { x: 1, y: 1, id: 'slot-tr-1' },
+  // Top-right spawn and path
+  { x: 5, y: 5, id: 'spawn-tr-M' }, { x: 4.5, y: 5.5, id: 'spawn-tr-m' },
+  { x: 3, y: 3, id: 'slot-tr-3' }, { x: 2, y: 2, id: 'slot-tr-2' }, { x: 1, y: 1, id: 'slot-tr-1' },
 
-  // Bottom-right lane
-  { x: 3, y: -3, id: 'slot-br-3' },
-  { x: 2, y: -2, id: 'slot-br-2' },
-  { x: 1, y: -1, id: 'slot-br-1' },
+  // Bottom-right spawn and path
+  { x: 5, y: -5, id: 'spawn-br-M' }, { x: 4.5, y: -5.5, id: 'spawn-br-m' },
+  { x: 3, y: -3, id: 'slot-br-3' }, { x: 2, y: -2, id: 'slot-br-2' }, { x: 1, y: -1, id: 'slot-br-1' },
 ];
+
 
 const TILE_SIZE = 5; // rem - Increased for more spacing
 
@@ -68,9 +73,9 @@ export function GameBoard({ players, gameState, onSelectCard, onSelectSlot, onUs
 
   // Group minions by their current slot for efficient rendering
   const minionsBySlot = minions.reduce((acc, minion) => {
-    const playerPath = paths[minion.ownerId as keyof typeof paths];
-    if (playerPath && minion.positionIndex < playerPath.length) {
-      const slotId = playerPath[minion.positionIndex];
+    const lane = spawnLanes[minion.laneId];
+    if (lane && minion.positionIndex < lane.length) {
+      const slotId = lane[minion.positionIndex];
       if (!acc[slotId]) {
         acc[slotId] = [];
       }
@@ -83,8 +88,8 @@ export function GameBoard({ players, gameState, onSelectCard, onSelectSlot, onUs
     <div className="w-full h-full p-4 overflow-visible">
         <GameStats gameState={gameState} />
         <div 
-          className="w-full h-full relative flex flex-col sm:grid sm:grid-cols-5 sm:gap-2"
-          style={{ gridTemplateRows: isMobile ? 'auto' : '220px 1fr 1fr 1fr 220px' }}
+          className="w-full h-full relative flex flex-col gap-4 sm:grid sm:grid-cols-5 sm:gap-2"
+          style={{ gridTemplateRows: isMobile ? 'auto' : '300px 1fr 1fr 1fr 300px' }}
         >
             {/* Player Areas */}
             <div className="order-2 sm:col-start-1 sm:row-start-1 sm:col-span-2 sm:row-span-1 z-10">
@@ -127,7 +132,7 @@ export function GameBoard({ players, gameState, onSelectCard, onSelectSlot, onUs
                                   </div>
                                 )}
                                 <Diamond className={cn(slot.isSpawn ? 'w-24 h-24 bg-primary/10 border-primary/50 z-10' : 'z-10')}>
-                                     {slot.isSpawn && <span className="absolute text-center z-20">Spawn</span>}
+                                     {slot.isSpawn && <span className="absolute text-center z-20">Center</span>}
                                 </Diamond>
                             </div>
                         </div>

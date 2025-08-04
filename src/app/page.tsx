@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import { GameBoard } from "@/components/game/game-board";
-import { type PlayerState, type GameState, type MinionState } from "@/lib/types";
+import { type PlayerState, type GameState, type MinionState, type Quadrant, type LaneType } from "@/lib/types";
 import { ALL_CARDS } from "@/lib/initial-cards";
 import { cipherCards } from "@/lib/card-data/cipher-cards";
 
@@ -74,11 +74,34 @@ const initialPlayers: PlayerState[] = [
   },
 ];
 
-// Generate initial minions for each player
-const initialMinions: MinionState[] = initialPlayers.flatMap(player => [
-  { id: crypto.randomUUID(), hp: 12, maxHp: 12, ownerId: player.id, positionIndex: 1 },
-  { id: crypto.randomUUID(), hp: 6, maxHp: 6, ownerId: player.id, positionIndex: 1 },
-]);
+const quadrants: Quadrant[] = ['bottom-left', 'top-left', 'top-right', 'bottom-right'];
+
+// Generate initial minions for each player quadrant
+const initialMinions: MinionState[] = quadrants.flatMap((quadrant) => {
+    const minions: MinionState[] = [];
+
+    // Create one 12 HP 'M' minion
+    minions.push({
+        id: crypto.randomUUID(),
+        hp: 12,
+        maxHp: 12,
+        quadrant: quadrant,
+        laneId: `${quadrant}-M`,
+        positionIndex: 0,
+    });
+
+    // Create one 6 HP 'm' minion
+    minions.push({
+        id: crypto.randomUUID(),
+        hp: 6,
+        maxHp: 6,
+        quadrant: quadrant,
+        laneId: `${quadrant}-m`,
+        positionIndex: 0,
+    });
+
+    return minions;
+});
 
 
 const initialGameState: GameState = {
