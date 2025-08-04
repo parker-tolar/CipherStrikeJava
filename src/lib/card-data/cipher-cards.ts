@@ -65,7 +65,7 @@ export const cipherCards: CipherCardData[] = [
       hp: "5HP",
       color: "Red",
       type: "Cipher",
-      description: "+2: Deal 4 minion or titan damage. Flip a coin, if its heads, draw 2 survival cards.\n-4: Recharge 3 empty EE. Draw one survival card and one battle card.\n-12: Deal 12 titan damage, draw 2 battle cards.",
+      description: "+2: Deal 4 damage to a minion or the titan. Flip a coin, if its heads, draw 2 survival cards.\n-4: Recharge 3 empty EE. Draw one survival card and one battle card.\n-12: Deal 12 titan damage, draw 2 battle cards.",
       special_effects: "Cipher abilities"
     },
     back: {
@@ -73,7 +73,7 @@ export const cipherCards: CipherCardData[] = [
       hp: "5HP",
       color: "Red",
       type: "Cipher",
-      description: "+2: Deal 7 minion or titan damage. Flip a coin, if its heads, draw 2 survival cards.\n-4: Recharge 5 empty EE. Draw one survival card and one battle card.\n-12: Deal 25 titan damage, draw 2 battle cards.",
+      description: "+2: Deal 7 damage to a minion or titan. Flip a coin, if its heads, draw 2 survival cards.\n-4: Recharge 5 empty EE. Draw one survival card and one battle card.\n-12: Deal 25 titan damage, draw 2 battle cards.",
       special_effects: "Cipher abilities"
     }
   }

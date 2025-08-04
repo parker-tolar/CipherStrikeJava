@@ -1,3 +1,4 @@
+
 // @/lib/cipher-ability-resolver.ts
 'use server';
 
@@ -44,7 +45,20 @@ export async function resolveCipherAbility({
   
   if (player.cipherAbilityUsed && recursionCount === 0) return state;
 
+  const abilityText = cardFace.description.split('\n')[abilityIndex];
+  if (!abilityText) return state;
+
+  const costMatch = abilityText.match(/^([+-]\d+):/);
+  const cost = costMatch ? parseInt(costMatch[1], 10) : 0;
+
+  // Check if player can afford the cost (if it's a cost)
+  if (cost < 0 && player.cipherHP < Math.abs(cost)) {
+      return state; // Not enough HP to use ability
+  }
+
+  // Apply cost and mark ability as used (only on initial call)
   if (recursionCount === 0) {
+    player.cipherHP += cost;
     player.cipherAbilityUsed = true;
   }
   
@@ -133,7 +147,8 @@ export async function resolveCipherAbility({
                 }
             });
             player.corePower += minionsHit * (isAscended ? 2 : 1);
-            player.cipherHP += minionsHit * 2;
+            // This was giving double HP, which was probably not intended. Removed.
+            // player.cipherHP += minionsHit * 2;
         } else if (abilityIndex === 1) { // -10/-20: Gain CP based on active Ciphers
             const activeCiphers = state.players.filter(p => p.cipherHP > 0).length;
             const cpGain = (isAscended ? 20 : 10) * activeCiphers;
@@ -190,3 +205,4 @@ export async function resolveCipherAbility({
 
   return state;
 }
+
