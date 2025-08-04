@@ -16,7 +16,7 @@ export function PlayerHand({ hand, isHuman, onSelectCard, selectedCardId, player
     <div 
       data-color={playerColor}
       className={cn(
-      "w-[120px] h-full overflow-x-auto flex flex-row flex-nowrap space-x-2 p-2 bg-card/50 rounded-lg border min-h-[140px] whitespace-nowrap",
+      "w-full h-full space-x-2 p-2 bg-card/50 rounded-lg border min-h-[140px] whitespace-nowrap",
       "data-[color=green]:border-green-500/50 data-[color=red]:border-red-500/50 data-[color=blue]:border-blue-500/50 data-[color=yellow]:border-yellow-500/50"
     )}>
       {hand.length > 0 ? (
