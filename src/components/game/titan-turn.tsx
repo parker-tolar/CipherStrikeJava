@@ -125,9 +125,9 @@ export function TitanTurn({ d20Roll, onContinue }: TitanTurnProps) {
               
               <h1 className="text-3xl md:text-4xl font-headline text-primary">A Malevolent Presence Emerges...</h1>
 
-              <p className="text-lg text-muted-foreground">
-                {isLoading ? <Skeleton className="h-6 w-full" /> : challenge?.threat}
-              </p>
+              <div className="text-lg text-muted-foreground h-6">
+                {isLoading ? <Skeleton className="h-full w-full" /> : challenge?.threat}
+              </div>
 
               <ChallengeContent />
 
