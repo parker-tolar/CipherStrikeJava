@@ -12,16 +12,29 @@ interface PlayerAreaProps {
   player: PlayerState;
   onSelectCard: (cardId: string, playerId: string) => void;
   onSelectSlot: (slotId: string) => void;
-  onUseCipherAbility: (playerId: string, isAscended: boolean, abilityIndex: number) => void;
+  onUseCipherAbility: (args: { playerId: string; isAscended: boolean; abilityIndex: number; targetId?: string }) => void;
   onAscendCipher: (playerId: string) => void;
   onEndTurn: (playerId: string) => void;
   selectedCardId: string | null;
   selectedPlayerId: string | null;
   position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
   isCurrentPlayer: boolean;
+  onInitiateTargeting: (playerId: string, isAscended: boolean, abilityIndex: number) => void;
 }
 
-export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId, selectedPlayerId, onUseCipherAbility, onAscendCipher, onEndTurn, position, isCurrentPlayer }: PlayerAreaProps) {
+export function PlayerArea({ 
+  player, 
+  onSelectCard, 
+  onSelectSlot, 
+  selectedCardId, 
+  selectedPlayerId, 
+  onUseCipherAbility, 
+  onAscendCipher, 
+  onEndTurn, 
+  position, 
+  isCurrentPlayer,
+  onInitiateTargeting
+ }: PlayerAreaProps) {
   const isTop = position.includes('top');
   const isMobile = useIsMobile();
   const cipher = player.cipherAscended ? player.cipher.back : player.cipher.front;
@@ -37,6 +50,16 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
 
   const canUseAbility = player.isHuman && !player.cipherAbilityUsed && isCurrentPlayer;
   const canAscend = player.isHuman && !player.cipherAscended && player.currentEE >= 10 && isCurrentPlayer;
+
+  const handleAbilityClick = (abilityIndex: number, abilityText: string) => {
+    const requiresTarget = abilityText.toLowerCase().includes('target') || abilityText.toLowerCase().includes('a minion');
+    
+    if (requiresTarget) {
+      onInitiateTargeting(player.id, player.cipherAscended, abilityIndex);
+    } else {
+      onUseCipherAbility({ playerId: player.id, isAscended: player.cipherAscended, abilityIndex });
+    }
+  };
 
   const PlayerInfo = () => (
     <div className={cn("flex gap-4 items-center", cipherAndStatsOrder)}>
@@ -85,7 +108,7 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
                         variant="outline"
                         className="text-xs h-auto py-1 justify-start whitespace-normal"
                         disabled={!canUseAbility}
-                        onClick={() => onUseCipherAbility(player.id, player.cipherAscended, index)}
+                        onClick={() => handleAbilityClick(index, ability)}
                     >
                        <Sparkles className="mr-2 h-3 w-3 shrink-0" /> <span>{ability}</span>
                     </Button>
@@ -140,7 +163,7 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
             size="sm" 
             className="font-headline px-2 w-full text-xs h-7"
             disabled={!canUseAbility}
-            onClick={() => onUseCipherAbility(player.id, player.cipherAscended, 0)}
+            onClick={() => handleAbilityClick(0, cipher.description.split('\n')[0])}
             variant={canUseAbility ? 'secondary' : 'outline'}
           >
             <Sparkles className="mr-1 h-3 w-3" />

@@ -14,9 +14,7 @@ const Diamond = ({ className, children }: { className?: string, children?: React
     </div>
 );
 
-// Define the paths for minions for each player quadrant, moving from outside in.
 const spawnLanes: Record<string, string[]> = {
-    // Paths start one tile away from center and move outwards
     'bottom-left-path-M': ['slot-bl-1', 'slot-bl-2', 'slot-bl-3'],
     'bottom-left-path-m': ['slot-bl-1', 'slot-bl-2', 'slot-bl-3'],
     'top-left-path-M': ['slot-tl-1', 'slot-tl-2', 'slot-tl-3'],
@@ -28,20 +26,11 @@ const spawnLanes: Record<string, string[]> = {
 };
 
 const battlefieldSlots = [
-  // Center
   { x: 0, y: 0, id: 'center' },
-  
-  // Bottom-left path (outward from center)
-  { x: -1, y: -1, id: 'slot-bl-1' }, { x: -2, y: -2, id: 'slot-bl-2' }, { x: -3, y: -3, id: 'slot-bl-3' },
-
-  // Top-left path (outward from center)
-  { x: -1, y: 1, id: 'slot-tl-1' }, { x: -2, y: 2, id: 'slot-tl-2' }, { x: -3, y: 3, id: 'slot-tl-3' },
-
-  // Top-right path (outward from center)
-  { x: 1, y: 1, id: 'slot-tr-1' }, { x: 2, y: 2, id: 'slot-tr-2' }, { x: 3, y: 3, id: 'slot-tr-3' },
-
-  // Bottom-right path (outward from center)
-  { x: 1, y: -1, id: 'slot-br-1' }, { x: 2, y: -2, id: 'slot-br-2' }, { x: 3, y: -3, id: 'slot-br-3' },
+  { x: -1, y: 1, id: 'slot-bl-1' }, { x: -2, y: 2, id: 'slot-bl-2' }, { x: -3, y: 3, id: 'slot-bl-3' },
+  { x: -1, y: -1, id: 'slot-tl-1' }, { x: -2, y: -2, id: 'slot-tl-2' }, { x: -3, y: -3, id: 'slot-tl-3' },
+  { x: 1, y: -1, id: 'slot-tr-1' }, { x: 2, y: -2, id: 'slot-tr-2' }, { x: 3, y: -3, id: 'slot-tr-3' },
+  { x: 1, y: 1, id: 'slot-br-1' }, { x: 2, y: 2, id: 'slot-br-2' }, { x: 3, y: 3, id: 'slot-br-3' },
 ];
 
 
@@ -52,19 +41,36 @@ interface GameBoardProps {
   gameState: GameState;
   onSelectCard: (cardId: string, playerId:string) => void;
   onSelectSlot: (slotId: string) => void;
-  onUseCipherAbility: (playerId: string, isAscended: boolean, abilityIndex: number) => void;
+  onUseCipherAbility: (args: { playerId: string; isAscended: boolean; abilityIndex: number; targetId?: string }) => void;
   onAscendCipher: (playerId: string) => void;
   onEndTurn: (playerId: string) => void;
   selectedCardId: string | null;
   selectedPlayerId: string | null;
+  isTargeting: boolean;
+  targetableMinions: string[];
+  onSelectTarget: (targetId: string) => void;
+  onInitiateTargeting: (playerId: string, isAscended: boolean, abilityIndex: number) => void;
 }
 
-export function GameBoard({ players, gameState, onSelectCard, onSelectSlot, onUseCipherAbility, onAscendCipher, onEndTurn, selectedCardId, selectedPlayerId }: GameBoardProps) {
+export function GameBoard({ 
+  players, 
+  gameState, 
+  onSelectCard, 
+  onSelectSlot, 
+  onUseCipherAbility, 
+  onAscendCipher, 
+  onEndTurn, 
+  selectedCardId, 
+  selectedPlayerId,
+  isTargeting,
+  targetableMinions,
+  onSelectTarget,
+  onInitiateTargeting
+}: GameBoardProps) {
   const [player1, player2, player3, player4] = players;
   const { minions } = gameState;
   const isMobile = useIsMobile();
 
-  // Group minions by their current slot for efficient rendering
   const minionsBySlot = minions.reduce((acc, minion) => {
     const lane = spawnLanes[minion.pathId];
     if (lane && minion.positionIndex < lane.length) {
@@ -86,16 +92,16 @@ export function GameBoard({ players, gameState, onSelectCard, onSelectSlot, onUs
         >
             {/* Player Areas */}
             <div className="order-2 sm:col-start-1 sm:row-start-1 sm:col-span-2 sm:row-span-1 z-10">
-                <PlayerArea player={player2} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} selectedPlayerId={selectedPlayerId} onUseCipherAbility={onUseCipherAbility} onAscendCipher={onAscendCipher} onEndTurn={onEndTurn} position="top-left" isCurrentPlayer={gameState.currentPlayerId === player2.id} />
+                <PlayerArea player={player2} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} selectedPlayerId={selectedPlayerId} onUseCipherAbility={onUseCipherAbility} onAscendCipher={onAscendCipher} onEndTurn={onEndTurn} position="top-left" isCurrentPlayer={gameState.currentPlayerId === player2.id} onInitiateTargeting={onInitiateTargeting} />
             </div>
             <div className="order-3 sm:col-start-4 sm:row-start-1 sm:col-span-2 sm:row-span-1 z-10">
-                <PlayerArea player={player3} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} selectedPlayerId={selectedPlayerId} onUseCipherAbility={onUseCipherAbility} onAscendCipher={onAscendCipher} onEndTurn={onEndTurn} position="top-right" isCurrentPlayer={gameState.currentPlayerId === player3.id}/>
+                <PlayerArea player={player3} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} selectedPlayerId={selectedPlayerId} onUseCipherAbility={onUseCipherAbility} onAscendCipher={onAscendCipher} onEndTurn={onEndTurn} position="top-right" isCurrentPlayer={gameState.currentPlayerId === player3.id} onInitiateTargeting={onInitiateTargeting} />
             </div>
             <div className="order-1 sm:col-start-1 sm:row-start-5 sm:col-span-2 sm:row-span-1 z-10">
-                 <PlayerArea player={player1} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} selectedPlayerId={selectedPlayerId} onUseCipherAbility={onUseCipherAbility} onAscendCipher={onAscendCipher} onEndTurn={onEndTurn} position="bottom-left" isCurrentPlayer={gameState.currentPlayerId === player1.id}/>
+                 <PlayerArea player={player1} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} selectedPlayerId={selectedPlayerId} onUseCipherAbility={onUseCipherAbility} onAscendCipher={onAscendCipher} onEndTurn={onEndTurn} position="bottom-left" isCurrentPlayer={gameState.currentPlayerId === player1.id} onInitiateTargeting={onInitiateTargeting} />
             </div>
             <div className="order-4 sm:col-start-4 sm:row-start-5 sm:col-span-2 sm:row-span-1 z-10">
-                 <PlayerArea player={player4} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} selectedPlayerId={selectedPlayerId} onUseCipherAbility={onUseCipherAbility} onAscendCipher={onAscendCipher} onEndTurn={onEndTurn} position="bottom-right" isCurrentPlayer={gameState.currentPlayerId === player4.id}/>
+                 <PlayerArea player={player4} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} selectedPlayerId={selectedPlayerId} onUseCipherAbility={onUseCipherAbility} onAscendCipher={onAscendCipher} onEndTurn={onEndTurn} position="bottom-right" isCurrentPlayer={gameState.currentPlayerId === player4.id} onInitiateTargeting={onInitiateTargeting} />
             </div>
 
             {/* Battlefield */}
@@ -115,9 +121,15 @@ export function GameBoard({ players, gameState, onSelectCard, onSelectSlot, onUs
                         >
                              <div className="relative flex items-center justify-center w-16 h-16 z-20">
                                 {minionsInSlot.length > 0 && (
-                                  <div className="absolute w-full h-full flex flex-row flex-wrap items-center justify-center gap-1 p-1 z-30">
+                                  <div className="absolute w-full h-full flex flex-row flex-wrap items-center justify-center gap-1 p-1 z-30 pointer-events-auto">
                                     {minionsInSlot.map(minion => (
-                                      <Minion key={minion.id} hp={minion.hp} maxHp={minion.maxHp} />
+                                      <Minion 
+                                        key={minion.id} 
+                                        hp={minion.hp} 
+                                        maxHp={minion.maxHp}
+                                        isTargetable={isTargeting && targetableMinions.includes(minion.id)}
+                                        onClick={() => isTargeting && onSelectTarget(minion.id)}
+                                      />
                                     ))}
                                   </div>
                                 )}

@@ -81,7 +81,6 @@ const quadrants: Quadrant[] = ['bottom-left', 'top-left', 'top-right', 'bottom-r
 const initialMinions: MinionState[] = quadrants.flatMap((quadrant) => {
     const minions: MinionState[] = [];
 
-    // Create one 12 HP 'M' minion
     minions.push({
         id: crypto.randomUUID(),
         hp: 12,
@@ -91,7 +90,6 @@ const initialMinions: MinionState[] = quadrants.flatMap((quadrant) => {
         positionIndex: 0,
     });
 
-    // Create one 6 HP 'm' minion
     minions.push({
         id: crypto.randomUUID(),
         hp: 6,
@@ -116,10 +114,17 @@ const initialGameState: GameState = {
   minions: initialMinions,
 };
 
+interface TargetingState {
+  playerId: string;
+  isAscended: boolean;
+  abilityIndex: number;
+}
+
 export default function Home() {
   const [gameState, setGameState] = useState<GameState>(initialGameState);
   const [selectedCardId, setSelectedCard] = useState<string | null>(null);
   const [selectedPlayerId, setSelectedPlayerId] = useState<string | null>(null);
+  const [targetingState, setTargetingState] = useState<TargetingState | null>(null);
   
   const handleSelectCard = (cardId: string, playerId: string) => {
     if (gameState.currentPhase !== 'PlayerTurn') return;
@@ -162,7 +167,7 @@ export default function Home() {
     setSelectedPlayerId(null);
   };
 
-  const handleUseCipherAbility = async (playerId: string, isAscended: boolean, abilityIndex: number) => {
+  const handleUseCipherAbility = async ({ playerId, isAscended, abilityIndex, targetId }: { playerId: string; isAscended: boolean; abilityIndex: number; targetId?: string }) => {
     if (gameState.currentPhase !== 'PlayerTurn') return;
     
     const player = gameState.players.find(p => p.id === playerId);
@@ -173,10 +178,28 @@ export default function Home() {
         isAscended,
         abilityIndex,
         gameState,
+        targetId,
     });
     setGameState(newState);
-};
+  };
 
+  const handleInitiateTargeting = (playerId: string, isAscended: boolean, abilityIndex: number) => {
+    // For now, we assume any ability that requires targeting will call this.
+    // A more robust system would check if the ability actually needs a target.
+    console.log(`Player ${playerId} is targeting for ability ${abilityIndex}`);
+    setTargetingState({ playerId, isAscended, abilityIndex });
+  };
+  
+  const handleSelectTarget = async (targetId: string) => {
+    if (!targetingState) return;
+    
+    console.log(`Target ${targetId} selected for player ${targetingState.playerId}`);
+
+    await handleUseCipherAbility({ ...targetingState, targetId });
+
+    // Reset targeting mode
+    setTargetingState(null);
+  };
 
   const handleAscendCipher = (playerId: string) => {
     if (gameState.currentPhase !== 'PlayerTurn') return;
@@ -228,6 +251,10 @@ export default function Home() {
     console.log(`Card ${selectedCardId} from player ${selectedPlayerId} placed in slot ${slotId}`);
     handlePlayCard(selectedCardId, selectedPlayerId);
   };
+  
+  const isTargeting = targetingState !== null;
+  // For now, assume all minions are targetable when targeting is active
+  const targetableMinions = isTargeting ? gameState.minions.map(m => m.id) : [];
 
   return (
       <div className="flex h-screen w-full bg-background text-foreground">
@@ -243,6 +270,10 @@ export default function Home() {
               onEndTurn={handleEndTurn}
               selectedCardId={selectedCardId}
               selectedPlayerId={selectedPlayerId}
+              isTargeting={isTargeting}
+              targetableMinions={targetableMinions}
+              onSelectTarget={handleSelectTarget}
+              onInitiateTargeting={handleInitiateTargeting}
             />
           </div>
         </main>

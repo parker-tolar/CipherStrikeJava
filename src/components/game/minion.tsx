@@ -7,16 +7,22 @@ import { Heart } from 'lucide-react';
 interface MinionProps {
     hp: number;
     maxHp: number;
+    isTargetable?: boolean;
+    onClick?: () => void;
 }
 
-export function Minion({ hp, maxHp }: MinionProps) {
+export function Minion({ hp, maxHp, isTargetable = false, onClick }: MinionProps) {
     const hpPercentage = (hp / maxHp) * 100;
     const isLarge = maxHp >= 12;
 
     return (
-        <div className={cn(
+        <div 
+            onClick={onClick}
+            className={cn(
             'diamond relative bg-destructive/20 border border-destructive/50 flex flex-col items-center justify-center group',
-            isLarge ? 'w-10 h-10' : 'w-8 h-8'
+            isLarge ? 'w-10 h-10' : 'w-8 h-8',
+            isTargetable && 'cursor-pointer ring-2 ring-primary ring-offset-2 ring-offset-background animate-pulse',
+            onClick && 'pointer-events-auto'
         )}>
             <div className="absolute top-0 w-full h-0.5 bg-black/20 rounded-full">
                 <div 
