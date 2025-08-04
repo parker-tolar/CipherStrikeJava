@@ -318,6 +318,13 @@ export default function Home() {
   // For now, assume all minions are targetable when targeting is active
   const targetableMinions = isTargeting ? gameState.minions.map(m => m.id) : [];
 
+  useEffect(() => {
+    setGameState(prevState => ({
+      ...prevState,
+      veilTargetable: prevState.veilIntegrity <= 0
+    }));
+  }, [gameState.veilIntegrity]);
+
   return (
       <div className="flex h-screen w-full bg-background text-foreground">
         <main className="flex-1 relative overflow-auto">

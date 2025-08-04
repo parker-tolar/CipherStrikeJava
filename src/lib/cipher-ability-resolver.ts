@@ -62,6 +62,9 @@ export async function resolveCipherAbility({
     player.cipherAbilityUsed = true;
   }
   
+  // A helper to find the target minion or return null
+  const getTargetMinion = () => targetId ? state.minions.find(m => m.id === targetId) : null;
+  
   switch (cardFace.name) {
     case 'Ixital, the Chronobeast':
     case 'Ixital, Ascended':
@@ -100,11 +103,9 @@ export async function resolveCipherAbility({
         const wesnikAllMinionDamage = isAscended ? 5 : 3;
 
         if (abilityIndex === 0) { // +2: Damage target and draw
-            if (targetId) {
-                const targetMinion = state.minions.find(m => m.id === targetId);
-                if (targetMinion) {
-                    targetMinion.hp -= wesnikDamage;
-                }
+            const targetMinion = getTargetMinion();
+            if (targetMinion) {
+                targetMinion.hp -= wesnikDamage;
             } else {
                 state.titanHP -= wesnikDamage;
             }
@@ -154,9 +155,9 @@ export async function resolveCipherAbility({
         } else if (abilityIndex === 2) { // -20/-40: Damage and gain CP
             const damage = isAscended ? 20 : 10;
             const cpGain = isAscended ? 40 : 20;
-            if(targetId) {
-                const targetMinion = state.minions.find(m => m.id === targetId);
-                if (targetMinion) targetMinion.hp -= damage;
+            const targetMinion = getTargetMinion();
+            if (targetMinion) {
+                targetMinion.hp -= damage;
             } else {
                 state.titanHP -= damage;
             }
@@ -168,13 +169,11 @@ export async function resolveCipherAbility({
     case 'Orion, Ascended':
         if(abilityIndex === 0) { // +2: Damage and coin flip for draw
             const damage = isAscended ? 7 : 4;
-            if(targetId){
-                 const targetMinion = state.minions.find(m => m.id === targetId);
-                 if (targetMinion) {
-                    targetMinion.hp -= damage;
-                 }
+            const targetMinion = getTargetMinion();
+            if (targetMinion) {
+               targetMinion.hp -= damage;
             } else {
-                state.titanHP -= damage;
+               state.titanHP -= damage;
             }
             if(Math.random() > 0.5) {
                 const { hand, deck } = drawCards(player, 2);
@@ -200,10 +199,10 @@ export async function resolveCipherAbility({
       break;
   }
   
-  // Check for defeated minions and update veil integrity
-  const defeatedMinions = state.minions.filter(m => m.hp <= 0).length;
-  if (defeatedMinions > 0) {
-      state.veilIntegrity = Math.max(0, state.veilIntegrity - (defeatedMinions * 10));
+  const newlyDefeatedMinions = state.minions.filter(m => m.hp <= 0).length;
+  if (newlyDefeatedMinions > 0) {
+      const integrityLoss = newlyDefeatedMinions * 10;
+      state.veilIntegrity = Math.max(0, state.veilIntegrity - integrityLoss);
   }
 
   // Filter out defeated minions

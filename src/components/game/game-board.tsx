@@ -82,8 +82,6 @@ export function GameBoard({
   
   const isPlayerTurn = gameState.currentPhase === 'PlayerTurn';
 
-  const isTitanTargetable = gameState.veilIntegrity <= 0;
-
   const getSlotIdForMinion = (minion: MinionState): string | null => {
       const lane = spawnLanes[minion.pathId];
       if (!lane || minion.positionIndex >= lane.length) return null;
@@ -139,15 +137,15 @@ export function GameBoard({
                             <Diamond>
                                 {slot.id === 'center' && (
                                     <div 
-                                    onClick={() => isTargeting && isTitanTargetable && onSelectTarget('titan-core')}
+                                    onClick={() => isTargeting && gameState.veilTargetable && onSelectTarget('titan-core')}
                                     className={cn(
                                         "absolute inset-0 flex items-center justify-center z-30",
-                                        isTargeting && isTitanTargetable ? 'pointer-events-auto cursor-pointer' : 'pointer-events-none'
+                                        isTargeting && gameState.veilTargetable ? 'pointer-events-auto cursor-pointer' : 'pointer-events-none'
                                     )}
                                     >
                                     <ShieldAlert className={cn(
                                         "w-8 h-8 transition-all",
-                                        isTitanTargetable ? "text-destructive animate-pulse" : "text-muted-foreground/30"
+                                        gameState.veilTargetable ? "text-destructive animate-pulse" : "text-muted-foreground/30"
                                     )} />
                                     </div>
                                 )}
