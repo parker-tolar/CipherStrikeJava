@@ -1,8 +1,6 @@
 import type { PlayerState, GameState } from '@/lib/types';
 import { PlayerArea } from './player-area';
 import { cn } from '@/lib/utils';
-import { Button } from '../ui/button';
-import { Swords } from 'lucide-react';
 import { GameStats } from './game-stats';
 
 const Diamond = ({ className, children }: { className?: string, children?: React.ReactNode }) => (
@@ -46,10 +44,11 @@ interface GameBoardProps {
   gameState: GameState;
   onSelectCard: (cardId: string, playerId:string) => void;
   onSelectSlot: (slotId: string, playerId: string) => void;
+  onUseCipherAbility: (playerId: string) => void;
   selectedCardId: string | null;
 }
 
-export function GameBoard({ players, gameState, onSelectCard, onSelectSlot, selectedCardId }: GameBoardProps) {
+export function GameBoard({ players, gameState, onSelectCard, onSelectSlot, onUseCipherAbility, selectedCardId }: GameBoardProps) {
   const [player1, player2, player3, player4] = players;
 
   return (
@@ -61,16 +60,16 @@ export function GameBoard({ players, gameState, onSelectCard, onSelectSlot, sele
         >
             {/* Player Areas */}
             <div className="col-start-1 row-start-1 col-span-2 row-span-1 z-10">
-                <PlayerArea player={player2} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} position="top-left" />
+                <PlayerArea player={player2} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} onUseCipherAbility={onUseCipherAbility} position="top-left" isCurrentPlayer={gameState.currentPlayerId === player2.id} />
             </div>
             <div className="col-start-4 row-start-1 col-span-2 row-span-1 z-10">
-                <PlayerArea player={player3} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} position="top-right" />
+                <PlayerArea player={player3} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} onUseCipherAbility={onUseCipherAbility} position="top-right" isCurrentPlayer={gameState.currentPlayerId === player3.id}/>
             </div>
             <div className="col-start-1 row-start-5 col-span-2 row-span-1 z-10">
-                 <PlayerArea player={player1} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} position="bottom-left" />
+                 <PlayerArea player={player1} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} onUseCipherAbility={onUseCipherAbility} position="bottom-left" isCurrentPlayer={gameState.currentPlayerId === player1.id}/>
             </div>
             <div className="col-start-4 row-start-5 col-span-2 row-span-1 z-10">
-                 <PlayerArea player={player4} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} position="bottom-right" />
+                 <PlayerArea player={player4} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} onUseCipherAbility={onUseCipherAbility} position="bottom-right" isCurrentPlayer={gameState.currentPlayerId === player4.id}/>
             </div>
 
             {/* Battlefield */}

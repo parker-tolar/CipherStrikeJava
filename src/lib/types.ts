@@ -1,6 +1,7 @@
 export type CardColor = "Green" | "White" | "Red" | "Blue";
 export type CardType = "Character" | "Item" | "Battle" | "Infusion" | "Cipher" | "Survival";
 export type CardCategory = "Hacker" | "Cyborg" | "AI" | "Drone" | "Gear" | "Software";
+export type TurnPhase = "PlayerTurn" | "TitanTurn" | "Transition";
 
 export interface CardData {
   id: string;
@@ -17,7 +18,7 @@ export interface CardData {
 export interface GameCardData {
   id: string;
   name: string;
-  cost: string;
+  cost: number;
   color: CardColor;
   type: CardType;
   description: string;
@@ -63,4 +64,6 @@ export interface GameState {
   veilIntegrity: number;
   corePower: number;
   veilTargetable: boolean;
+  currentPhase: TurnPhase;
+  currentPlayerId: string;
 }

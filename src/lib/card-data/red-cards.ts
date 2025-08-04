@@ -5,7 +5,7 @@ export const redCards: GameCardData[] = [
   {
     "id": uuidv4(),
     "name": "Warp Zone",
-    "cost": "6EE",
+    "cost": 6,
     "color": "Red",
     "type": "Battle",
     "description": "Return target minion to the Negativity Nexus. Draw 2 survival cards, discard one.",
@@ -14,7 +14,7 @@ export const redCards: GameCardData[] = [
   {
     "id": uuidv4(),
     "name": "Political Disagreement",
-    "cost": "5EE",
+    "cost": 5,
     "color": "Red",
     "type": "Battle",
     "description": "Deal 1 damage to all active Ciphers, lose 10 core power. Then deal 4 damage to all minions and draw a battle card.",
@@ -23,7 +23,7 @@ export const redCards: GameCardData[] = [
   {
     "id": uuidv4(),
     "name": "Plasma Bindings",
-    "cost": "4EE",
+    "cost": 4,
     "color": "Red",
     "type": "Battle",
     "description": "Deal 1 damage to all minions, stun them until your next turn. Draw a battle card and discard a battle card.",
@@ -32,7 +32,7 @@ export const redCards: GameCardData[] = [
   {
     "id": uuidv4(),
     "name": "Welding Accident",
-    "cost": "5EE",
+    "cost": 5,
     "color": "Red",
     "type": "Battle",
     "description": "Roll a d6, deal that amount of damage to 3 minions. Lose 10 core power.",
@@ -41,7 +41,7 @@ export const redCards: GameCardData[] = [
   {
     "id": uuidv4(),
     "name": "Alloy Smelting",
-    "cost": "5EE",
+    "cost": 5,
     "color": "Red",
     "type": "Battle",
     "description": "All active Ciphers gain 2 HP. All Cipher HP gained this way reduces core power by the same amount. Draw a survival card and discard a survival card.",
@@ -50,7 +50,7 @@ export const redCards: GameCardData[] = [
   {
     "id": uuidv4(),
     "name": "Geothermic Static",
-    "cost": "8EE",
+    "cost": 8,
     "color": "Red",
     "type": "Battle",
     "description": "Deal 3 damage to all minions and draw one battle card for each minion destroyed this way.",
@@ -59,7 +59,7 @@ export const redCards: GameCardData[] = [
   {
     "id": uuidv4(),
     "name": "Fusion Augmentation",
-    "cost": "10EE",
+    "cost": 10,
     "color": "Red",
     "type": "Battle",
     "description": "All active Ciphers gain 3 HP. Lose 5 core power. Draw a survival card.",
@@ -68,7 +68,7 @@ export const redCards: GameCardData[] = [
   {
     "id": uuidv4(),
     "name": "Meteor Shower",
-    "cost": "10+X",
+    "cost": 10,
     "color": "Red",
     "type": "Battle",
     "description": "Deal X damage to all minions and titans. Draw a battle card.",
@@ -77,7 +77,7 @@ export const redCards: GameCardData[] = [
   {
     "id": uuidv4(),
     "name": "Exhaust Burst",
-    "cost": "5EE",
+    "cost": 5,
     "color": "Red",
     "type": "Battle",
     "description": "Deal 5% veil integrity damage OR 3 damage to all minions. Draw 2 survival cards and discard a survival card",
@@ -86,7 +86,7 @@ export const redCards: GameCardData[] = [
   {
     "id": uuidv4(),
     "name": "Red Infusion",
-    "cost": "10EE",
+    "cost": 10,
     "color": "Red",
     "type": "Infusion",
     "description": "Win: All Ciphers gain 5 HP and all Synths play the top survival card at no cost.\nLoss: 5 damage to all Ciphers, lose 10 core power.",
@@ -95,7 +95,7 @@ export const redCards: GameCardData[] = [
   {
     "id": uuidv4(),
     "name": "Red Infusion",
-    "cost": "12EE",
+    "cost": 12,
     "color": "Red",
     "type": "Infusion",
     "description": "Win: Resurrect a defeated Cipher with 10 HP.\nLoss: 5 damage to all active Ciphers.",
@@ -104,7 +104,7 @@ export const redCards: GameCardData[] = [
   {
     "id": uuidv4(),
     "name": "Red Infusion",
-    "cost": "9EE",
+    "cost": 9,
     "color": "Red",
     "type": "Infusion",
     "description": "Win: Deal 12 minion OR titan damage.\nLoss: Lose 10 core power, titan gains 10 HP.",
@@ -113,7 +113,7 @@ export const redCards: GameCardData[] = [
   {
     "id": uuidv4(),
     "name": "Red Infusion",
-    "cost": "12EE",
+    "cost": 12,
     "color": "Red",
     "type": "Infusion",
     "description": "Win: Deal 3 damage to all minions and titans. Draw 2 survival cards and 1 battle card.\nLoss: All Synths discard their survival cards.",

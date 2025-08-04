@@ -39,6 +39,7 @@ export function GameCard({ card, isPlayable, onSelect, isSelected = false, isFac
         'w-[100px] aspect-[3/4] flex flex-col relative overflow-hidden transition-all duration-300 border-2 border-primary/20',
         'shadow-[0_0_2px_hsl(var(--primary)/0.5),_0_0_5px_hsl(var(--primary)/0.5),_0_0_10px_hsl(var(--primary)/0.3)]',
         isPlayable && 'cursor-pointer hover:scale-105 hover:shadow-[0_0_5px_hsl(var(--primary)),_0_0_15px_hsl(var(--primary)),_0_0_25px_hsl(var(--primary)/0.8)]',
+        !isPlayable && 'opacity-60 saturate-50 cursor-not-allowed',
         isSelected && 'ring-2 ring-primary shadow-[0_0_10px_hsl(var(--primary)),_0_0_20px_hsl(var(--primary))] scale-105',
         className
       )}
@@ -59,8 +60,8 @@ export function GameCard({ card, isPlayable, onSelect, isSelected = false, isFac
       </CardContent>
       <CardFooter className="p-1 mt-auto bg-black/30 flex justify-between items-center">
         <div className="flex items-center gap-1.5">
-            <div className="flex items-center gap-0.5 text-red-400 font-bold text-[10px]">
-                <Swords size={10}/>
+            <div className="flex items-center gap-0.5 text-yellow-400 font-bold text-[10px]">
+                <Zap size={10}/>
                 <span>{card.cost}</span>
             </div>
         </div>
