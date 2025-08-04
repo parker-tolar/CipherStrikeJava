@@ -82,4 +82,5 @@ export interface GameState {
   currentPhase: TurnPhase;
   currentPlayerId: string;
   minions: MinionState[];
+  d20Roll: number;
 }

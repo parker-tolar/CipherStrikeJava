@@ -1,8 +1,9 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { GameBoard } from "@/components/game/game-board";
+import { TitanTurn } from "@/components/game/titan-turn";
 import { type PlayerState, type GameState, type MinionState, type Quadrant, type LaneType } from "@/lib/types";
 import { ALL_CARDS } from "@/lib/initial-cards";
 import { cipherCards } from "@/lib/card-data/cipher-cards";
@@ -120,6 +121,7 @@ const initialGameState: GameState = {
   currentPhase: "PlayerTurn",
   currentPlayerId: "wesnik", // This can be seen as the 'first' player, but all human players can act
   minions: initialMinions,
+  d20Roll: 0,
 };
 
 interface TargetingState {
@@ -235,23 +237,32 @@ export default function Home() {
   const handleEndTurn = () => {
     if (gameState.currentPhase !== 'PlayerTurn') return;
     
-    console.log(`Human players ended their turn.`);
+    console.log(`Human players ended their turn. Transitioning to Titan's Turn.`);
     
-    // In a future implementation, this would switch to the 'TitanTurn' phase.
-    // For now, it will refresh all human players for their next simultaneous turn.
+    setGameState(prevGameState => ({ 
+        ...prevGameState, 
+        currentPhase: 'TitanTurn',
+        d20Roll: Math.floor(Math.random() * 20) + 1,
+      }));
+  };
+
+  const handleTitanTurnEnd = () => {
+    if (gameState.currentPhase !== 'TitanTurn') return;
+
+    console.log("Titan's turn ended. Advancing minions and starting new player turn.");
+
     setGameState(prevGameState => {
-      const updatedPlayers = prevGameState.players.map(p => {
+       const updatedPlayers = prevGameState.players.map(p => {
         if (p.isHuman) {
           const newEEMax = p.eeMax + 1;
-           // Draw a card from the player's deck
           const [newCard, ...remainingDeck] = p.deck;
           const newHand = newCard ? [...p.hand, newCard] : p.hand;
 
           return {
             ...p,
             eeMax: newEEMax,
-            currentEE: newEEMax, // Refill EE
-            cipherAbilityUsed: false, // Reset ability usage
+            currentEE: newEEMax,
+            cipherAbilityUsed: false,
             hand: newHand,
             deck: remainingDeck,
           };
@@ -259,10 +270,16 @@ export default function Home() {
         return p;
       });
 
+      const updatedMinions = prevGameState.minions.map(m => ({
+          ...m,
+          positionIndex: m.positionIndex + 1,
+      }));
+
       return { 
         ...prevGameState, 
         players: updatedPlayers,
-        // currentPhase: 'TitanTurn', // Example for next step
+        minions: updatedMinions,
+        currentPhase: 'PlayerTurn',
       };
     });
   };
@@ -299,6 +316,12 @@ export default function Home() {
               onInitiateTargeting={handleInitiateTargeting}
             />
           </div>
+          {gameState.currentPhase === 'TitanTurn' && (
+            <TitanTurn 
+              d20Roll={gameState.d20Roll} 
+              onContinue={handleTitanTurnEnd} 
+            />
+          )}
         </main>
       </div>
   );
