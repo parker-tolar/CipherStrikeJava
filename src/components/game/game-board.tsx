@@ -114,10 +114,13 @@ export function GameBoard({
 
   // Group minions by their slot on the board.
   // useMemo will prevent re-calculating this on every render.
-  const minionsBySlot = useMemo(() => {
-    const minionsOnBoard = minions.filter(minion => getSlotIdForMinion(minion) !== null);
-    return groupBy(minionsOnBoard, getSlotIdForMinion);
+  const minionsOnBoard = useMemo(() => {
+    return minions.filter(minion => getSlotIdForMinion(minion) !== null);
   }, [minions]);
+  
+  const minionsBySlot = useMemo(() => {
+    return groupBy(minionsOnBoard, getSlotIdForMinion);
+  }, [minionsOnBoard]);
 
   return (
     <div className="w-full h-full p-4 relative">
@@ -141,98 +144,103 @@ export function GameBoard({
             </div>
 
             {/* Battlefield */}
-            <div className="hidden sm:flex col-start-1 row-start-1 col-span-5 row-span-5 relative items-center justify-center pointer-events-auto">
+            <div className="hidden sm:flex col-start-1 row-start-1 col-span-5 row-span-5 absolute inset-0 items-center justify-center">
               <div className="relative w-0 h-0">
-                {/* Render the board diamonds (visual only) */}
-                {battlefieldSlots.map((slot) => {
-                    const top = `calc(50% + ${slot.y * TILE_SIZE}rem)`;
-                    const left = `calc(50% + ${slot.x * TILE_SIZE}rem)`;
-                    const transform = `translate(-50%, -50%)`;
-                    const isCenter = slot.id === 'center';
+                  {/* Layer 1: Decorative Grid (Non-interactive) */}
+                  <div className="absolute inset-0 pointer-events-none z-10">
+                      {battlefieldSlots.map((slot) => {
+                          const top = `calc(50% + ${slot.y * TILE_SIZE}rem)`;
+                          const left = `calc(50% + ${slot.x * TILE_SIZE}rem)`;
+                          const transform = `translate(-50%, -50%)`;
+                          return (
+                              <div key={slot.id} className="absolute" style={{ top, left, transform }}>
+                                  <Diamond />
+                              </div>
+                          );
+                      })}
+                  </div>
 
-                    return (
-                        <div
-                            key={slot.id}
-                            className="absolute pointer-events-none"
-                            style={{ top, left, transform }}
-                        >
-                            <Diamond>
-                                {isCenter && (
-                                    <div
-                                    onClick={() => isTargeting && gameState.veilTargetable && onSelectTarget('titan-core')}
-                                    className={cn(
-                                        "absolute inset-0 flex items-center justify-center z-30",
-                                        isTargeting && gameState.veilTargetable ? 'pointer-events-auto cursor-pointer' : 'pointer-events-none'
-                                    )}
-                                    >
-                                    <ShieldAlert className={cn(
-                                        "w-8 h-8 transition-all",
-                                        gameState.veilTargetable ? "text-destructive animate-pulse" : "text-muted-foreground/30"
-                                    )} />
-                                    </div>
-                                )}
-                            </Diamond>
-                        </div>
-                    );
-                })}
+                  {/* Layer 2: Interactive Elements (Minions and Core) */}
+                  <div className="absolute inset-0 pointer-events-auto z-20">
+                      {/* Titan Core */}
+                      <div
+                          style={{
+                              position: 'absolute',
+                              top: '50%',
+                              left: '50%',
+                              transform: 'translate(-50%, -50%)',
+                          }}
+                          onClick={() => isTargeting && gameState.veilTargetable && onSelectTarget('titan-core')}
+                          className={cn(
+                              'w-16 h-16 flex items-center justify-center',
+                              isTargeting && gameState.veilTargetable ? 'cursor-pointer' : 'pointer-events-none'
+                          )}
+                      >
+                          <ShieldAlert className={cn(
+                              "w-8 h-8 transition-all",
+                              gameState.veilTargetable ? "text-destructive animate-pulse" : "text-muted-foreground/30"
+                          )} />
+                      </div>
 
-                {/* Render the minions on top of the diamonds */}
-                {Object.entries(minionsBySlot).map(([slotId, minionsInSlot]) => {
-                    const slot = battlefieldSlots.find(s => s.id === slotId);
-                    if (!slot) return null;
+                      {/* Minions */}
+                      {Object.entries(minionsBySlot).map(([slotId, minionsInSlot]) => {
+                          const slot = battlefieldSlots.find(s => s.id === slotId);
+                          if (!slot) return null;
 
-                    const top = `calc(50% + ${slot.y * TILE_SIZE}rem)`;
-                    const left = `calc(50% + ${slot.x * TILE_SIZE}rem)`;
-                    const transform = `translate(-50%, -50%)`;
+                          const top = `calc(50% + ${slot.y * TILE_SIZE}rem)`;
+                          const left = `calc(50% + ${slot.x * TILE_SIZE}rem)`;
+                          const transform = `translate(-50%, -50%)`;
 
-                    return (
-                        <div
-                            key={slotId}
-                            className="absolute pointer-events-auto"
-                            style={{ top, left, transform }}
-                        >
-                            {minionsInSlot.length === 1 ? (
-                                <Minion
-                                    hp={minionsInSlot[0].hp}
-                                    maxHp={minionsInSlot[0].maxHp}
-                                    isTargetable={isTargeting && targetableMinions.includes(minionsInSlot[0].id)}
-                                    onClick={() => isTargeting && onSelectTarget(minionsInSlot[0].id)}
-                                />
-                            ) : (
-                                <Popover>
-                                    <PopoverTrigger asChild>
-                                        <div className="relative w-16 h-16 flex items-center justify-center cursor-pointer">
-                                            {minionsInSlot.map(minion => {
-                                                const offset = minionOffsets[minion.id] || { x: 0, y: 0 };
-                                                return (
-                                                    <div key={minion.id} className="absolute pointer-events-none" style={{ transform: `translate(${offset.x}px, ${offset.y}px)`}}>
-                                                        <Minion hp={minion.hp} maxHp={minion.maxHp} />
-                                                    </div>
-                                                )
-                                            })}
-                                        </div>
-                                    </PopoverTrigger>
-                                    <PopoverContent className="w-auto p-2">
-                                        <div className="flex items-center justify-center gap-4">
-                                            {minionsInSlot.map(minion => (
-                                                <Minion
-                                                    key={minion.id}
-                                                    hp={minion.hp}
-                                                    maxHp={minion.maxHp}
-                                                    isTargetable={isTargeting && targetableMinions.includes(minion.id)}
-                                                    onClick={() => isTargeting && onSelectTarget(minion.id)}
-                                                    className="scale-150"
-                                                />
-                                            ))}
-                                        </div>
-                                    </PopoverContent>
-                                </Popover>
-                            )}
-                        </div>
-                    );
-                })}
+                          return (
+                              <div
+                                  key={slotId}
+                                  className="absolute"
+                                  style={{ top, left, transform }}
+                              >
+                                  {minionsInSlot.length === 1 ? (
+                                      <Minion
+                                          hp={minionsInSlot[0].hp}
+                                          maxHp={minionsInSlot[0].maxHp}
+                                          isTargetable={isTargeting && targetableMinions.includes(minionsInSlot[0].id)}
+                                          onClick={() => isTargeting && onSelectTarget(minionsInSlot[0].id)}
+                                      />
+                                  ) : (
+                                      <Popover>
+                                          <PopoverTrigger asChild>
+                                              <div className="relative w-16 h-16 flex items-center justify-center cursor-pointer">
+                                                  {minionsInSlot.map(minion => {
+                                                      const offset = minionOffsets[minion.id] || { x: 0, y: 0 };
+                                                      return (
+                                                          <div key={minion.id} className="absolute pointer-events-none" style={{ transform: `translate(${offset.x}px, ${offset.y}px)`}}>
+                                                              <Minion hp={minion.hp} maxHp={minion.maxHp} />
+                                                          </div>
+                                                      )
+                                                  })}
+                                              </div>
+                                          </PopoverTrigger>
+                                          <PopoverContent className="w-auto p-2">
+                                              <div className="flex items-center justify-center gap-4">
+                                                  {minionsInSlot.map(minion => (
+                                                      <Minion
+                                                          key={minion.id}
+                                                          hp={minion.hp}
+                                                          maxHp={minion.maxHp}
+                                                          isTargetable={isTargeting && targetableMinions.includes(minion.id)}
+                                                          onClick={() => isTargeting && onSelectTarget(minion.id)}
+                                                          className="scale-150"
+                                                      />
+                                                  ))}
+                                              </div>
+                                          </PopoverContent>
+                                      </Popover>
+                                  )}
+                              </div>
+                          );
+                      })}
+                  </div>
               </div>
             </div>
+
 
              {/* End Turn Button */}
             <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30">
