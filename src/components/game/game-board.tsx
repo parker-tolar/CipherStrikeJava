@@ -115,25 +115,28 @@ export function GameBoard({ players, gameState, onSelectCard, onSelectSlot, onUs
                             className="absolute"
                             style={{ top, left, transform }}
                         >
-                            {slot.isSpawn ? (
-                                <Diamond className="w-24 h-24 bg-primary/10 border-primary/50 relative z-10">
-                                    <span className="absolute text-center z-20">Spawn</span>
-                                    {minionsInSlot.length > 0 && (
-                                      <div className="absolute w-full h-full flex flex-row flex-wrap items-center justify-center gap-1 p-2 z-30">
-                                        {minionsInSlot.map(minion => (
-                                          <Minion key={minion.id} hp={minion.hp} maxHp={minion.maxHp} />
-                                        ))}
-                                      </div>
-                                    )}
-                                </Diamond>
-                            ) : minionsInSlot.length > 0 ? (
-                                <div className="relative flex items-center justify-center w-16 h-16 z-20">
-                                    {minionsInSlot.map(minion => (
+                            {minionsInSlot.length > 0 ? (
+                                <div className={cn(
+                                    "relative flex items-center justify-center w-16 h-16 z-20",
+                                    slot.isSpawn && "w-24 h-24"
+                                )}>
+                                    <div className="absolute w-full h-full flex flex-row flex-wrap items-center justify-center gap-1 p-2 z-30">
+                                      {minionsInSlot.map(minion => (
                                         <Minion key={minion.id} hp={minion.hp} maxHp={minion.maxHp} />
-                                    ))}
+                                      ))}
+                                    </div>
+                                    {slot.isSpawn ? (
+                                        <Diamond className="w-24 h-24 bg-primary/10 border-primary/50 relative z-10">
+                                          <span className="absolute text-center z-20">Spawn</span>
+                                        </Diamond>
+                                    ) : (
+                                        <Diamond className="z-10" />
+                                    )}
                                 </div>
                             ) : (
-                                <Diamond className="z-10" />
+                                <Diamond className={cn(slot.isSpawn && "w-24 h-24", "z-10")}>
+                                     {slot.isSpawn && <span className="absolute text-center z-20">Spawn</span>}
+                                </Diamond>
                             )}
                         </div>
                     );
