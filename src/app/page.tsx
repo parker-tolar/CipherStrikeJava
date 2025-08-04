@@ -142,6 +142,22 @@ export default function Home() {
     }));
   };
 
+  const handleAscendCipher = (playerId: string) => {
+    if (gameState.currentPhase !== 'PlayerTurn') return;
+
+    setPlayers(prevPlayers => prevPlayers.map(p => {
+      if (p.id === playerId && !p.cipherAscended && p.currentEE >= 10) {
+        console.log(`Player ${p.id} ascended their Cipher: ${p.cipher.back.name}`);
+        return {
+          ...p,
+          currentEE: p.currentEE - 10,
+          cipherAscended: true,
+        };
+      }
+      return p;
+    }));
+  };
+
   const handleEndTurn = (playerId: string) => {
     if (gameState.currentPhase !== 'PlayerTurn') return;
     
@@ -190,6 +206,7 @@ export default function Home() {
               onSelectCard={handleSelectCard}
               onSelectSlot={handleSelectSlot}
               onUseCipherAbility={handleUseCipherAbility}
+              onAscendCipher={handleAscendCipher}
               onEndTurn={handleEndTurn}
               selectedCardId={selectedCardId}
               selectedPlayerId={selectedPlayerId}

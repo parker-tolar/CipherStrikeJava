@@ -1,6 +1,6 @@
 import type { PlayerState } from '@/lib/types';
 import { PlayerHand } from './player-hand';
-import { User, Heart, Zap, Swords, Sparkles } from 'lucide-react';
+import { User, Heart, Zap, Swords, Sparkles, ChevronsUp } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip';
@@ -12,16 +12,18 @@ interface PlayerAreaProps {
   onSelectCard: (cardId: string, playerId: string) => void;
   onSelectSlot: (slotId: string) => void;
   onUseCipherAbility: (playerId: string) => void;
+  onAscendCipher: (playerId: string) => void;
   onEndTurn: (playerId: string) => void;
   selectedCardId: string | null;
   selectedPlayerId: string | null;
   position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
-  isCurrentPlayer: boolean; // Retained for potential focus/highlighting logic
+  isCurrentPlayer: boolean;
 }
 
-export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId, selectedPlayerId, onUseCipherAbility, onEndTurn, position, isCurrentPlayer }: PlayerAreaProps) {
+export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId, selectedPlayerId, onUseCipherAbility, onAscendCipher, onEndTurn, position, isCurrentPlayer }: PlayerAreaProps) {
   const isTop = position.includes('top');
   const isMobile = useIsMobile();
+  const cipher = player.cipherAscended ? player.cipher.back : player.cipher.front;
   
   const layoutAlignment = position.includes('left') ? 'items-start' : 'items-end';
   const cipherAndStatsOrder = position.includes('left') ? 'flex-row' : 'flex-row-reverse';
@@ -33,6 +35,7 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
     : 'text-green-400';
 
   const canUseAbility = player.isHuman && !player.cipherAbilityUsed;
+  const canAscend = player.isHuman && !player.cipherAscended && player.currentEE >= 10;
 
   const PlayerInfo = () => (
     <div className={cn("flex gap-4 items-center", cipherAndStatsOrder)}>
@@ -49,7 +52,7 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
                   "data-[color=red]:bg-red-800/50 data-[color=red]:border-red-400",
                   "data-[color=blue]:bg-blue-800/50 data-[color=blue]:border-blue-400",
                   "data-[color=yellow]:bg-yellow-700/50 data-[color=yellow]:border-yellow-400",
-                  isCurrentPlayer && "ring-4 ring-primary animate-pulse" // Highlight can be based on focus later
+                  player.cipherAscended && "ring-4 ring-primary animate-pulse"
                 )}>
                   <User className="w-6 h-6 sm:w-8 sm:h-8 text-primary" />
                 </div>
@@ -58,7 +61,7 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
             <TooltipContent side={isTop ? 'bottom' : 'top'} data-color={player.color} className="z-50 max-w-xs md:max-w-sm">
                <div className="flex flex-col gap-1 text-center">
                 <p className="font-bold text-base">{player.name}</p>
-                <p className="text-xs">{isCurrentPlayer ? "CURRENT TURN" : "Waiting..."}</p>
+                 <p className="text-xs">{player.cipherAscended ? "ASCENDED" : "Ready"}</p>
               </div>
             </TooltipContent>
           </Tooltip>
@@ -66,9 +69,9 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
         <PopoverContent side={isTop ? 'bottom' : 'top'} className="w-80 z-50 max-w-xs md:max-w-sm">
           <div className="grid gap-4">
             <div className="space-y-2">
-              <h4 className="font-medium leading-none text-primary">{player.cipher.front.name}</h4>
+              <h4 className="font-medium leading-none text-primary">{cipher.name}</h4>
               <p className="text-sm text-muted-foreground whitespace-pre-wrap">
-                {player.cipher.front.description}
+                {cipher.description}
               </p>
             </div>
             <div className="grid grid-cols-1 gap-2">
@@ -139,8 +142,18 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
             <Sparkles className="mr-1 h-3 w-3" />
             {player.cipherAbilityUsed ? 'Ability Used' : 'Use Ability'}
         </Button>
+        <Button 
+            size="sm" 
+            className="font-headline px-2 w-full text-xs h-7"
+            disabled={!canAscend}
+            onClick={() => onAscendCipher(player.id)}
+            variant={canAscend ? 'secondary' : 'outline'}
+          >
+            <ChevronsUp className="mr-1 h-3 w-3" />
+            {player.cipherAscended ? 'Ascended' : 'Ascend (10)'}
+        </Button>
         <Button onClick={() => onEndTurn(player.id)} size="sm" className="font-headline tracking-wider h-7">
-          End Turn
+          Ready
         </Button>
       </div>
     )
@@ -164,7 +177,7 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
     <div className={cn(
       "flex flex-col w-full h-full p-2 gap-2 transition-all duration-500 min-h-[280px] sm:min-h-0", 
       layoutAlignment, 
-      isCurrentPlayer ? 'opacity-100' : 'opacity-80 hover:opacity-100'
+      'opacity-100'
     )}>
       {orderedLayout}
     </div>
