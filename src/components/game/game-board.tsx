@@ -52,23 +52,26 @@ export function GameBoard({ players, onSelectCard, onSelectSlot, selectedCardId 
 
   return (
     <div className="w-full h-full p-4">
-        <div className="grid grid-cols-5 grid-rows-5 w-full h-full gap-2 relative">
+        <div 
+          className="grid grid-cols-5 w-full h-full gap-2 relative"
+          style={{ gridTemplateRows: '220px 1fr 1fr 1fr 220px' }}
+        >
             {/* Player Areas */}
-            <div className="col-start-1 row-start-1 col-span-2 row-span-2">
+            <div className="col-start-1 row-start-1 col-span-2 row-span-1">
                 <PlayerArea player={player2} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} position="top-left" />
             </div>
-            <div className="col-start-4 row-start-1 col-span-2 row-span-2">
+            <div className="col-start-4 row-start-1 col-span-2 row-span-1">
                 <PlayerArea player={player3} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} position="top-right" />
             </div>
-            <div className="col-start-1 row-start-4 col-span-2 row-span-2">
+            <div className="col-start-1 row-start-5 col-span-2 row-span-1">
                  <PlayerArea player={player1} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} position="bottom-left" />
             </div>
-            <div className="col-start-4 row-start-4 col-span-2 row-span-2">
+            <div className="col-start-4 row-start-5 col-span-2 row-span-1">
                  <PlayerArea player={player4} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} position="bottom-right" />
             </div>
 
             {/* Battlefield */}
-            <div className="col-start-1 row-start-1 col-span-5 row-span-5 relative flex items-center justify-center">
+            <div className="col-start-1 row-start-1 col-span-5 row-span-5 relative flex items-center justify-center pointer-events-none">
               <div className="relative w-0 h-0">
                 {battlefieldSlots.map((slot) => {
                     const top = `calc(50% - ${slot.y * TILE_SIZE}rem)`;
