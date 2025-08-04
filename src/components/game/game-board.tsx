@@ -89,27 +89,27 @@ export function GameBoard({
   }
 
   useEffect(() => {
+    // This effect ensures that the random positions for stacked minions are
+    // calculated only on the client side, after hydration, to prevent mismatches.
     const newPositions: Record<string, { x: number; y: number }> = {};
     const existingIds = Object.keys(minionPositions);
 
     minions.forEach((minion) => {
+      // If a minion doesn't have a position yet, create one.
       if (!existingIds.includes(minion.id)) {
         newPositions[minion.id] = {
-          x: (Math.random() - 0.5) * 15,
+          x: (Math.random() - 0.5) * 15, // Staggering for popover view
           y: (Math.random() - 0.5) * 15,
         };
       } else {
+        // Otherwise, keep its existing position.
         newPositions[minion.id] = minionPositions[minion.id];
       }
     });
 
-    const finalPositions: Record<string, { x: number; y: number }> = {};
-    minions.forEach((minion) => {
-      if (newPositions[minion.id]) {
-        finalPositions[minion.id] = newPositions[minion.id];
-      }
-    });
-    setMinionPositions(finalPositions);
+    setMinionPositions(newPositions);
+    // We only want to run this when the set of minions changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [minions.map((m) => m.id).join(',')]);
 
 
@@ -183,18 +183,15 @@ export function GameBoard({
                     
                     if (minionsInSlot.length === 1) {
                         const minion = minionsInSlot[0];
-                        const position = minionPositions[minion.id] || { x: 0, y: 0 };
                         const isTargetable = isTargeting && targetableMinions.includes(minion.id);
                         return (
                             <div key={minion.id} className="absolute pointer-events-auto" style={{ top, left, transform }}>
-                                 <div style={{ transform: `translate(${position.x}px, ${position.y}px)`}}>
-                                    <Minion 
-                                        hp={minion.hp} 
-                                        maxHp={minion.maxHp}
-                                        isTargetable={isTargetable}
-                                        onClick={() => isTargetable && onSelectTarget(minion.id)}
-                                    />
-                                </div>
+                                <Minion 
+                                    hp={minion.hp} 
+                                    maxHp={minion.maxHp}
+                                    isTargetable={isTargetable}
+                                    onClick={() => isTargetable && onSelectTarget(minion.id)}
+                                />
                             </div>
                         )
                     }
@@ -257,4 +254,5 @@ export function GameBoard({
   );
 }
 
+    
     
