@@ -18,26 +18,26 @@ const Hud = ({ className }: { className?: string }) => (
 );
 
 const battlefieldSlots = [
-  // Top Vertical
-  { x: 0, y: 3, id: 'slot-t-1' },
-  { x: 0, y: 2, id: 'slot-t-2' },
+  // Top-left lane (Jynx)
+  { x: -1, y: 1, id: 'slot-tl-1' },
+  { x: -2, y: 2, id: 'slot-tl-2' },
+  { x: -3, y: 3, id: 'slot-tl-3' },
 
-  // Bottom Vertical
-  { x: 0, y: -2, id: 'slot-b-1' },
-  { x: 0, y: -3, id: 'slot-b-2' },
+  // Top-right lane (Vyper)
+  { x: 1, y: 1, id: 'slot-tr-1' },
+  { x: 2, y: 2, id: 'slot-tr-2' },
+  { x: 3, y: 3, id: 'slot-tr-3' },
 
-  // Left Diagonal
-  { x: -1, y: 1, id: 'slot-lu-1' },
-  { x: -2, y: 2, id: 'slot-lu-2' },
-  { x: -1, y: -1, id: 'slot-ld-1' },
-  { x: -2, y: -2, id: 'slot-ld-2' },
+  // Bottom-left lane (You)
+  { x: -1, y: -1, id: 'slot-bl-1' },
+  { x: -2, y: -2, id: 'slot-bl-2' },
+  { x: -3, y: -3, id: 'slot-bl-3' },
 
-  // Right Diagonal
-  { x: 1, y: 1, id: 'slot-ru-1' },
-  { x: 2, y: 2, id: 'slot-ru-2' },
-  { x: 1, y: -1, id: 'slot-rd-1' },
-  { x: 2, y: -2, id: 'slot-rd-2' },
-
+  // Bottom-right lane (Glitch)
+  { x: 1, y: -1, id: 'slot-br-1' },
+  { x: 2, y: -2, id: 'slot-br-2' },
+  { x: 3, y: -3, id: 'slot-br-3' },
+  
   // Center Spawn
   { x: 0, y: 0, id: 'spawn', isSpawn: true },
 ];
