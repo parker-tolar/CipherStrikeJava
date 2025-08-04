@@ -71,7 +71,7 @@ export function GameBoard({ players, onSelectCard, onSelectSlot, selectedCardId 
             </div>
 
             {/* Battlefield */}
-            <div className="col-start-1 row-start-1 col-span-5 row-span-5 relative flex items-center justify-center pointer-events-none">
+            <div className="col-start-1 row-start-1 col-span-5 row-span-5 relative flex items-center justify-center">
               <div className="relative w-0 h-0">
                 {battlefieldSlots.map((slot) => {
                     const top = `calc(50% - ${slot.y * TILE_SIZE}rem)`;

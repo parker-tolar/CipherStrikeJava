@@ -34,6 +34,10 @@ const initialPlayers: PlayerData[] = [
     status: "online",
     hand: INITIAL_CARDS.slice(3, 6),
     color: "red",
+    passive: {
+      name: "Aggressor Protocol",
+      effect: "Cards gain +1 Attack on the turn they are played."
+    }
   },
   {
     id: "ixital",
@@ -45,6 +49,10 @@ const initialPlayers: PlayerData[] = [
     status: "online",
     hand: INITIAL_CARDS.slice(1, 4),
     color: "blue",
+    passive: {
+      name: "Phase Shift",
+      effect: "The first time this Cipher is attacked each turn, ignore the damage."
+    }
   },
   {
     id: "urana",
@@ -91,7 +99,7 @@ export default function Home() {
   return (
       <div className="flex h-screen w-full bg-background text-foreground">
         {/* <AppSidebar /> */}
-        <main className="flex-1 relative overflow-hidden">
+        <main className="flex-1 relative overflow-auto">
           <div className="h-screen overflow-auto">
             <GameBoard
               players={players}
