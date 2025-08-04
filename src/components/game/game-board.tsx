@@ -1,3 +1,6 @@
+
+'use client';
+
 import type { PlayerState, GameState, MinionState, Quadrant, LaneType } from '@/lib/types';
 import { PlayerArea } from './player-area';
 import { cn } from '@/lib/utils';
@@ -8,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { ShieldAlert } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { groupBy } from 'lodash';
+import { useState, useEffect } from 'react';
 
 const Diamond = ({ className, children }: { className?: string, children?: React.ReactNode }) => (
     <div className={cn(
@@ -74,6 +78,7 @@ export function GameBoard({
   const [player1, player2, player3, player4] = players;
   const { minions } = gameState;
   const isMobile = useIsMobile();
+  const [minionPositions, setMinionPositions] = useState<Record<string, {x: number, y: number}>>({});
   
   const isPlayerTurn = gameState.currentPhase === 'PlayerTurn';
 
@@ -84,6 +89,17 @@ export function GameBoard({
       if (!lane || minion.positionIndex >= lane.length) return null;
       return lane[minion.positionIndex];
   }
+
+  useEffect(() => {
+    const newPositions: Record<string, {x: number, y: number}> = {};
+    minions.forEach(minion => {
+        newPositions[minion.id] = {
+            x: (Math.random() - 0.5) * 10,
+            y: (Math.random() - 0.5) * 10,
+        };
+    });
+    setMinionPositions(newPositions);
+  }, [minions.length]); // Re-calculate when minion count changes
 
   const minionsBySlot = groupBy(minions.filter(m => getSlotIdForMinion(m)), getSlotIdForMinion);
 
@@ -138,8 +154,9 @@ export function GameBoard({
                             </Diamond>
                             {/* Render minions inside the diamond for visual representation */}
                             {minionsInSlot.map((minion, index) => {
-                                const staggerX = (Math.random() - 0.5) * 10;
-                                const staggerY = (Math.random() - 0.5) * 10;
+                                const position = minionPositions[minion.id] || { x: 0, y: 0 };
+                                const staggerX = position.x;
+                                const staggerY = position.y;
                                 return (
                                     <div key={minion.id} className="absolute" style={{ transform: `translate(${staggerX}px, ${staggerY}px)` }}>
                                         <Minion hp={minion.hp} maxHp={minion.maxHp} />
