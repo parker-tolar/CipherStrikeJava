@@ -2,67 +2,84 @@
 
 import { useState } from "react";
 import { GameBoard } from "@/components/game/game-board";
-// import AppSidebar from "@/components/app-sidebar";
-import { type PlayerData } from "@/lib/types";
+import { type PlayerState, type GameState } from "@/lib/types";
 import { ALL_CARDS } from "@/lib/initial-cards";
 import { cipherCards } from "@/lib/card-data/cipher-cards";
-// import { SidebarProvider } from "@/components/ui/sidebar";
 
-const initialPlayers: PlayerData[] = [
+const initialPlayers: PlayerState[] = [
   {
     id: "wesnik",
     name: "Wesnik",
     isHuman: true,
-    health: 30,
+    cipherHP: 30,
     bonusHealth: 5,
-    energy: 10,
+    currentEE: 10,
+    eeMax: 10,
     corePower: 5,
     status: "online",
     hand: ALL_CARDS.slice(0, 3),
     color: "green",
-    cipher: cipherCards.find(c => c.id === 'cipher-2')!
+    cipher: cipherCards.find(c => c.id === 'cipher-2')!,
+    cipherAscended: false,
+    cipherAbilityUsed: false,
   },
   {
     id: "orion",
     name: "Orion",
     isHuman: false,
-    health: 8,
-    energy: 10,
+    cipherHP: 8,
+    currentEE: 10,
+    eeMax: 10,
     corePower: 5,
     status: "online",
     hand: ALL_CARDS.slice(3, 6),
     color: "red",
-    cipher: cipherCards.find(c => c.id === 'cipher-4')!
+    cipher: cipherCards.find(c => c.id === 'cipher-4')!,
+    cipherAscended: false,
+    cipherAbilityUsed: false,
   },
   {
     id: "ixital",
     name: "Ixital",
     isHuman: false,
-    health: 30,
-    energy: 10,
+    cipherHP: 30,
+    currentEE: 10,
+    eeMax: 10,
     corePower: 5,
     status: "online",
     hand: ALL_CARDS.slice(1, 4),
     color: "blue",
-    cipher: cipherCards.find(c => c.id === 'cipher-1')!
+    cipher: cipherCards.find(c => c.id === 'cipher-1')!,
+    cipherAscended: false,
+    cipherAbilityUsed: false,
   },
   {
     id: "urana",
     name: "Urana",
     isHuman: false,
-    health: 18,
-    energy: 10,
+    cipherHP: 18,
+    currentEE: 10,
+    eeMax: 10,
     corePower: 5,
     status: "online",
     hand: ALL_CARDS.slice(2, 5),
     color: "yellow",
-    cipher: cipherCards.find(c => c.id === 'cipher-3')!
+    cipher: cipherCards.find(c => c.id === 'cipher-3')!,
+    cipherAscended: false,
+    cipherAbilityUsed: false,
   },
 ];
 
+const initialGameState: GameState = {
+  titanHP: 100,
+  veilIntegrity: 100,
+  corePower: 100,
+  veilTargetable: false,
+};
 
 export default function Home() {
-  const [players, setPlayers] = useState<PlayerData[]>(initialPlayers);
+  const [players, setPlayers] = useState<PlayerState[]>(initialPlayers);
+  const [gameState, setGameState] = useState<GameState>(initialGameState);
   const [selectedCard, setSelectedCard] = useState<{cardId: string, playerId: string} | null>(null);
 
   const handleSelectCard = (cardId: string, playerId: string) => {
@@ -87,11 +104,11 @@ export default function Home() {
 
   return (
       <div className="flex h-screen w-full bg-background text-foreground">
-        {/* <AppSidebar /> */}
         <main className="flex-1 relative overflow-auto">
           <div className="h-screen overflow-auto">
             <GameBoard
               players={players}
+              gameState={gameState}
               onSelectCard={handleSelectCard}
               onSelectSlot={handleSelectSlot}
               selectedCardId={selectedCard?.cardId ?? null}

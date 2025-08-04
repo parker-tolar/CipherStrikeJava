@@ -1,4 +1,4 @@
-import type { PlayerData } from '@/lib/types';
+import type { PlayerState } from '@/lib/types';
 import { PlayerHand } from './player-hand';
 import { User, Heart, Zap, Swords } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -7,7 +7,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/
 import { Button } from '../ui/button';
 
 interface PlayerAreaProps {
-  player: PlayerData;
+  player: PlayerState;
   onSelectCard: (cardId: string, playerId: string) => void;
   onSelectSlot: (slotId: string, playerId: string) => void;
   selectedCardId: string | null;
@@ -34,9 +34,9 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
   const layoutAlignment = position.includes('left') ? 'items-start' : 'items-end';
   const cipherAndStatsOrder = position.includes('left') ? 'flex-row' : 'flex-row-reverse';
 
-  const healthColor = player.health < 10
+  const healthColor = player.cipherHP < 10
     ? 'text-red-500'
-    : player.health < 20
+    : player.cipherHP < 20
     ? 'text-yellow-300'
     : 'text-green-400';
 
@@ -60,14 +60,14 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
                 </div>
               </PopoverTrigger>
             </TooltipTrigger>
-            <TooltipContent side={isTop ? 'bottom' : 'top'} data-color={player.color} className="z-50">
+            <TooltipContent side={isTop ? 'bottom' : 'top'} data-color={player.color} className="z-50 max-w-xs">
               <p>{player.name}</p>
-              <p>HP: {player.health}</p>
-              <p>Energy: {player.energy}</p>
+              <p>HP: {player.cipherHP}</p>
+              <p>EE: {player.currentEE}/{player.eeMax}</p>
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>
-        <PopoverContent side={isTop ? 'bottom' : 'top'} className="w-80 z-50">
+        <PopoverContent side={isTop ? 'bottom' : 'top'} className="w-80 z-50 max-w-xs">
           <div className="grid gap-4">
             <div className="space-y-2">
               <h4 className="font-medium leading-none text-primary">{player.cipher.front.name}</h4>
@@ -78,7 +78,7 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
             <div className="grid grid-cols-3 gap-2">
                 <div className="flex flex-col items-center p-2 rounded-md bg-secondary">
                   <div className="flex items-baseline">
-                    <span className={cn("font-bold text-lg", healthColor)}>{player.health}</span>
+                    <span className={cn("font-bold text-lg", healthColor)}>{player.cipherHP}</span>
                     {player.bonusHealth && (
                       <span className="text-xs text-green-500 font-bold animate-pulse ml-1">
                         +{player.bonusHealth}
@@ -88,7 +88,7 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
                   <span className="text-xs text-muted-foreground">HP</span>
                 </div>
                 <div className="flex flex-col items-center p-2 rounded-md bg-secondary">
-                    <span className="font-bold text-lg text-yellow-500">{player.energy}</span>
+                    <span className="font-bold text-lg text-yellow-500">{player.currentEE}/{player.eeMax}</span>
                     <span className="text-xs text-muted-foreground">EE</span>
                 </div>
                 <div className="flex flex-col items-center p-2 rounded-md bg-secondary">
@@ -118,7 +118,7 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
          <div className="flex items-center gap-2 text-xs">
           <Heart className={cn("w-3 h-3", healthColor)} />
           <div className="flex items-center gap-1">
-            <span className={cn("font-bold", healthColor)}>{player.health}</span>
+            <span className={cn("font-bold", healthColor)}>{player.cipherHP}</span>
             {player.bonusHealth && player.bonusHealth > 0 && (
               <span className="text-green-400 text-xs animate-pulse font-semibold">
                 +{player.bonusHealth}
@@ -128,7 +128,7 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
         </div>
         <div className="flex items-center gap-2 text-xs">
           <Zap className="w-3 h-3 text-yellow-500" />
-          <span className="font-bold">{player.energy}</span>
+          <span className="font-bold">{player.currentEE}/{player.eeMax}</span>
         </div>
         <ReadyButton />
       </div>
@@ -148,20 +148,22 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
         </div>
       </div>
     );
+  
+    const orderedLayout = isTop ? (
+        <>
+            <PlayerInfo />
+            <HandAndSlots />
+        </>
+    ) : (
+        <>
+            <HandAndSlots />
+            <PlayerInfo />
+        </>
+    )
 
   return (
     <div className={cn("flex flex-col w-full h-full gap-2", layoutAlignment)}>
-      {isTop ? (
-        <>
-          <PlayerInfo />
-          <HandAndSlots />
-        </>
-      ) : (
-        <>
-          <HandAndSlots />
-          <PlayerInfo />
-        </>
-      )}
+      {orderedLayout}
     </div>
   );
 }

@@ -1,8 +1,9 @@
-import type { PlayerData } from '@/lib/types';
+import type { PlayerState, GameState } from '@/lib/types';
 import { PlayerArea } from './player-area';
 import { cn } from '@/lib/utils';
 import { Button } from '../ui/button';
 import { Swords } from 'lucide-react';
+import { GameStats } from './game-stats';
 
 const Diamond = ({ className, children }: { className?: string, children?: React.ReactNode }) => (
     <div className={cn(
@@ -41,17 +42,19 @@ const battlefieldSlots = [
 const TILE_SIZE = 5; // rem - Increased for more spacing
 
 interface GameBoardProps {
-  players: PlayerData[];
+  players: PlayerState[];
+  gameState: GameState;
   onSelectCard: (cardId: string, playerId:string) => void;
   onSelectSlot: (slotId: string, playerId: string) => void;
   selectedCardId: string | null;
 }
 
-export function GameBoard({ players, onSelectCard, onSelectSlot, selectedCardId }: GameBoardProps) {
+export function GameBoard({ players, gameState, onSelectCard, onSelectSlot, selectedCardId }: GameBoardProps) {
   const [player1, player2, player3, player4] = players;
 
   return (
-    <div className="w-full h-full p-4">
+    <div className="w-full h-full p-4 overflow-visible">
+        <GameStats gameState={gameState} />
         <div 
           className="grid grid-cols-5 w-full h-full gap-2 relative overflow-visible z-0"
           style={{ gridTemplateRows: '220px 1fr 1fr 1fr 220px' }}
@@ -71,7 +74,7 @@ export function GameBoard({ players, onSelectCard, onSelectSlot, selectedCardId 
             </div>
 
             {/* Battlefield */}
-            <div className="col-start-1 row-start-1 col-span-5 row-span-5 relative flex items-center justify-center">
+            <div className="col-start-1 row-start-1 col-span-5 row-span-5 relative flex items-center justify-center pointer-events-none">
               <div className="relative w-0 h-0">
                 {battlefieldSlots.map((slot) => {
                     const top = `calc(50% - ${slot.y * TILE_SIZE}rem)`;

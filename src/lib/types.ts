@@ -1,6 +1,19 @@
 export type CardColor = "Green" | "White" | "Red" | "Blue";
-export type CardType = "Battle" | "Infusion" | "Cipher" | "Survival";
+export type CardType = "Character" | "Item" | "Battle" | "Infusion" | "Cipher" | "Survival";
+export type CardCategory = "Hacker" | "Cyborg" | "AI" | "Drone" | "Gear" | "Software";
 
+export interface CardData {
+  id: string;
+  name: string;
+  type: CardType;
+  category: CardCategory;
+  description: string;
+  attack: number;
+  defense: number;
+  cost?: number;
+  imageUrl?: string;
+  aiHint?: string;
+}
 export interface GameCardData {
   id: string;
   name: string;
@@ -28,16 +41,26 @@ export interface CipherCardData {
   back: CipherFace;
 }
 
-export interface PlayerData {
-    id: string;
-    name: string;
-    isHuman: boolean;
-    health: number;
-    bonusHealth?: number;
-    energy: number;
-    corePower: number;
-    status: string;
-    hand: GameCardData[];
-    color: string;
-    cipher: CipherCardData;
+export interface PlayerState {
+  id: string;
+  name: string;
+  isHuman: boolean;
+  cipherHP: number;
+  bonusHealth?: number;
+  currentEE: number;
+  eeMax: number;
+  corePower: number;
+  status: string;
+  hand: GameCardData[];
+  color: string;
+  cipher: CipherCardData;
+  cipherAscended: boolean;
+  cipherAbilityUsed: boolean;
+}
+
+export interface GameState {
+  titanHP: number;
+  veilIntegrity: number;
+  corePower: number;
+  veilTargetable: boolean;
 }
