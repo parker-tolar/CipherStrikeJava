@@ -2,10 +2,11 @@
 import type { PlayerData } from '@/lib/types';
 import { PlayerHand } from './player-hand';
 import { CardSlot } from './card-slot';
-import { User, Heart, Zap } from 'lucide-react';
+import { User, Heart, Zap, Swords } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip';
+import { Button } from '../ui/button';
 
 interface PlayerAreaProps {
   player: PlayerData;
@@ -13,6 +14,20 @@ interface PlayerAreaProps {
   onSelectSlot: (slotId: string, playerId: string) => void;
   selectedCardId: string | null;
   position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+}
+
+const ReadyButton = () => {
+    const handleReady = () => {
+        console.log("Player is ready");
+        // Future game logic here
+    };
+
+    return (
+        <Button onClick={handleReady} size="sm" className="font-headline px-2 w-1/2">
+            <Swords className="mr-1 h-3 w-3" />
+            Ready
+        </Button>
+    )
 }
 
 export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId, position }: PlayerAreaProps) {
@@ -96,6 +111,7 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
           <Zap className="w-3 h-3 text-yellow-500" />
           <span className="font-bold">{player.energy}</span>
         </div>
+        <ReadyButton />
       </div>
     </div>
   );

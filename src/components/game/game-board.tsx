@@ -50,11 +50,6 @@ interface GameBoardProps {
 export function GameBoard({ players, onSelectCard, onSelectSlot, selectedCardId }: GameBoardProps) {
   const [player1, player2, player3, player4] = players;
 
-  const handleEndTurn = () => {
-    console.log("Turn ended");
-    // Future game logic here
-  };
-
   return (
     <div className="w-full h-full p-4">
         <div className="grid grid-cols-5 grid-rows-5 w-full h-full gap-2 relative">
@@ -98,12 +93,6 @@ export function GameBoard({ players, onSelectCard, onSelectSlot, selectedCardId 
                 })}
               </div>
             </div>
-        </div>
-        <div className="absolute bottom-4 right-4 z-20">
-          <Button onClick={handleEndTurn} className="font-headline">
-            <Swords className="mr-2 h-4 w-4" />
-            End Turn
-          </Button>
         </div>
     </div>
   );
