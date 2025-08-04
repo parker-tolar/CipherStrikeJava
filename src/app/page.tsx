@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { GameBoard } from "@/components/game/game-board";
-import AppSidebar from "@/components/app-sidebar";
+// import AppSidebar from "@/components/app-sidebar";
 import { type PlayerData } from "@/lib/types";
 import { INITIAL_CARDS } from "@/lib/initial-cards";
-import { SidebarProvider } from "@/components/ui/sidebar";
+// import { SidebarProvider } from "@/components/ui/sidebar";
 
 const initialPlayers: PlayerData[] = [
   {
@@ -119,9 +119,8 @@ export default function Home() {
   };
 
   return (
-    <SidebarProvider>
       <div className="flex h-screen w-full bg-background text-foreground">
-        <AppSidebar />
+        {/* <AppSidebar /> */}
         <main className="flex-1 relative overflow-hidden">
             <GameBoard
               players={players}
@@ -131,6 +130,5 @@ export default function Home() {
             />
         </main>
       </div>
-    </SidebarProvider>
   );
 }

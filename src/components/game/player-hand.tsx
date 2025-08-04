@@ -10,19 +10,20 @@ interface PlayerHandProps {
 
 export function PlayerHand({ hand, isHuman, onSelectCard, selectedCardId }: PlayerHandProps) {
   return (
-    <div className="w-[120px] overflow-x-auto flex flex-row flex-nowrap space-x-2 p-2 bg-card/50 rounded-lg border-2 border-dashed border-secondary min-h-[140px]">
+    <div className="w-[120px] h-full overflow-x-auto flex flex-row flex-nowrap space-x-2 p-2 bg-card/50 rounded-lg border border-secondary min-h-[140px] whitespace-nowrap">
       {hand.length > 0 ? (
         hand.map((card) => (
           <div
             key={card.id}
-            className="flex-shrink-0"
+            className="flex-shrink-0 inline-block"
           >
             <GameCard 
-                card={card} 
-                isPlayable={isHuman} 
+                card={card}
+                isPlayable={isHuman}
                 isFaceDown={!isHuman}
                 onSelect={() => onSelectCard(card.id)}
                 isSelected={selectedCardId === card.id}
+                className="min-w-[100px] max-w-[100px]"
             />
           </div>
         ))
