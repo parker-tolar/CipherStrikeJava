@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
@@ -21,8 +21,12 @@ export function TitanTurn({ d20Roll, onContinue }: TitanTurnProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [answer, setAnswer] = useState('');
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const challengeFetched = useRef(false);
 
   useEffect(() => {
+    if (challengeFetched.current) return;
+    challengeFetched.current = true;
+
     const getChallenge = async () => {
       setIsLoading(true);
       try {
