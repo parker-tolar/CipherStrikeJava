@@ -86,30 +86,33 @@ const initialPlayers: PlayerState[] = [
 
 const quadrants: Quadrant[] = ['bottom-left', 'top-left', 'top-right', 'bottom-right'];
 
-// Generate initial minions for each player quadrant
-const initialMinions: MinionState[] = quadrants.flatMap((quadrant) => {
+const spawnNewMinions = (): MinionState[] => {
+  return quadrants.flatMap((quadrant) => {
     const minions: MinionState[] = [];
 
     minions.push({
-        id: crypto.randomUUID(),
-        hp: 12,
-        maxHp: 12,
-        quadrant: quadrant,
-        pathId: `${quadrant}-path-M`,
-        positionIndex: 0,
+      id: crypto.randomUUID(),
+      hp: 12,
+      maxHp: 12,
+      quadrant: quadrant,
+      pathId: `${quadrant}-path-M`,
+      positionIndex: 0,
     });
 
     minions.push({
-        id: crypto.randomUUID(),
-        hp: 6,
-        maxHp: 6,
-        quadrant: quadrant,
-        pathId: `${quadrant}-path-m`,
-        positionIndex: 0,
+      id: crypto.randomUUID(),
+      hp: 6,
+      maxHp: 6,
+      quadrant: quadrant,
+      pathId: `${quadrant}-path-m`,
+      positionIndex: 0,
     });
 
     return minions;
-});
+  });
+};
+
+const initialMinions: MinionState[] = spawnNewMinions();
 
 
 const initialGameState: GameState = {
@@ -283,15 +286,17 @@ export default function Home() {
         return p;
       });
 
-      const updatedMinions = prevGameState.minions.map(m => ({
+      const advancedMinions = prevGameState.minions.map(m => ({
           ...m,
           positionIndex: m.positionIndex + 1,
       }));
 
+      const newMinions = spawnNewMinions();
+
       return { 
         ...prevGameState, 
         players: updatedPlayers,
-        minions: updatedMinions,
+        minions: [...advancedMinions, ...newMinions],
         currentPhase: 'PlayerTurn',
       };
     });
