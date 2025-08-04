@@ -60,7 +60,7 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
                 </div>
               </PopoverTrigger>
             </TooltipTrigger>
-            <TooltipContent side={isTop ? 'top' : 'bottom'} data-color={player.color}>
+            <TooltipContent side="top" data-color={player.color}>
               <p>{player.name}</p>
               <p>HP: {player.health}</p>
               <p>Energy: {player.energy}</p>
@@ -109,7 +109,7 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
                   {player.passive.name}
                 </span>
               </TooltipTrigger>
-              <TooltipContent side={isTop ? 'top' : 'bottom'}>
+              <TooltipContent side="top">
                 <p className="text-sm">{player.passive.effect}</p>
               </TooltipContent>
             </Tooltip>
