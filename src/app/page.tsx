@@ -127,7 +127,7 @@ export default function Home() {
     if (!player) return;
 
     const card = player.hand.find(c => c.id === cardId);
-    if (!card || card.cost > player.currentEE) {
+    if (!card || (card.cost && card.cost > player.currentEE)) {
         console.log("Not enough EE or card not found");
         setSelectedCard(null);
         setSelectedPlayerId(null);
@@ -143,13 +143,13 @@ export default function Home() {
         return prevPlayers.map(p => {
             if (p.id === playerId) {
                 const cardToPlay = p.hand.find(c => c.id === cardId);
-                if (!cardToPlay || p.currentEE < cardToPlay.cost) return p;
+                if (!cardToPlay || (cardToPlay.cost && p.currentEE < cardToPlay.cost)) return p;
 
                 console.log(`Player ${p.id} played ${cardToPlay.name}`);
 
                 return {
                     ...p,
-                    currentEE: p.currentEE - cardToPlay.cost,
+                    currentEE: p.currentEE - (cardToPlay.cost || 0),
                     hand: p.hand.filter(c => c.id !== cardId),
                 };
             }
