@@ -60,7 +60,7 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
                 </div>
               </PopoverTrigger>
             </TooltipTrigger>
-            <TooltipContent side={isTop ? 'bottom' : 'top'} data-color={player.color}>
+            <TooltipContent side={isTop ? 'bottom' : 'top'} data-color={player.color} className="z-50">
               <p>{player.name}</p>
               <p>HP: {player.health}</p>
               <p>Energy: {player.energy}</p>
@@ -158,8 +158,8 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
         </>
       ) : (
         <>
-          <PlayerInfo />
           <HandAndSlots />
+          <PlayerInfo />
         </>
       )}
     </div>

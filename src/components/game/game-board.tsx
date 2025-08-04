@@ -63,10 +63,10 @@ export function GameBoard({ players, onSelectCard, onSelectSlot, selectedCardId 
             <div className="col-start-4 row-start-1 col-span-2 row-span-1 z-10">
                 <PlayerArea player={player3} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} position="top-right" />
             </div>
-            <div className="col-start-1 row-start-5 col-span-2 row-span-1">
+            <div className="col-start-1 row-start-5 col-span-2 row-span-1 z-10">
                  <PlayerArea player={player1} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} position="bottom-left" />
             </div>
-            <div className="col-start-4 row-start-5 col-span-2 row-span-1">
+            <div className="col-start-4 row-start-5 col-span-2 row-span-1 z-10">
                  <PlayerArea player={player4} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} position="bottom-right" />
             </div>
 
