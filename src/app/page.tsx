@@ -210,7 +210,11 @@ export default function Home() {
     
     console.log(`Target ${targetId} selected for player ${targetingState.playerId}`);
 
-    await handleUseCipherAbility({ ...targetingState, targetId });
+    if (targetId === 'titan-core') {
+       await handleUseCipherAbility({ ...targetingState, targetId: undefined });
+    } else {
+       await handleUseCipherAbility({ ...targetingState, targetId });
+    }
 
     // Reset targeting mode
     setTargetingState(null);

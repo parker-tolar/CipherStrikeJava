@@ -47,6 +47,10 @@ export function PlayerArea({
     : 'text-green-400';
 
   const canTakeAction = player.isHuman && isPlayerTurn;
+  
+  // A player can only use one ability per turn.
+  const abilityUsedThisTurn = player.cipherAbilityUsed || (player.hand.length < 5); // Example of another action
+  
   const canUseAbility = canTakeAction && !player.cipherAbilityUsed;
   const canAscend = canTakeAction && !player.cipherAscended && player.currentEE >= 10;
 
@@ -201,6 +205,7 @@ export function PlayerArea({
       "flex flex-col w-full h-full p-2 gap-2 transition-all duration-500 min-h-[280px] sm:min-h-0", 
       layoutAlignment, 
       !canTakeAction && !player.isHuman && "opacity-50 saturate-50",
+      isPlayerTurn && player.isHuman && 'bg-primary/5 rounded-lg border border-primary/20',
       'opacity-100'
     )}>
       {orderedLayout}
