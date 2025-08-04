@@ -112,7 +112,7 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
   const HandAndSlots = () => (
       <div className={cn("flex h-[150px] gap-2", position.includes('left') ? 'flex-row' : 'flex-row-reverse')}>
         
-        <div className="flex-1 overflow-x-auto max-w-[300px] min-h-[140px]">
+        <div className="overflow-x-auto max-w-[300px] min-h-[140px]">
           <PlayerHand
             hand={player.hand}
             isHuman={player.isHuman}
