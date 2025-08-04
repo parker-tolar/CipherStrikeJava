@@ -110,31 +110,32 @@ export function PlayerArea({ player, onSelectCard, onSelectSlot, selectedCardId,
   );
 
   const HandAndSlots = () => (
-      <div className={cn("flex h-[150px]")}>
-        <div className={cn("flex gap-2", position.includes('left') ? 'flex-row' : 'flex-row-reverse' )}>
-           <div className="overflow-x-auto max-w-full">
-            <PlayerHand
-              hand={player.hand}
-              isHuman={player.isHuman}
-              onSelectCard={(cardId) => onSelectCard(cardId, player.id)}
-              selectedCardId={selectedCardId}
-              playerColor={player.color}
-            />
-          </div>
-          <div className="grid grid-cols-3 gap-1">
-              {Object.keys(player.slots).map((slotId) => (
-                  <CardSlot
-                      key={slotId}
-                      id={slotId}
-                      card={player.slots[slotId]}
-                      onClick={() => onSelectSlot(slotId, player.id)}
-                      isSelectable={!!selectedCardId && player.isHuman}
-                  />
-              ))}
-          </div>
+      <div className={cn("flex h-[150px] gap-2", position.includes('left') ? 'flex-row' : 'flex-row-reverse')}>
+        
+        <div className="flex-1 overflow-x-auto max-w-[300px]">
+          <PlayerHand
+            hand={player.hand}
+            isHuman={player.isHuman}
+            onSelectCard={(cardId) => onSelectCard(cardId, player.id)}
+            selectedCardId={selectedCardId}
+            playerColor={player.color}
+          />
         </div>
+    
+        <div className="grid grid-cols-3 gap-1">
+          {Object.keys(player.slots).map((slotId) => (
+            <CardSlot
+              key={slotId}
+              id={slotId}
+              card={player.slots[slotId]}
+              onClick={() => onSelectSlot(slotId, player.id)}
+              isSelectable={!!selectedCardId && player.isHuman}
+            />
+          ))}
+        </div>
+    
       </div>
-  );
+    );
 
   return (
     <div className={cn("flex flex-col w-full h-full gap-2", layoutClasses[position])}>
