@@ -162,13 +162,13 @@ export default function Home() {
     setSelectedPlayerId(null);
   };
 
-  const handleUseCipherAbility = (playerId: string, isAscended: boolean, abilityIndex: number) => {
+  const handleUseCipherAbility = async (playerId: string, isAscended: boolean, abilityIndex: number) => {
     if (gameState.currentPhase !== 'PlayerTurn') return;
     
     const player = gameState.players.find(p => p.id === playerId);
     if (!player || player.cipherAbilityUsed) return;
 
-    const newState = resolveCipherAbility({
+    const newState = await resolveCipherAbility({
         playerId,
         isAscended,
         abilityIndex,

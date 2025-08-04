@@ -12,12 +12,12 @@ interface CipherAbilityContext {
   gameState: GameState;
 }
 
-export function resolveCipherAbility({
+export async function resolveCipherAbility({
   playerId,
   isAscended,
   abilityIndex,
   gameState
-}: CipherAbilityContext): GameState {
+}: CipherAbilityContext): Promise<GameState> {
   const state = cloneDeep(gameState); // Create a safe copy to mutate
   const player = state.players.find(p => p.id === playerId);
   if (!player) return state;
