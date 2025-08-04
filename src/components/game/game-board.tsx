@@ -121,17 +121,17 @@ export function GameBoard({ players, gameState, onSelectCard, onSelectSlot, onUs
                             style={{ top, left, transform }}
                         >
                              <div className={cn(
-                                "relative flex items-center justify-center w-16 h-16 z-20",
+                                "relative flex items-center justify-center w-16 h-16",
                                 slot.isSpawn && "w-24 h-24"
                             )}>
                                 {minionsInSlot.length > 0 && (
-                                  <div className="absolute w-full h-full flex flex-row flex-wrap items-center justify-center gap-1 p-2 z-30">
+                                  <div className="absolute w-full h-full flex flex-row flex-wrap items-center justify-center gap-1 p-1 z-30">
                                     {minionsInSlot.map(minion => (
                                       <Minion key={minion.id} hp={minion.hp} maxHp={minion.maxHp} />
                                     ))}
                                   </div>
                                 )}
-                                <Diamond className={cn(slot.isSpawn ? 'w-24 h-24 bg-primary/10 border-primary/50 z-10' : 'z-10')}>
+                                <Diamond className={cn(slot.isSpawn ? 'w-24 h-24 bg-primary/10 border-primary/50 z-10' : 'z-20')}>
                                      {slot.id === 'center' && <span className="absolute text-center z-20">Center</span>}
                                 </Diamond>
                             </div>
