@@ -89,35 +89,32 @@ export function GameBoard({
   }
 
   useEffect(() => {
-    const newPositions: Record<string, {x: number, y: number}> = {};
+    const newPositions: Record<string, { x: number; y: number }> = {};
     const existingIds = Object.keys(minionPositions);
-    
-    // Only generate positions for new minions that aren't already tracked
-    minions.forEach(minion => {
-        if (!existingIds.includes(minion.id)) {
-            newPositions[minion.id] = {
-                x: (Math.random() - 0.5) * 15,
-                y: (Math.random() - 0.5) * 15,
-            };
-        } else {
-            newPositions[minion.id] = minionPositions[minion.id];
-        }
+
+    minions.forEach((minion) => {
+      if (!existingIds.includes(minion.id)) {
+        newPositions[minion.id] = {
+          x: (Math.random() - 0.5) * 15,
+          y: (Math.random() - 0.5) * 15,
+        };
+      } else {
+        newPositions[minion.id] = minionPositions[minion.id];
+      }
     });
 
-    // Clean up positions for minions that no longer exist
-    const finalPositions: Record<string, {x: number, y: number}> = {};
-    minions.forEach(minion => {
-        if(newPositions[minion.id]) {
-            finalPositions[minion.id] = newPositions[minion.id];
-        }
+    const finalPositions: Record<string, { x: number; y: number }> = {};
+    minions.forEach((minion) => {
+      if (newPositions[minion.id]) {
+        finalPositions[minion.id] = newPositions[minion.id];
+      }
     });
-
     setMinionPositions(finalPositions);
-  }, [minions.map(m => m.id).join(',')]); // Rerun when minion IDs change
+  }, [minions.map((m) => m.id).join(',')]);
 
 
-  const minionsBySlot = groupBy(minions, getSlotIdForMinion);
-  delete minionsBySlot['null']; // Remove minions that are off-lane
+  const minionsBySlotId = groupBy(minions, getSlotIdForMinion);
+  delete minionsBySlotId['null']; // Remove minions that are off-lane or have invalid paths
 
   return (
     <div className="w-full h-full p-4">
@@ -153,7 +150,7 @@ export function GameBoard({
                     return (
                         <div
                             key={slot.id}
-                            className="absolute pointer-events-none" // Diamonds themselves don't need pointer events
+                            className="absolute pointer-events-none"
                             style={{ top, left, transform }}
                         >
                             <Diamond>
@@ -176,7 +173,7 @@ export function GameBoard({
                     );
                 })}
                  {/* Render Minions on top of the diamonds */}
-                 {Object.entries(minionsBySlot).map(([slotId, minionsInSlot]) => {
+                 {Object.entries(minionsBySlotId).map(([slotId, minionsInSlot]) => {
                     const slot = battlefieldSlots.find(s => s.id === slotId);
                     if (!slot) return null;
 
@@ -259,3 +256,5 @@ export function GameBoard({
     </div>
   );
 }
+
+    
