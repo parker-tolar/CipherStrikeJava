@@ -13,7 +13,6 @@ import { blueCards } from "@/lib/card-data/blue-cards";
 import { whiteCards } from "@/lib/card-data/white-cards";
 import { resolveCipherAbility } from "@/lib/cipher-ability-resolver";
 import { resolveCardAbility } from "@/lib/card-ability-resolver";
-import { GameLogger } from "@/lib/game-logger";
 
 const initialPlayers: PlayerState[] = [
   {
@@ -143,8 +142,6 @@ const nonTargetedCardNames = [
     "Blue Infusion", "Green Infusion", "Red Infusion", "White Infusion"
 ];
 
-const logger = new GameLogger();
-
 interface TargetingState {
   playerId: string;
   isAscended: boolean;
@@ -162,6 +159,8 @@ export default function Home() {
     const cardToPlay = player?.hand.find(c => c.id === cardId);
     
     if (!player || !cardToPlay || (cardToPlay.cost && player.currentEE < cardToPlay.cost)) return;
+    
+    console.log(`[CLIENT] Playing card: ${cardToPlay.name} for player ${player.name}`);
 
     // Deduct cost and remove card from hand first
     const intermediateState: GameState = {
@@ -177,13 +176,12 @@ export default function Home() {
             return p;
         })
     };
-
+    
     const newState = await resolveCardAbility({
         card: cardToPlay,
         playerId,
         gameState: intermediateState,
-        targetId, // Pass targetId to resolver if it exists
-        logger
+        targetId,
     });
 
     setGameState(newState);
@@ -209,6 +207,7 @@ export default function Home() {
         return;
     }
 
+    console.log(`[CLIENT] Selected card: ${card.name}`);
     setSelectedCard(prevId => prevId === cardId ? null : cardId);
     setSelectedPlayerId(playerId);
   }, [gameState, handlePlayCard]);
@@ -329,7 +328,7 @@ export default function Home() {
   const handleSelectSlot = useCallback((slotId: string) => {
     if (!selectedCardId || !selectedPlayerId) return;
     
-    console.log(`Card ${selectedCardId} from player ${selectedPlayerId} placed in slot ${slotId}`);
+    console.log(`[CLIENT] Card ${selectedCardId} from player ${selectedPlayerId} placed in slot ${slotId}`);
     handlePlayCard(selectedCardId, selectedPlayerId, slotId);
   }, [selectedCardId, selectedPlayerId, handlePlayCard]);
   

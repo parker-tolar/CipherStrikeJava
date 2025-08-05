@@ -21,8 +21,8 @@ interface CardAbilityContext {
   playerId: string;
   gameState: GameState;
   targetId?: string;
-  logger: GameLogger;
   isNestedCall?: boolean;
+  logger?: GameLogger; // Logger is optional, will be created if not provided
 }
 
 export async function resolveCardAbility({
@@ -30,9 +30,10 @@ export async function resolveCardAbility({
   playerId,
   gameState,
   targetId,
-  logger,
   isNestedCall = false,
+  logger: providedLogger
 }: CardAbilityContext): Promise<GameState> {
+  const logger = providedLogger || new GameLogger();
   const initialState = cloneDeep(gameState);
   const state = cloneDeep(gameState);
 
