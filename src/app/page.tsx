@@ -127,6 +127,21 @@ const initialGameState: GameState = {
   d20Roll: 0,
 };
 
+// Cards that don't need a target slot and can be played immediately
+const nonTargetedCardNames = [
+    "Genesis Flow", "Non-renewable Energy", "Rejuvinate", "Flourish", "Cipher Surge", 
+    "Verdant Decontamination", "Verdant Fury", "Power Cell Research", "Reroute Power", 
+    "Power Experiment", "Research Dividends", "Energy Surplus", "Plasma Bindings", 
+    "Welding Accident", "Alloy Smelting", "Geothermic Static", "Fusion Augmentation", 
+    "Meteor Shower", "Exhaust Burst", "Future Circuitry", "Chronosurge", "Chronoshield", 
+    "Temporal Paradox", "Projection Model", "Ctrl+C/Ctrl+V", "Temporal Strike", 
+    "Urana’s Protection", "Urana’s Phalanx", "EMP", "Stress Test", "EMP MKII", 
+    "Security Protocol", "Radiation Blast", "Light of Clarity", "Routine Maintenance", 
+    "Frequency Clarity", "Planned Maintenance", "Patent Approval",
+    "Blue Infusion", "Green Infusion", "Red Infusion", "White Infusion"
+];
+
+
 interface TargetingState {
   playerId: string;
   isAscended: boolean;
@@ -139,27 +154,13 @@ export default function Home() {
   const [selectedPlayerId, setSelectedPlayerId] = useState<string | null>(null);
   const [targetingState, setTargetingState] = useState<TargetingState | null>(null);
   
-  const handleSelectCard = useCallback((cardId: string, playerId: string) => {
-    const player = gameState.players.find(p => p.id === playerId);
-    if (!player || !player.isHuman) return;
-
-    const card = player.hand.find(c => c.id === cardId);
-    if (!card || (card.cost && card.cost > player.currentEE)) {
-        console.log("Not enough EE or card not found");
-        setSelectedCard(null);
-        setSelectedPlayerId(null);
-        return;
-    }
-    
-    setSelectedCard(prevId => prevId === cardId ? null : cardId);
-    setSelectedPlayerId(playerId);
-  }, [gameState]);
-  
-  const handlePlayCard = useCallback(async (cardId: string, playerId: string) => {
+  const handlePlayCard = useCallback(async (cardId: string, playerId: string, targetId?: string) => {
     const player = gameState.players.find(p => p.id === playerId);
     const cardToPlay = player?.hand.find(c => c.id === cardId);
     
     if (!player || !cardToPlay || (cardToPlay.cost && player.currentEE < cardToPlay.cost)) return;
+
+    console.log(`PLAYING CARD: ${cardToPlay.name} for player ${playerId}`);
 
     // Deduct cost and remove card from hand first
     const intermediateState: GameState = {
@@ -180,12 +181,35 @@ export default function Home() {
         card: cardToPlay,
         playerId,
         gameState: intermediateState,
+        targetId, // Pass targetId to resolver if it exists
     });
 
     setGameState(newState);
     setSelectedCard(null);
     setSelectedPlayerId(null);
   }, [gameState]);
+
+  const handleSelectCard = useCallback((cardId: string, playerId: string) => {
+    const player = gameState.players.find(p => p.id === playerId);
+    if (!player || !player.isHuman) return;
+
+    const card = player.hand.find(c => c.id === cardId);
+    if (!card || (card.cost && card.cost > player.currentEE)) {
+        console.log("Not enough EE or card not found");
+        setSelectedCard(null);
+        setSelectedPlayerId(null);
+        return;
+    }
+    
+    // If the card is a non-targeted type, play it immediately
+    if (nonTargetedCardNames.includes(card.name)) {
+        handlePlayCard(cardId, playerId);
+        return;
+    }
+
+    setSelectedCard(prevId => prevId === cardId ? null : cardId);
+    setSelectedPlayerId(playerId);
+  }, [gameState, handlePlayCard]);
 
   const handleUseCipherAbility = useCallback(async ({ playerId, isAscended, abilityIndex, targetId }: { playerId: string; isAscended: boolean; abilityIndex: number; targetId?: string }) => {
     const player = gameState.players.find(p => p.id === playerId);
@@ -210,15 +234,18 @@ export default function Home() {
   }, [gameState.players]);
   
   const handleSelectTarget = useCallback(async (targetId: string) => {
-    if (!targetingState) return;
-    
-    console.log(`Target ${targetId} selected for player ${targetingState.playerId}`);
-
-    await handleUseCipherAbility({ ...targetingState, targetId });
-
-    // Reset targeting mode
-    setTargetingState(null);
-  }, [targetingState, handleUseCipherAbility]);
+    if (targetingState) { // Cipher ability targeting
+        console.log(`Target ${targetId} selected for player ${targetingState.playerId}`);
+        await handleUseCipherAbility({ ...targetingState, targetId });
+        setTargetingState(null);
+    } else if (selectedCardId && selectedPlayerId) { // Card targeting
+        console.log(`Card ${selectedCardId} from player ${selectedPlayerId} targets ${targetId}`);
+        // This assumes the card needs a minion target, which is the primary use case for targeting right now
+        await handlePlayCard(selectedCardId, selectedPlayerId, targetId);
+    } else {
+       console.warn("handleSelectTarget called without a valid targeting context.");
+    }
+  }, [targetingState, selectedCardId, selectedPlayerId, handleUseCipherAbility, handlePlayCard]);
 
   const handleAscendCipher = useCallback((playerId: string) => {
     setGameState(prevGameState => {
@@ -301,11 +328,13 @@ export default function Home() {
     if (!selectedCardId || !selectedPlayerId) return;
     
     console.log(`Card ${selectedCardId} from player ${selectedPlayerId} placed in slot ${slotId}`);
-    handlePlayCard(selectedCardId, selectedPlayerId);
+    // For now, playing on a slot doesn't have a specific effect beyond playing the card itself.
+    // We can enhance this later if slots provide bonuses, etc.
+    handlePlayCard(selectedCardId, selectedPlayerId, slotId);
   }, [selectedCardId, selectedPlayerId, handlePlayCard]);
   
 
-  const isTargeting = targetingState !== null;
+  const isTargeting = targetingState !== null || selectedCardId !== null;
   const targetableMinions = isTargeting ? gameState.minions.map(m => m.id) : [];
 
   return (

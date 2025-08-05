@@ -13,9 +13,12 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { useState, useEffect, useMemo } from 'react';
 import { groupBy } from 'lodash';
 
-const Diamond = ({ className, children }: { className?: string, children?: React.ReactNode }) => (
-    <div className={cn(
-      'diamond bg-secondary/20 border border-cyan-700/50 flex items-center justify-center bg-cyan-400/10 hover:ring-2 hover:ring-cyan-500 transition-all w-16 h-16',
+const Diamond = ({ className, children, isSelectable, onClick }: { className?: string, children?: React.ReactNode, isSelectable?: boolean, onClick?: () => void }) => (
+    <div
+      onClick={onClick}
+      className={cn(
+      'diamond bg-secondary/20 border border-cyan-700/50 flex items-center justify-center bg-cyan-400/10 transition-all w-16 h-16',
+      isSelectable && 'cursor-pointer border-solid bg-primary/10 scale-105 shadow-[0_0_15px_rgba(125,249,255,0.5)] hover:bg-primary/20 animate-pulse',
       className
     )}>
         {children && <div className="text-muted-foreground font-headline text-xs">{children}</div>}
@@ -87,6 +90,7 @@ export function GameBoard({
   const [minionOffsets, setMinionOffsets] = useState<Record<string, {x: number, y: number}>>({});
 
   const isPlayerTurn = gameState.currentPhase === 'PlayerTurn';
+  const cardIsSelected = selectedCardId !== null;
 
   // Client-side effect to generate random positions for popover minions to avoid hydration errors
   useEffect(() => {
@@ -146,15 +150,18 @@ export function GameBoard({
             {/* Battlefield */}
             <div className="hidden sm:flex col-start-1 row-start-1 col-span-5 row-span-5 absolute inset-0 items-center justify-center">
               <div className="relative w-0 h-0">
-                  {/* Layer 1: Decorative Grid (Non-interactive) */}
+                  {/* Layer 1: Decorative Grid (Interactive when card is selected) */}
                   <div className="absolute inset-0 pointer-events-none z-10">
                       {battlefieldSlots.map((slot) => {
                           const top = `calc(50% + ${slot.y * TILE_SIZE}rem)`;
                           const left = `calc(50% + ${slot.x * TILE_SIZE}rem)`;
                           const transform = `translate(-50%, -50%)`;
                           return (
-                              <div key={slot.id} className="absolute" style={{ top, left, transform }}>
-                                  <Diamond />
+                              <div key={slot.id} className="absolute pointer-events-auto" style={{ top, left, transform }}>
+                                  <Diamond 
+                                      isSelectable={cardIsSelected}
+                                      onClick={cardIsSelected ? () => onSelectSlot(slot.id) : undefined}
+                                  />
                               </div>
                           );
                       })}
