@@ -3,7 +3,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/componen
 import { Badge } from '@/components/ui/badge';
 import type { GameCardData } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { Swords, Shield, Zap } from 'lucide-react';
+import { Zap } from 'lucide-react';
 
 interface GameCardProps {
   card: GameCardData;
@@ -18,7 +18,10 @@ interface GameCardProps {
 export function GameCard({ card, isPlayable, onSelect, isSelected = false, isFaceDown = false, className }: GameCardProps) {
   
   const categoryColor = 
-    card.type === 'Character' ? 'bg-accent/80' : 'bg-secondary';
+    card.type === 'Battle' ? 'bg-red-900/80' : 
+    card.type === 'Survival' ? 'bg-blue-900/80' : 
+    card.type === 'Infusion' ? 'bg-purple-900/80' : 
+    'bg-secondary';
 
   if (isFaceDown) {
     return (

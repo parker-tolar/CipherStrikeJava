@@ -1,17 +1,17 @@
 
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { GameBoard } from "@/components/game/game-board";
 import { TitanTurn } from "@/components/game/titan-turn";
-import { type PlayerState, type GameState, type MinionState, type Quadrant, type LaneType } from "@/lib/types";
-import { ALL_CARDS } from "@/lib/initial-cards";
+import { type PlayerState, type GameState, type GameCardData, type MinionState, type Quadrant } from "@/lib/types";
 import { cipherCards } from "@/lib/card-data/cipher-cards";
 import { greenCards } from "@/lib/card-data/green-cards";
 import { redCards } from "@/lib/card-data/red-cards";
 import { blueCards } from "@/lib/card-data/blue-cards";
 import { whiteCards } from "@/lib/card-data/white-cards";
 import { resolveCipherAbility } from "@/lib/cipher-ability-resolver";
+import { resolveCardAbility } from "@/lib/card-ability-resolver";
 
 const initialPlayers: PlayerState[] = [
   {
@@ -153,30 +153,39 @@ export default function Home() {
     
     setSelectedCard(prevId => prevId === cardId ? null : cardId);
     setSelectedPlayerId(playerId);
-  }, [gameState.players]);
+  }, [gameState]);
   
-  const handlePlayCard = useCallback((cardId: string, playerId: string) => {
-    setGameState(prevGameState => {
-      const newPlayers = prevGameState.players.map(p => {
-          if (p.id === playerId) {
-              const cardToPlay = p.hand.find(c => c.id === cardId);
-              if (!cardToPlay || (cardToPlay.cost && p.currentEE < cardToPlay.cost)) return p;
+  const handlePlayCard = useCallback(async (cardId: string, playerId: string) => {
+    const player = gameState.players.find(p => p.id === playerId);
+    const cardToPlay = player?.hand.find(c => c.id === cardId);
+    
+    if (!player || !cardToPlay || (cardToPlay.cost && player.currentEE < cardToPlay.cost)) return;
 
-              console.log(`Player ${p.id} played ${cardToPlay.name}`);
+    // Deduct cost and remove card from hand first
+    const intermediateState: GameState = {
+        ...gameState,
+        players: gameState.players.map(p => {
+            if (p.id === playerId) {
+                return {
+                    ...p,
+                    currentEE: p.currentEE - (cardToPlay.cost || 0),
+                    hand: p.hand.filter(c => c.id !== cardId),
+                };
+            }
+            return p;
+        })
+    };
 
-              return {
-                  ...p,
-                  currentEE: p.currentEE - (cardToPlay.cost || 0),
-                  hand: p.hand.filter(c => c.id !== cardId),
-              };
-          }
-          return p;
-      });
-      return { ...prevGameState, players: newPlayers };
+    const newState = await resolveCardAbility({
+        card: cardToPlay,
+        playerId,
+        gameState: intermediateState,
     });
+
+    setGameState(newState);
     setSelectedCard(null);
     setSelectedPlayerId(null);
-  }, []);
+  }, [gameState]);
 
   const handleUseCipherAbility = useCallback(async ({ playerId, isAscended, abilityIndex, targetId }: { playerId: string; isAscended: boolean; abilityIndex: number; targetId?: string }) => {
     const player = gameState.players.find(p => p.id === playerId);
@@ -295,14 +304,6 @@ export default function Home() {
     handlePlayCard(selectedCardId, selectedPlayerId);
   }, [selectedCardId, selectedPlayerId, handlePlayCard]);
   
-  useEffect(() => {
-    if (gameState.veilIntegrity <= 0 && !gameState.veilTargetable) {
-      setGameState(prevState => ({
-        ...prevState,
-        veilTargetable: true
-      }));
-    }
-  }, [gameState.veilIntegrity, gameState.veilTargetable]);
 
   const isTargeting = targetingState !== null;
   const targetableMinions = isTargeting ? gameState.minions.map(m => m.id) : [];
