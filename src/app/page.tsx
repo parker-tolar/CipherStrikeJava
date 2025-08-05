@@ -13,6 +13,9 @@ import { blueCards } from "@/lib/card-data/blue-cards";
 import { whiteCards } from "@/lib/card-data/white-cards";
 import { resolveCipherAbility } from "@/lib/cipher-ability-resolver";
 import { resolveCardAbility } from "@/lib/card-ability-resolver";
+import { cloneDeep } from 'lodash';
+import { GameLogger } from "@/lib/game-logger";
+
 
 const initialPlayers: PlayerState[] = [
   {
@@ -148,6 +151,92 @@ interface TargetingState {
   abilityIndex: number;
 }
 
+const logStateChanges = (logger: GameLogger, initialState: GameState, finalState: GameState) => {
+    // Titan and Veil changes
+    if (finalState.titanHP < initialState.titanHP) {
+      logger.log('💥', `Titan takes ${initialState.titanHP - finalState.titanHP} damage.`);
+    }
+    if (finalState.veilIntegrity < initialState.veilIntegrity) {
+      logger.log('🛡️', `Veil Integrity decreases by ${initialState.veilIntegrity - finalState.veilIntegrity}.`);
+    }
+     if (finalState.veilTargetable && !initialState.veilTargetable) {
+      logger.log('🎯', 'Veil has been breached! The Titan is now targetable.');
+    }
+
+    // Core Power changes
+    if (finalState.corePower > initialState.corePower) {
+      logger.log('💡', `Core Power increases by ${finalState.corePower - initialState.corePower}.`);
+    }
+    if (finalState.corePower < initialState.corePower) {
+      logger.log('💡', `Core Power decreases by ${initialState.corePower - finalState.corePower}.`);
+    }
+    
+    // Player-specific changes
+    initialState.players.forEach(initialPlayer => {
+      const finalPlayer = finalState.players.find(p => p.id === initialPlayer.id);
+      if (!finalPlayer) return;
+
+      const playerLogger = new GameLogger(logger.indentLevel + 1);
+      let hasPlayerLogs = false;
+      
+      if (finalPlayer.hand.length !== initialPlayer.hand.length) {
+          const cardsDrawn = finalPlayer.hand.length - initialPlayer.hand.length;
+          if (cardsDrawn > 0) {
+            playerLogger.log('🃏', `${initialPlayer.name} draws ${cardsDrawn} card(s).`);
+          } else {
+             playerLogger.log('🃏', `${initialPlayer.name} discards ${-cardsDrawn} card(s).`);
+          }
+          hasPlayerLogs = true;
+      }
+      
+      if (finalPlayer.eeMax !== initialPlayer.eeMax) {
+        if (finalPlayer.eeMax > initialPlayer.eeMax) {
+            playerLogger.log('⚡️', `${initialPlayer.name} gains ${finalPlayer.eeMax - initialPlayer.eeMax} max EE.`);
+        } else {
+            playerLogger.log('⚡️', `${initialPlayer.name} loses ${initialPlayer.eeMax - finalPlayer.eeMax} max EE.`);
+        }
+        hasPlayerLogs = true;
+      }
+
+      if (finalPlayer.currentEE !== initialPlayer.currentEE) {
+         playerLogger.log('⚡️', `${initialPlayer.name}'s current EE changes from ${initialPlayer.currentEE} to ${finalPlayer.currentEE}.`);
+         hasPlayerLogs = true;
+      }
+
+      if (finalPlayer.cipherHP !== initialPlayer.cipherHP) {
+        if (finalPlayer.cipherHP > initialPlayer.cipherHP) {
+            playerLogger.log('❤️‍🩹', `${initialPlayer.name}'s Cipher heals for ${finalPlayer.cipherHP - initialPlayer.cipherHP} HP.`);
+        } else {
+            playerLogger.log('💔', `${initialPlayer.name}'s Cipher takes ${initialPlayer.cipherHP - finalPlayer.cipherHP} damage.`);
+        }
+        hasPlayerLogs = true;
+      }
+      
+      if (finalPlayer.cipherAscended && !initialPlayer.cipherAscended) {
+          playerLogger.log('✨', `${initialPlayer.name} has ascended!`);
+          hasPlayerLogs = true;
+      }
+    });
+
+    // Minion changes
+    initialState.minions.forEach(initialMinion => {
+      const finalMinion = finalState.minions.find(m => m.id === initialMinion.id);
+      if (!finalMinion) {
+        logger.log('💀', `Minion ${initialMinion.id.substring(0,4)} is defeated.`);
+      } else {
+        if (finalMinion.hp < initialMinion.hp) {
+          logger.log('💥', `Minion ${initialMinion.id.substring(0,4)} takes ${initialMinion.hp - finalMinion.hp} damage.`);
+        }
+        if (finalMinion.positionIndex !== initialMinion.positionIndex) {
+          logger.log('🚶', `Minion ${initialMinion.id.substring(0,4)} moves to position ${finalMinion.positionIndex}.`);
+        }
+        if (finalMinion.paralyzed && !initialMinion.paralyzed) {
+          logger.log('❄️', `Minion ${initialMinion.id.substring(0,4)} becomes paralyzed.`);
+        }
+      }
+    });
+}
+
 export default function Home() {
   const [gameState, setGameState] = useState<GameState>(initialGameState);
   const [selectedCardId, setSelectedCard] = useState<string | null>(null);
@@ -155,12 +244,16 @@ export default function Home() {
   const [targetingState, setTargetingState] = useState<TargetingState | null>(null);
   
   const handlePlayCard = useCallback(async (cardId: string, playerId: string, targetId?: string) => {
+    const logger = new GameLogger();
+    const initialState = cloneDeep(gameState);
+    
     const player = gameState.players.find(p => p.id === playerId);
     const cardToPlay = player?.hand.find(c => c.id === cardId);
     
     if (!player || !cardToPlay || (cardToPlay.cost && player.currentEE < cardToPlay.cost)) return;
     
-    console.log(`[CLIENT] Playing card: ${cardToPlay.name} for player ${player.name}`);
+    logger.log('🃏', `Player ${player.name} plays '${cardToPlay.name}'${targetId ? ` on target ${targetId.substring(0,4)}`: ''}.`);
+    logger.group();
 
     // Deduct cost and remove card from hand first
     const intermediateState: GameState = {
@@ -184,6 +277,9 @@ export default function Home() {
         targetId,
     });
 
+    logStateChanges(logger, initialState, newState);
+    logger.groupEnd();
+    
     setGameState(newState);
     setSelectedCard(null);
     setSelectedPlayerId(null);

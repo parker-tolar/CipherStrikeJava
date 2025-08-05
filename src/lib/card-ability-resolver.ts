@@ -3,7 +3,6 @@
 
 import type { GameState, GameCardData, PlayerState, MinionState } from '@/lib/types';
 import { cloneDeep } from 'lodash';
-import { GameLogger } from './game-logger';
 
 /**
  * Draws a specified number of cards from a player's deck to their hand.
@@ -22,7 +21,6 @@ interface CardAbilityContext {
   gameState: GameState;
   targetId?: string;
   isNestedCall?: boolean;
-  logger?: GameLogger; // Logger is optional, will be created if not provided
 }
 
 export async function resolveCardAbility({
@@ -31,27 +29,16 @@ export async function resolveCardAbility({
   gameState,
   targetId,
   isNestedCall = false,
-  logger: providedLogger
 }: CardAbilityContext): Promise<GameState> {
-  const logger = providedLogger || new GameLogger();
-  const initialState = cloneDeep(gameState);
   const state = cloneDeep(gameState);
+  const initialMinionCount = state.minions.length;
 
   const player = state.players.find(p => p.id === playerId);
   if (!player) return state;
 
-  if (!isNestedCall) {
-    logger.log('🃏', `Player ${player.name} plays '${card.name}'${targetId ? ` on target ${targetId}`: ''}.`);
-    logger.group();
-  } else {
-    logger.log('✨', `Genesis Flow casts: '${card.name}'`);
-    logger.group();
-  }
-
   const getTargetMinion = (): MinionState | undefined => targetId ? state.minions.find(m => m.id === targetId) : undefined;
   const getTargetPlayer = (): PlayerState | undefined => targetId ? state.players.find(p => p.id === targetId) : undefined;
   
-  // A helper to damage a single minion
   const damageMinion = (minionId: string, amount: number) => {
     const minion = state.minions.find(m => m.id === minionId);
     if (minion) {
@@ -59,13 +46,9 @@ export async function resolveCardAbility({
     }
   };
 
-  // A helper to damage the titan, respecting veil integrity
   const damageTitan = (amount: number) => {
     if (state.veilIntegrity > 0) {
       state.veilIntegrity = Math.max(0, state.veilIntegrity - amount);
-      if (state.veilIntegrity <= 0) {
-        state.veilTargetable = true;
-      }
     } else {
       state.titanHP = Math.max(0, state.titanHP - amount);
     }
@@ -81,7 +64,6 @@ export async function resolveCardAbility({
               card: cardToCast,
               playerId,
               gameState: state,
-              logger,
               isNestedCall: true,
           });
       }
@@ -312,42 +294,29 @@ export async function resolveCardAbility({
     case "Green Infusion":
     case "Red Infusion":
     case "White Infusion":
-        logger.log('ℹ️', `Infusion card '${card.name}' played, but logic is not yet implemented.`);
+        // Logic not yet implemented.
         break;
 
     default:
-      logger.warn(`Card ability not implemented: ${card.name}`);
+      console.warn(`Card ability not implemented: ${card.name}`);
       break;
   }
   
-  // Post-ability resolution logic
-  const originalMinions = initialState.minions;
+  const minionsBeforeFilter = state.minions.filter(m => m.hp > 0);
+  const newlyDefeatedCount = initialMinionCount - minionsBeforeFilter.length;
 
-  // Log consequences
-  logger.logStateChanges(initialState, state);
+  if (card.name === 'Geothermic Static' && newlyDefeatedCount > 0) {
+      const { hand, deck } = drawCards(player, newlyDefeatedCount);
+      player.hand = hand;
+      player.deck = deck;
+  }
+  
+  if (state.veilIntegrity <= 0) {
+    state.veilTargetable = true;
+  }
 
   // Filter out defeated minions
   state.minions = state.minions.filter(m => m.hp > 0);
   
-  const newlyDefeatedCount = originalMinions.filter(om => om.hp > 0).length - state.minions.length;
-  if (newlyDefeatedCount > 0) {
-      if (card.name === 'Geothermic Static') {
-          const { hand, deck } = drawCards(player, newlyDefeatedCount);
-          player.hand = hand;
-          player.deck = deck;
-          logger.log('🃏', `${player.name} draws ${newlyDefeatedCount} card(s) from Geothermic Static.`);
-      }
-      const integrityLoss = newlyDefeatedCount * 5;
-      if (integrityLoss > 0) {
-        state.veilIntegrity = Math.max(0, state.veilIntegrity - integrityLoss);
-        logger.log('🛡️', `Veil Integrity decreases by ${integrityLoss} due to defeated minions.`);
-        if (state.veilIntegrity <= 0 && initialState.veilIntegrity > 0) {
-            state.veilTargetable = true;
-            logger.log('🎯', 'Veil has been breached! The Titan is now targetable.');
-        }
-      }
-  }
-
-  logger.groupEnd();
   return state;
 }
