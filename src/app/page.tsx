@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useState, useCallback } from "react";
@@ -12,6 +13,7 @@ import { blueCards } from "@/lib/card-data/blue-cards";
 import { whiteCards } from "@/lib/card-data/white-cards";
 import { resolveCipherAbility } from "@/lib/cipher-ability-resolver";
 import { resolveCardAbility } from "@/lib/card-ability-resolver";
+import { GameLogger } from "@/lib/game-logger";
 
 const initialPlayers: PlayerState[] = [
   {
@@ -141,6 +143,7 @@ const nonTargetedCardNames = [
     "Blue Infusion", "Green Infusion", "Red Infusion", "White Infusion"
 ];
 
+const logger = new GameLogger();
 
 interface TargetingState {
   playerId: string;
@@ -159,8 +162,6 @@ export default function Home() {
     const cardToPlay = player?.hand.find(c => c.id === cardId);
     
     if (!player || !cardToPlay || (cardToPlay.cost && player.currentEE < cardToPlay.cost)) return;
-
-    console.log(`PLAYING CARD: ${cardToPlay.name} for player ${playerId}`);
 
     // Deduct cost and remove card from hand first
     const intermediateState: GameState = {
@@ -182,6 +183,7 @@ export default function Home() {
         playerId,
         gameState: intermediateState,
         targetId, // Pass targetId to resolver if it exists
+        logger
     });
 
     setGameState(newState);
@@ -328,13 +330,11 @@ export default function Home() {
     if (!selectedCardId || !selectedPlayerId) return;
     
     console.log(`Card ${selectedCardId} from player ${selectedPlayerId} placed in slot ${slotId}`);
-    // For now, playing on a slot doesn't have a specific effect beyond playing the card itself.
-    // We can enhance this later if slots provide bonuses, etc.
     handlePlayCard(selectedCardId, selectedPlayerId, slotId);
   }, [selectedCardId, selectedPlayerId, handlePlayCard]);
   
 
-  const isTargeting = targetingState !== null || selectedCardId !== null;
+  const isTargeting = targetingState !== null || (selectedCardId !== null && !nonTargetedCardNames.includes(gameState.players.find(p => p.id === selectedPlayerId)?.hand.find(c => c.id === selectedCardId)?.name || ''));
   const targetableMinions = isTargeting ? gameState.minions.map(m => m.id) : [];
 
   return (
