@@ -84,6 +84,9 @@ export async function resolveCipherAbility({
             const damage = isAscended ? 15 : 12;
             if(state.veilIntegrity > 0) {
                 state.veilIntegrity = Math.max(0, state.veilIntegrity - damage);
+                if (state.veilIntegrity <= 0) {
+                    state.veilTargetable = true;
+                }
             } else {
                 state.titanHP = Math.max(0, state.titanHP - damage);
             }
@@ -203,6 +206,9 @@ export async function resolveCipherAbility({
   if (newlyDefeatedMinions > 0) {
       const integrityLoss = newlyDefeatedMinions * 10;
       state.veilIntegrity = Math.max(0, state.veilIntegrity - integrityLoss);
+       if (state.veilIntegrity <= 0) {
+        state.veilTargetable = true;
+      }
   }
 
   // Filter out defeated minions

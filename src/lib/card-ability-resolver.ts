@@ -47,6 +47,9 @@ export async function resolveCardAbility({
   const damageTitan = (amount: number) => {
     if (state.veilIntegrity > 0) {
       state.veilIntegrity = Math.max(0, state.veilIntegrity - amount);
+      if (state.veilIntegrity <= 0) {
+        state.veilTargetable = true;
+      }
     } else {
       state.titanHP = Math.max(0, state.titanHP - amount);
     }
@@ -308,11 +311,12 @@ export async function resolveCardAbility({
       }
       const integrityLoss = newlyDefeatedCount * 5;
       state.veilIntegrity = Math.max(0, state.veilIntegrity - integrityLoss);
+      if (state.veilIntegrity <= 0) {
+        state.veilTargetable = true;
+      }
   }
 
   state.minions = state.minions.filter(m => m.hp > 0);
 
   return state;
 }
-
-    
