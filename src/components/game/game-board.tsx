@@ -12,6 +12,7 @@ import { ShieldAlert } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useState, useEffect, useMemo } from 'react';
 import { groupBy } from 'lodash';
+import type { TargetingState } from '@/app/page';
 
 const Diamond = ({ className, children, isSelectable, onClick }: { className?: string, children?: React.ReactNode, isSelectable?: boolean, onClick?: () => void }) => (
     <div
@@ -55,10 +56,9 @@ interface GameBoardProps {
   onUseCipherAbility: (args: { playerId: string; isAscended: boolean; abilityIndex: number; targetId?: string }) => void;
   onAscendCipher: (playerId: string) => void;
   onEndTurn: () => void;
-  selectedCardId: string | null;
-  selectedPlayerId: string | null;
-  isTargeting: boolean;
+  targetingState: TargetingState | null;
   targetableMinions: string[];
+  targetablePlayers: string[];
   onSelectTarget: (targetId: string) => void;
   onInitiateTargeting: (playerId: string, isAscended: boolean, abilityIndex: number) => void;
 }
@@ -77,10 +77,9 @@ export function GameBoard({
   onUseCipherAbility,
   onAscendCipher,
   onEndTurn,
-  selectedCardId,
-  selectedPlayerId,
-  isTargeting,
+  targetingState,
   targetableMinions,
+  targetablePlayers,
   onSelectTarget,
   onInitiateTargeting
 }: GameBoardProps) {
@@ -90,7 +89,7 @@ export function GameBoard({
   const [minionOffsets, setMinionOffsets] = useState<Record<string, {x: number, y: number}>>({});
 
   const isPlayerTurn = gameState.currentPhase === 'PlayerTurn';
-  const cardIsSelected = selectedCardId !== null;
+  const cardIsSelectedForSlot = targetingState?.type === 'card_slot';
 
   // Client-side effect to generate random positions for popover minions to avoid hydration errors
   useEffect(() => {
@@ -135,16 +134,16 @@ export function GameBoard({
         >
             {/* Player Areas */}
             <div className="order-2 sm:col-start-1 sm:row-start-1 sm:col-span-2 sm:row-span-1 z-10">
-                <PlayerArea player={player2} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} selectedPlayerId={selectedPlayerId} onUseCipherAbility={onUseCipherAbility} onAscendCipher={onAscendCipher} position="top-left" isPlayerTurn={isPlayerTurn} onInitiateTargeting={onInitiateTargeting} />
+                <PlayerArea player={player2} onSelectCard={onSelectCard} selectedCardId={targetingState?.type.startsWith('card') ? targetingState.cardId : null} onUseCipherAbility={onUseCipherAbility} onAscendCipher={onAscendCipher} position="top-left" isPlayerTurn={isPlayerTurn} onInitiateTargeting={onInitiateTargeting} isTargetable={targetablePlayers.includes(player2.id)} onSelectTarget={() => onSelectTarget(player2.id)} />
             </div>
             <div className="order-3 sm:col-start-4 sm:row-start-1 sm:col-span-2 sm:row-span-1 z-10">
-                <PlayerArea player={player3} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} selectedPlayerId={selectedPlayerId} onUseCipherAbility={onUseCipherAbility} onAscendCipher={onAscendCipher} position="top-right" isPlayerTurn={isPlayerTurn} onInitiateTargeting={onInitiateTargeting} />
+                <PlayerArea player={player3} onSelectCard={onSelectCard} selectedCardId={targetingState?.type.startsWith('card') ? targetingState.cardId : null} onUseCipherAbility={onUseCipherAbility} onAscendCipher={onAscendCipher} position="top-right" isPlayerTurn={isPlayerTurn} onInitiateTargeting={onInitiateTargeting} isTargetable={targetablePlayers.includes(player3.id)} onSelectTarget={() => onSelectTarget(player3.id)} />
             </div>
             <div className="order-1 sm:col-start-1 sm:row-start-5 sm:col-span-2 sm:row-span-1 z-10">
-                 <PlayerArea player={player1} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} selectedPlayerId={selectedPlayerId} onUseCipherAbility={onUseCipherAbility} onAscendCipher={onAscendCipher} position="bottom-left" isPlayerTurn={isPlayerTurn} onInitiateTargeting={onInitiateTargeting} />
+                 <PlayerArea player={player1} onSelectCard={onSelectCard} selectedCardId={targetingState?.type.startsWith('card') ? targetingState.cardId : null} onUseCipherAbility={onUseCipherAbility} onAscendCipher={onAscendCipher} position="bottom-left" isPlayerTurn={isPlayerTurn} onInitiateTargeting={onInitiateTargeting} isTargetable={targetablePlayers.includes(player1.id)} onSelectTarget={() => onSelectTarget(player1.id)} />
             </div>
             <div className="order-4 sm:col-start-4 sm:row-start-5 sm:col-span-2 sm:row-span-1 z-10">
-                 <PlayerArea player={player4} onSelectCard={onSelectCard} onSelectSlot={onSelectSlot} selectedCardId={selectedCardId} selectedPlayerId={selectedPlayerId} onUseCipherAbility={onUseCipherAbility} onAscendCipher={onAscendCipher} position="bottom-right" isPlayerTurn={isPlayerTurn} onInitiateTargeting={onInitiateTargeting} />
+                 <PlayerArea player={player4} onSelectCard={onSelectCard} selectedCardId={targetingState?.type.startsWith('card') ? targetingState.cardId : null} onUseCipherAbility={onUseCipherAbility} onAscendCipher={onAscendCipher} position="bottom-right" isPlayerTurn={isPlayerTurn} onInitiateTargeting={onInitiateTargeting} isTargetable={targetablePlayers.includes(player4.id)} onSelectTarget={() => onSelectTarget(player4.id)} />
             </div>
 
             {/* Battlefield */}
@@ -159,8 +158,8 @@ export function GameBoard({
                           return (
                               <div key={slot.id} className="absolute pointer-events-auto" style={{ top, left, transform }}>
                                   <Diamond 
-                                      isSelectable={cardIsSelected}
-                                      onClick={cardIsSelected ? () => onSelectSlot(slot.id) : undefined}
+                                      isSelectable={cardIsSelectedForSlot}
+                                      onClick={cardIsSelectedForSlot ? () => onSelectSlot(slot.id) : undefined}
                                   />
                               </div>
                           );
@@ -177,10 +176,10 @@ export function GameBoard({
                               left: '50%',
                               transform: 'translate(-50%, -50%)',
                           }}
-                          onClick={() => isTargeting && gameState.veilTargetable && onSelectTarget('titan-core')}
+                          onClick={() => targetingState && gameState.veilTargetable && onSelectTarget('titan-core')}
                           className={cn(
                               'w-16 h-16 flex items-center justify-center',
-                              isTargeting && gameState.veilTargetable ? 'cursor-pointer' : 'pointer-events-none'
+                              targetingState && gameState.veilTargetable ? 'cursor-pointer' : 'pointer-events-none'
                           )}
                       >
                           <ShieldAlert className={cn(
@@ -194,6 +193,7 @@ export function GameBoard({
                           const slot = battlefieldSlots.find(s => s.id === slotId);
                           if (!slot) return null;
 
+                          const isTargeting = targetingState?.type === 'cipher' || targetingState?.type === 'card_minion';
                           const top = `calc(50% + ${slot.y * TILE_SIZE}rem)`;
                           const left = `calc(50% + ${slot.x * TILE_SIZE}rem)`;
                           const transform = `translate(-50%, -50%)`;
@@ -263,3 +263,5 @@ export function GameBoard({
     </div>
   );
 }
+
+    

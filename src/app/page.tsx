@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import { useState, useCallback } from "react";
@@ -139,17 +138,31 @@ const nonTargetedCardNames = [
     "Welding Accident", "Alloy Smelting", "Geothermic Static", "Fusion Augmentation", 
     "Meteor Shower", "Exhaust Burst", "Future Circuitry", "Chronosurge", "Chronoshield", 
     "Temporal Paradox", "Projection Model", "Ctrl+C/Ctrl+V", "Temporal Strike", 
-    "Urana’s Protection", "Urana’s Phalanx", "EMP", "Stress Test", "EMP MKII", 
+    "Urana’s Protection", "EMP", "EMP MKII", 
     "Security Protocol", "Radiation Blast", "Light of Clarity", "Routine Maintenance", 
     "Frequency Clarity", "Planned Maintenance", "Patent Approval",
     "Blue Infusion", "Green Infusion", "Red Infusion", "White Infusion"
 ];
 
-interface TargetingState {
+const playerTargetedCardNames = [
+    "Stress Test", "Urana’s Phalanx"
+];
+
+interface CipherTargetingState {
+  type: 'cipher';
   playerId: string;
   isAscended: boolean;
   abilityIndex: number;
 }
+
+interface CardTargetingState {
+    type: 'card_minion' | 'card_player' | 'card_slot';
+    playerId: string;
+    cardId: string;
+}
+
+type TargetingState = CipherTargetingState | CardTargetingState | null;
+
 
 const logStateChanges = (logger: GameLogger, initialState: GameState, finalState: GameState) => {
     // Titan and Veil changes
@@ -193,7 +206,7 @@ const logStateChanges = (logger: GameLogger, initialState: GameState, finalState
         if (finalPlayer.eeMax > initialPlayer.eeMax) {
             playerLogger.log('⚡️', `${initialPlayer.name} gains ${finalPlayer.eeMax - initialPlayer.eeMax} max EE.`);
         } else {
-            playerLogger.log('⚡️', `${initialPlayer.name} loses ${initialPlayer.eeMax - finalPlayer.eeMax} max EE.`);
+            playerLogger.log('⚡️', `${initialPlayer.name} loses ${initialPlayer.eeMax - finalState.eeMax} max EE.`);
         }
         hasPlayerLogs = true;
       }
@@ -239,8 +252,6 @@ const logStateChanges = (logger: GameLogger, initialState: GameState, finalState
 
 export default function Home() {
   const [gameState, setGameState] = useState<GameState>(initialGameState);
-  const [selectedCardId, setSelectedCard] = useState<string | null>(null);
-  const [selectedPlayerId, setSelectedPlayerId] = useState<string | null>(null);
   const [targetingState, setTargetingState] = useState<TargetingState | null>(null);
   
   const handlePlayCard = useCallback(async (cardId: string, playerId: string, targetId?: string) => {
@@ -281,8 +292,7 @@ export default function Home() {
     logger.groupEnd();
     
     setGameState(newState);
-    setSelectedCard(null);
-    setSelectedPlayerId(null);
+    setTargetingState(null);
   }, [gameState]);
 
   const handleSelectCard = useCallback((cardId: string, playerId: string) => {
@@ -292,20 +302,28 @@ export default function Home() {
     const card = player.hand.find(c => c.id === cardId);
     if (!card || (card.cost && card.cost > player.currentEE)) {
         console.log("Not enough EE or card not found");
-        setSelectedCard(null);
-        setSelectedPlayerId(null);
+        setTargetingState(null);
         return;
     }
     
-    // If the card is a non-targeted type, play it immediately
     if (nonTargetedCardNames.includes(card.name)) {
         handlePlayCard(cardId, playerId);
         return;
     }
 
-    console.log(`[CLIENT] Selected card: ${card.name}`);
-    setSelectedCard(prevId => prevId === cardId ? null : cardId);
-    setSelectedPlayerId(playerId);
+    if (playerTargetedCardNames.includes(card.name)) {
+        console.log(`[CLIENT] Card ${card.name} requires player target.`);
+        setTargetingState({ type: 'card_player', cardId, playerId });
+        return;
+    }
+
+    // Default to minion/slot targeting
+    console.log(`[CLIENT] Selected card: ${card.name} for minion/slot targeting.`);
+    setTargetingState(prevState => 
+      (prevState?.type === 'card_minion' && prevState.cardId === cardId) 
+      ? null 
+      : { type: 'card_minion', cardId, playerId }
+    );
   }, [gameState, handlePlayCard]);
 
   const handleUseCipherAbility = useCallback(async ({ playerId, isAscended, abilityIndex, targetId }: { playerId: string; isAscended: boolean; abilityIndex: number; targetId?: string }) => {
@@ -320,6 +338,7 @@ export default function Home() {
         targetId,
     });
     setGameState(newState);
+    setTargetingState(null);
   }, [gameState]);
 
   const handleInitiateTargeting = useCallback((playerId: string, isAscended: boolean, abilityIndex: number) => {
@@ -327,22 +346,27 @@ export default function Home() {
     if (!player || !player.isHuman) return;
 
     console.log(`Player ${playerId} is targeting for ability ${abilityIndex}`);
-    setTargetingState({ playerId, isAscended, abilityIndex });
+    setTargetingState({ type: 'cipher', playerId, isAscended, abilityIndex });
   }, [gameState.players]);
   
   const handleSelectTarget = useCallback(async (targetId: string) => {
-    if (targetingState) { // Cipher ability targeting
+    if (!targetingState) {
+        console.warn("handleSelectTarget called without a valid targeting context.");
+        return;
+    }
+    
+    if (targetingState.type === 'cipher') {
         console.log(`Target ${targetId} selected for player ${targetingState.playerId}`);
         await handleUseCipherAbility({ ...targetingState, targetId });
-        setTargetingState(null);
-    } else if (selectedCardId && selectedPlayerId) { // Card targeting
-        console.log(`Card ${selectedCardId} from player ${selectedPlayerId} targets ${targetId}`);
-        // This assumes the card needs a minion target, which is the primary use case for targeting right now
-        await handlePlayCard(selectedCardId, selectedPlayerId, targetId);
-    } else {
-       console.warn("handleSelectTarget called without a valid targeting context.");
+    } else if (targetingState.type === 'card_minion') {
+        console.log(`Card ${targetingState.cardId} from player ${targetingState.playerId} targets minion ${targetId}`);
+        await handlePlayCard(targetingState.cardId, targetingState.playerId, targetId);
+    } else if (targetingState.type === 'card_player') {
+        console.log(`Card ${targetingState.cardId} from player ${targetingState.playerId} targets player ${targetId}`);
+        await handlePlayCard(targetingState.cardId, targetingState.playerId, targetId);
     }
-  }, [targetingState, selectedCardId, selectedPlayerId, handleUseCipherAbility, handlePlayCard]);
+    setTargetingState(null);
+  }, [targetingState, handleUseCipherAbility, handlePlayCard]);
 
   const handleAscendCipher = useCallback((playerId: string) => {
     setGameState(prevGameState => {
@@ -422,15 +446,18 @@ export default function Home() {
   }, []);
 
   const handleSelectSlot = useCallback((slotId: string) => {
-    if (!selectedCardId || !selectedPlayerId) return;
+    if (!targetingState || targetingState.type !== 'card_slot') return;
     
-    console.log(`[CLIENT] Card ${selectedCardId} from player ${selectedPlayerId} placed in slot ${slotId}`);
-    handlePlayCard(selectedCardId, selectedPlayerId, slotId);
-  }, [selectedCardId, selectedPlayerId, handlePlayCard]);
+    console.log(`[CLIENT] Card ${targetingState.cardId} from player ${targetingState.playerId} placed in slot ${slotId}`);
+    handlePlayCard(targetingState.cardId, targetingState.playerId, slotId);
+  }, [targetingState, handlePlayCard]);
   
 
-  const isTargeting = targetingState !== null || (selectedCardId !== null && !nonTargetedCardNames.includes(gameState.players.find(p => p.id === selectedPlayerId)?.hand.find(c => c.id === selectedCardId)?.name || ''));
-  const targetableMinions = isTargeting ? gameState.minions.map(m => m.id) : [];
+  const isTargetingMinions = targetingState?.type === 'cipher' || targetingState?.type === 'card_minion';
+  const targetableMinions = isTargetingMinions ? gameState.minions.map(m => m.id) : [];
+
+  const isTargetingPlayers = targetingState?.type === 'card_player';
+  const targetablePlayers = isTargetingPlayers ? gameState.players.map(p => p.id) : [];
 
   return (
       <div className="flex h-screen w-full bg-background text-foreground">
@@ -444,10 +471,9 @@ export default function Home() {
               onUseCipherAbility={handleUseCipherAbility}
               onAscendCipher={handleAscendCipher}
               onEndTurn={handleEndTurn}
-              selectedCardId={selectedCardId}
-              selectedPlayerId={selectedPlayerId}
-              isTargeting={isTargeting}
+              targetingState={targetingState}
               targetableMinions={targetableMinions}
+              targetablePlayers={targetablePlayers}
               onSelectTarget={handleSelectTarget}
               onInitiateTargeting={handleInitiateTargeting}
             />
@@ -462,3 +488,5 @@ export default function Home() {
       </div>
   );
 }
+
+    

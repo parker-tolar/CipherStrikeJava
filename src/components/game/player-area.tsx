@@ -1,6 +1,6 @@
 import type { PlayerState } from '@/lib/types';
 import { PlayerHand } from './player-hand';
-import { User, Heart, Zap, Swords, Sparkles, ChevronsUp } from 'lucide-react';
+import { User, Heart, Zap, Sparkles, ChevronsUp } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip';
@@ -11,27 +11,27 @@ import { Separator } from '../ui/separator';
 interface PlayerAreaProps {
   player: PlayerState;
   onSelectCard: (cardId: string, playerId: string) => void;
-  onSelectSlot: (slotId: string) => void;
   onUseCipherAbility: (args: { playerId: string; isAscended: boolean; abilityIndex: number; targetId?: string }) => void;
   onAscendCipher: (playerId: string) => void;
   selectedCardId: string | null;
-  selectedPlayerId: string | null;
   position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
   isPlayerTurn: boolean;
   onInitiateTargeting: (playerId: string, isAscended: boolean, abilityIndex: number) => void;
+  isTargetable?: boolean;
+  onSelectTarget?: () => void;
 }
 
 export function PlayerArea({ 
   player, 
   onSelectCard, 
-  onSelectSlot, 
-  selectedCardId, 
-  selectedPlayerId, 
+  selectedCardId,
   onUseCipherAbility, 
   onAscendCipher, 
   position, 
   isPlayerTurn,
-  onInitiateTargeting
+  onInitiateTargeting,
+  isTargetable = false,
+  onSelectTarget
  }: PlayerAreaProps) {
   const isTop = position.includes('top');
   const isMobile = useIsMobile();
@@ -47,10 +47,6 @@ export function PlayerArea({
     : 'text-green-400';
 
   const canTakeAction = player.isHuman && isPlayerTurn;
-  
-  // A player can only use one ability per turn.
-  const abilityUsedThisTurn = player.cipherAbilityUsed || (player.hand.length < 5); // Example of another action
-  
   const canUseAbility = canTakeAction && !player.cipherAbilityUsed;
   const canAscend = canTakeAction && !player.cipherAscended && player.currentEE >= 10;
 
@@ -72,14 +68,18 @@ export function PlayerArea({
             <TooltipTrigger asChild>
               <PopoverTrigger asChild>
                 <div
+                  onClick={isTargetable ? onSelectTarget : undefined}
                   data-color={player.color}
                   className={cn(
-                  "w-12 h-12 sm:w-16 sm:h-16 rounded-full border-2 flex items-center justify-center shrink-0 cursor-pointer hover:scale-110 transition-transform",
+                  "w-12 h-12 sm:w-16 sm:h-16 rounded-full border-2 flex items-center justify-center shrink-0 transition-transform",
+                  isTargetable 
+                    ? "cursor-pointer scale-110 ring-4 ring-primary animate-pulse" 
+                    : "hover:scale-110",
                   "data-[color=green]:bg-green-800/50 data-[color=green]:border-green-400",
                   "data-[color=red]:bg-red-800/50 data-[color=red]:border-red-400",
                   "data-[color=blue]:bg-blue-800/50 data-[color=blue]:border-blue-400",
                   "data-[color=yellow]:bg-yellow-700/50 data-[color=yellow]:border-yellow-400",
-                  player.cipherAscended && "ring-4 ring-primary animate-pulse"
+                  player.cipherAscended && !isTargetable && "ring-4 ring-primary animate-pulse"
                 )}>
                   <User className="w-6 h-6 sm:w-8 sm:h-8 text-primary" />
                 </div>
@@ -148,7 +148,7 @@ export function PlayerArea({
             hand={player.hand}
             isHuman={player.isHuman}
             onSelectCard={(cardId) => onSelectCard(cardId, player.id)}
-            selectedCardId={selectedPlayerId === player.id ? selectedCardId : null}
+            selectedCardId={selectedCardId}
             playerColor={player.color}
             currentEE={player.currentEE}
             canTakeAction={canTakeAction}
@@ -211,3 +211,5 @@ export function PlayerArea({
     </div>
   );
 }
+
+    
