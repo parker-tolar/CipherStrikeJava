@@ -87,6 +87,15 @@ export interface GameState {
   d20Roll: number;
 }
 
+export interface CardAbilityContext {
+  card: GameCardData;
+  playerId: string;
+  gameState: GameState;
+  targetId?: string;
+  isNestedCall?: boolean;
+}
+
+
 // Zod Schemas for Titan Challenge Flow
 export const GenerateTitanChallengeInputSchema = z.object({
   d20Roll: z.number().describe('The result of a d20 roll, used to scale the threat level.'),

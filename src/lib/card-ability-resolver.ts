@@ -1,12 +1,14 @@
 // @/lib/card-ability-resolver.ts
 'use server';
 
-import type { GameState, GameCardData, PlayerState, MinionState } from '@/lib/types';
+import type { GameState, GameCardData, PlayerState, MinionState, CardAbilityContext } from '@/lib/types';
 import { cloneDeep } from 'lodash';
+
+// --- Helper Functions ---
 
 /**
  * Draws a specified number of cards from a player's deck to their hand.
- * This is a helper function and does not modify the state directly, but returns the new hand and deck.
+ * Returns the updated hand and deck for the player.
  */
 function drawCards(player: PlayerState, amount: number): { hand: GameCardData[], deck: GameCardData[] } {
     const newCards = player.deck.slice(0, amount);
@@ -15,308 +17,537 @@ function drawCards(player: PlayerState, amount: number): { hand: GameCardData[],
     return { hand: newHand, deck: remainingDeck };
 }
 
-interface CardAbilityContext {
-  card: GameCardData;
-  playerId: string;
-  gameState: GameState;
-  targetId?: string;
-  isNestedCall?: boolean;
+/**
+ * Gets a target minion from the game state if the targetId is valid.
+ */
+function getTargetMinion(state: GameState, targetId?: string): MinionState | undefined {
+    if (!targetId) return undefined;
+    return state.minions.find(m => m.id === targetId);
 }
 
-export async function resolveCardAbility({
-  card,
-  playerId,
-  gameState,
-  targetId,
-  isNestedCall = false,
-}: CardAbilityContext): Promise<GameState> {
-  const state = cloneDeep(gameState);
-  const initialMinionCount = state.minions.length;
+/**
+ * Gets a target player from the game state if the targetId is valid.
+ */
+function getTargetPlayer(state: GameState, targetId?: string): PlayerState | undefined {
+  if (!targetId) return undefined;
+  return state.players.find(p => p.id === targetId);
+}
 
-  const player = state.players.find(p => p.id === playerId);
-  if (!player) return state;
-
-  const getTargetMinion = (): MinionState | undefined => targetId ? state.minions.find(m => m.id === targetId) : undefined;
-  const getTargetPlayer = (): PlayerState | undefined => targetId ? state.players.find(p => p.id === targetId) : undefined;
-  
-  const damageMinion = (minionId: string, amount: number) => {
+/**
+ * Deals damage to a specific minion.
+ */
+function damageMinion(state: GameState, minionId: string, amount: number): void {
     const minion = state.minions.find(m => m.id === minionId);
     if (minion) {
       minion.hp -= amount;
     }
-  };
+}
 
-  const damageTitan = (amount: number) => {
+/**
+ * Deals damage to the Titan's Veil or HP directly.
+ */
+function damageTitan(state: GameState, amount: number): void {
     if (state.veilIntegrity > 0) {
       state.veilIntegrity = Math.max(0, state.veilIntegrity - amount);
     } else {
       state.titanHP = Math.max(0, state.titanHP - amount);
     }
-  };
+    if (state.veilIntegrity <= 0) {
+        state.veilTargetable = true;
+    }
+}
 
-  switch (card.name) {
-    // --- GREEN CARDS ---
-     case "Genesis Flow":
-      const cardsToCast = player.deck.slice(0, 3);
-      player.deck = player.deck.slice(3); // Consume the cards
-      for (const cardToCast of cardsToCast) {
-          await resolveCardAbility({
-              card: cardToCast,
-              playerId,
-              gameState: state,
-              isNestedCall: true,
-          });
-      }
-      break;
-    case "Non-renewable Energy":
-      player.eeMax = Math.max(0, player.eeMax - 2);
-      player.currentEE = Math.min(player.currentEE, player.eeMax);
-      damageTitan(6);
-      break;
-    case "Rejuvinate":
-      player.eeMax += 2;
-      player.currentEE += 2;
-      break;
-    case "Flourish":
-      state.players.forEach(p => { if(p.isHuman) p.eeMax += 1 });
-      const wesnik = state.players.find(p => p.id === 'wesnik');
-      if(wesnik) wesnik.cipherHP += 1;
-      break;
-    case "Thorn Snare":
-      const targetMinion_TS = getTargetMinion();
-      if(targetMinion_TS) targetMinion_TS.paralyzed = true;
-      break;
-    case "Cipher Surge":
-       state.players.forEach(p => { if(p.cipherHP > 0) p.eeMax += 1; });
-      break;
-    case "Verdant Decontamination":
-      player.eeMax += 1;
-      state.minions.forEach(m => damageMinion(m.id, 2));
-      break;
-    case "Verdant Fury":
-      damageTitan(5);
-      state.corePower += 5;
-      break;
-    case "Power Cell Research":
-      const activeCiphers_PCR = state.players.filter(p => p.isHuman && p.cipherHP > 0).length;
-      state.players.forEach(p => { if(p.isHuman) p.eeMax += 1; });
-      player.eeMax += activeCiphers_PCR;
-      break;
-    case "Reroute Power":
-        state.corePower += player.currentEE;
-        player.currentEE = 0;
-      break;
-    case "Power Experiment":
-        const x_PE = player.currentEE;
-        player.currentEE = 0;
-        state.corePower += x_PE;
-        player.cipherHP += x_PE;
-        break;
-    case "Research Dividends":
-        player.eeMax += 3;
-        const targetMinion_RD = getTargetMinion();
-        if(targetMinion_RD) targetMinion_RD.paralyzed = true;
-        break;
-    case "Energy Surplus":
-        const targetPlayer_ES = getTargetPlayer();
-        if(targetPlayer_ES) {
-            targetPlayer_ES.eeMax += player.currentEE;
-            player.currentEE = 0;
-        }
-      break;
+/**
+ * Placeholder for handling infusion card effects.
+ */
+async function resolveInfusionEffect(card: GameCardData, player: PlayerState, gameState: GameState, passedCheck: boolean): Promise<GameState> {
+    console.log(`Infusion card '${card.name}' played by ${player.name}. Knowledge check passed: ${passedCheck}`);
+    // In a real implementation, this would parse card.description and apply win/loss effects.
+    return gameState;
+}
 
-    // --- RED CARDS ---
-    case "Warp Zone":
-        const targetMinion_WZ = getTargetMinion();
-        if(targetMinion_WZ) {
-            state.minions = state.minions.filter(m => m.id !== targetMinion_WZ.id);
-        }
-        const { hand: hand_WZ, deck: deck_WZ } = drawCards(player, 1);
-        player.hand = hand_WZ;
-        player.deck = deck_WZ;
-      break;
-    case "Political Disagreement":
-        state.players.forEach(p => { if(p.cipherHP > 0) p.cipherHP -=1; });
-        state.corePower = Math.max(0, state.corePower - 10);
-        state.minions.forEach(m => damageMinion(m.id, 4));
-        const { hand: hand_PD, deck: deck_PD } = drawCards(player, 1);
-        player.hand = hand_PD;
-        player.deck = deck_PD;
-        break;
-    case "Plasma Bindings":
-        state.minions.forEach(m => {
-            damageMinion(m.id, 1);
-            m.paralyzed = true;
-        });
-        break;
-    case "Welding Accident":
-        const roll_WA = Math.floor(Math.random() * 6) + 1;
-        state.minions.slice(0, 3).forEach(m => damageMinion(m.id, roll_WA));
-        state.corePower = Math.max(0, state.corePower - 10);
-        break;
-    case "Alloy Smelting":
-        state.players.forEach(p => {
-            if(p.cipherHP > 0) {
-                p.cipherHP += 2;
-                state.corePower = Math.max(0, state.corePower - 2);
-            }
-        });
-        break;
-    case "Geothermic Static":
-        state.minions.forEach(m => damageMinion(m.id, 3));
-        // We'll calculate defeated minions after the switch
-        break;
-    case "Fusion Augmentation":
-        state.players.forEach(p => { if(p.cipherHP > 0) p.cipherHP += 3; });
-        state.corePower = Math.max(0, state.corePower - 5);
-        const { hand: hand_FA, deck: deck_FA } = drawCards(player, 1);
-        player.hand = hand_FA;
-        player.deck = deck_FA;
-        break;
-    case "Meteor Shower":
-        const damage_MS = player.currentEE;
-        state.minions.forEach(m => damageMinion(m.id, damage_MS));
-        damageTitan(damage_MS);
-        const { hand: hand_MS, deck: deck_MS } = drawCards(player, 1);
-        player.hand = hand_MS;
-        player.deck = deck_MS;
-        break;
-    case "Exhaust Burst":
-        damageTitan(5);
-        const { hand: hand_EB, deck: deck_EB } = drawCards(player, 2);
-        player.hand = hand_EB;
-        player.deck = deck_EB;
-        break;
+// --- Card Effect Handlers ---
 
-    // --- BLUE CARDS ---
-    case "Temporal Guard":
-      // Needs status effect system
-      break;
-    case "Future Circuitry":
-        const { hand: hand_FC, deck: deck_FC } = drawCards(player, 3);
-        player.hand = hand_FC;
-        player.deck = deck_FC;
-        break;
-    case "Temporal Displacement":
-        const targetMinion_TD = getTargetMinion();
-        if(targetMinion_TD) targetMinion_TD.positionIndex = Math.max(0, targetMinion_TD.positionIndex - 1);
-        const { hand: hand_TD, deck: deck_TD } = drawCards(player, 1);
-        player.hand = hand_TD;
-        player.deck = deck_TD;
-        break;
-    case "Rapid Cooling":
-        const targetMinion_RC = getTargetMinion();
-        if(targetMinion_RC) targetMinion_RC.paralyzed = true;
-        const { hand: hand_RC, deck: deck_RC } = drawCards(player, 1);
-        player.hand = hand_RC;
-        player.deck = deck_RC;
-        break;
-    case "Chronosurge":
-    case "Chronoshield":
-        state.players.forEach(p => { if(p.id !== player.id && p.isHuman) p.eeMax += 1; });
-        const { hand: hand_CS, deck: deck_CS } = drawCards(player, 2);
-        player.hand = hand_CS;
-        player.deck = deck_CS;
-        break;
-    case "Temporal Paradox":
-      // Needs status effect system
-      break;
-    case "Projection Model":
-        const { hand: hand_PM, deck: deck_PM } = drawCards(player, 4);
-        player.hand = hand_PM;
-        player.deck = deck_PM;
-        damageTitan(3);
-        break;
-    case "Ctrl+C/Ctrl+V":
-        const { hand: hand_CCV, deck: deck_CCV } = drawCards(player, 1);
-        player.hand = hand_CCV;
-        player.deck = deck_CCV;
-        break;
-    case "Temporal Strike":
-        damageTitan(7);
-        state.minions.slice(0, 7).forEach(m => m.positionIndex = Math.max(0, m.positionIndex - 2));
-        break;
+async function handleGenesisFlow({ card, playerId, gameState, isNestedCall }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    const player = state.players.find(p => p.id === playerId);
+    if (!player) return state;
+
+    const cardsToCast = player.deck.slice(0, 3);
+    player.deck = player.deck.slice(3); // Consume the cards
+
+    for (const cardToCast of cardsToCast) {
+      // It's important to await each resolution as it may affect the state for the next card
+      const nextState = await resolveCardAbility({
+          card: cardToCast,
+          playerId,
+          gameState: state,
+          isNestedCall: true,
+      });
+      // Update state for the next iteration
+      Object.assign(state, nextState);
+    }
+    return state;
+}
+
+async function handleNonRenewableEnergy({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    const player = state.players.find(p => p.id === playerId);
+    if (!player) return state;
+
+    player.eeMax = Math.max(0, player.eeMax - 2);
+    player.currentEE = Math.min(player.currentEE, player.eeMax);
+    damageTitan(state, 6);
+    return state;
+}
+
+async function handleRejuvinate({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    const player = state.players.find(p => p.id === playerId);
+    if (!player) return state;
+
+    player.eeMax += 2;
+    player.currentEE += 2;
+    return state;
+}
+
+async function handleFlourish({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    state.players.forEach(p => { if (p.isHuman) p.eeMax += 1 });
+    const wesnik = state.players.find(p => p.id === 'wesnik');
+    if (wesnik) wesnik.cipherHP += 1;
+    return state;
+}
+
+async function handleThornSnare({ card, playerId, gameState, targetId }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    const targetMinion = getTargetMinion(state, targetId);
+    if (targetMinion) targetMinion.paralyzed = true;
+    return state;
+}
+
+async function handleCipherSurge({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    state.players.forEach(p => { if (p.cipherHP > 0) p.eeMax += 1; });
+    return state;
+}
+
+async function handleVerdantDecontamination({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    const player = state.players.find(p => p.id === playerId);
+    if (!player) return state;
     
-    // --- WHITE CARDS ---
-    case "Urana’s Protection":
-      // Needs status effect system for shields
-      break;
-    case "Urana’s Phalanx":
-      // Needs status effect system for shields
-      break;
-    case "EMP":
-        damageTitan(10);
-        state.players.forEach(p => { if(p.isHuman) p.eeMax += 1; });
-        break;
-    case "Stress Test":
-      // Needs ability to call other abilities
-      break;
-    case "EMP MKII":
-        damageTitan(20);
-        break;
-    case "Security Protocol":
-        const { hand: hand_SP, deck: deck_SP } = drawCards(player, 2);
-        player.hand = hand_SP;
-        player.deck = deck_SP;
-        break;
-    case "Radiation Blast":
-        state.minions.forEach(m => {
-            damageMinion(m.id, 3);
-        });
-        damageTitan(3);
-        break;
-    case "Light of Clarity":
-      // Needs ability to call other abilities
-      break;
-    case "Routine Maintenance":
-        const roll_RM = Math.floor(Math.random() * 6) + 1;
-        const activeCiphers_RM = state.players.filter(p => p.isHuman && p.cipherHP > 0).length;
-        state.corePower += roll_RM * activeCiphers_RM;
-        const { hand: hand_RM, deck: deck_RM } = drawCards(player, 1);
-        player.hand = hand_RM;
-        player.deck = deck_RM;
-        break;
-    case "Frequency Clarity":
-        const { hand: hand_FCL, deck: deck_FCL } = drawCards(player, 2);
-        player.hand = hand_FCL;
-        player.deck = deck_FCL;
-        break;
-    case "Planned Maintenance":
-        state.corePower += 10;
-        break;
-    case "Patent Approval":
-        state.corePower += 5;
-        player.eeMax += 2;
-        break;
+    player.eeMax += 1;
+    state.minions.forEach(m => damageMinion(state, m.id, 2));
+    return state;
+}
 
-    // --- Infusion Cards ---
-    case "Blue Infusion":
-    case "Green Infusion":
-    case "Red Infusion":
-    case "White Infusion":
-        // Logic not yet implemented.
-        break;
+async function handleVerdantFury({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    damageTitan(state, 5);
+    state.corePower += 5;
+    return state;
+}
 
-    default:
-      console.warn(`Card ability not implemented: ${card.name}`);
-      break;
-  }
+async function handlePowerCellResearch({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    const player = state.players.find(p => p.id === playerId);
+    if (!player) return state;
+
+    const activeCiphers = state.players.filter(p => p.isHuman && p.cipherHP > 0).length;
+    state.players.forEach(p => { if (p.isHuman) p.eeMax += 1; });
+    player.eeMax += activeCiphers;
+    return state;
+}
+
+async function handleReroutePower({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    const player = state.players.find(p => p.id === playerId);
+    if (!player) return state;
+
+    state.corePower += player.currentEE;
+    player.currentEE = 0;
+    return state;
+}
+
+async function handlePowerExperiment({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    const player = state.players.find(p => p.id === playerId);
+    if (!player) return state;
+
+    const x = player.currentEE;
+    player.currentEE = 0;
+    state.corePower += x;
+    player.cipherHP += x;
+    return state;
+}
+
+async function handleResearchDividends({ card, playerId, gameState, targetId }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    const player = state.players.find(p => p.id === playerId);
+    if (!player) return state;
+
+    player.eeMax += 3;
+    const targetMinion = getTargetMinion(state, targetId);
+    if (targetMinion) targetMinion.paralyzed = true;
+    return state;
+}
+
+async function handleEnergySurplus({ card, playerId, gameState, targetId }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    const player = state.players.find(p => p.id === playerId);
+    const targetPlayer = getTargetPlayer(state, targetId);
+    if (player && targetPlayer) {
+        targetPlayer.eeMax += player.currentEE;
+        player.currentEE = 0;
+    }
+    return state;
+}
+
+async function handleWarpZone({ card, playerId, gameState, targetId }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    const player = state.players.find(p => p.id === playerId);
+    if (!player) return state;
+    
+    const targetMinion = getTargetMinion(state, targetId);
+    if (targetMinion) {
+        state.minions = state.minions.filter(m => m.id !== targetMinion.id);
+    }
+    const { hand, deck } = drawCards(player, 1);
+    player.hand = hand;
+    player.deck = deck;
+    return state;
+}
+
+async function handlePoliticalDisagreement({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    const player = state.players.find(p => p.id === playerId);
+    if (!player) return state;
+
+    state.players.forEach(p => { if (p.cipherHP > 0) p.cipherHP -= 1; });
+    state.corePower = Math.max(0, state.corePower - 10);
+    state.minions.forEach(m => damageMinion(state, m.id, 4));
+    const { hand, deck } = drawCards(player, 1);
+    player.hand = hand;
+    player.deck = deck;
+    return state;
+}
+
+async function handlePlasmaBindings({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    state.minions.forEach(m => {
+        damageMinion(state, m.id, 1);
+        m.paralyzed = true;
+    });
+    return state;
+}
+
+async function handleWeldingAccident({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    const roll = Math.floor(Math.random() * 6) + 1;
+    state.minions.slice(0, 3).forEach(m => damageMinion(state, m.id, roll));
+    state.corePower = Math.max(0, state.corePower - 10);
+    return state;
+}
+
+async function handleAlloySmelting({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    state.players.forEach(p => {
+        if (p.cipherHP > 0) {
+            p.cipherHP += 2;
+            state.corePower = Math.max(0, state.corePower - 2);
+        }
+    });
+    return state;
+}
+
+async function handleGeothermicStatic({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    const player = state.players.find(p => p.id === playerId);
+    if (!player) return state;
+
+    const initialMinionCount = state.minions.length;
+    state.minions.forEach(m => damageMinion(state, m.id, 3));
+    const defeatedCount = initialMinionCount - state.minions.filter(m => m.hp > 0).length;
+    
+    if (defeatedCount > 0) {
+        const { hand, deck } = drawCards(player, defeatedCount);
+        player.hand = hand;
+        player.deck = deck;
+    }
+    return state;
+}
+
+async function handleFusionAugmentation({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    const player = state.players.find(p => p.id === playerId);
+    if (!player) return state;
+
+    state.players.forEach(p => { if (p.cipherHP > 0) p.cipherHP += 3; });
+    state.corePower = Math.max(0, state.corePower - 5);
+    const { hand, deck } = drawCards(player, 1);
+    player.hand = hand;
+    player.deck = deck;
+    return state;
+}
+
+async function handleMeteorShower({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    const player = state.players.find(p => p.id === playerId);
+    if (!player) return state;
+
+    const damage = player.currentEE;
+    state.minions.forEach(m => damageMinion(state, m.id, damage));
+    damageTitan(state, damage);
+    const { hand, deck } = drawCards(player, 1);
+    player.hand = hand;
+    player.deck = deck;
+    return state;
+}
+
+async function handleExhaustBurst({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    const player = state.players.find(p => p.id === playerId);
+    if (!player) return state;
+    
+    damageTitan(state, 5);
+    const { hand, deck } = drawCards(player, 2);
+    player.hand = hand;
+    player.deck = deck;
+    return state;
+}
+
+async function handleFutureCircuitry({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    const player = state.players.find(p => p.id === playerId);
+    if (!player) return state;
+
+    const { hand, deck } = drawCards(player, 3);
+    player.hand = hand;
+    player.deck = deck;
+    return state;
+}
+
+async function handleTemporalDisplacement({ card, playerId, gameState, targetId }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    const player = state.players.find(p => p.id === playerId);
+    if (!player) return state;
+
+    const targetMinion = getTargetMinion(state, targetId);
+    if (targetMinion) targetMinion.positionIndex = Math.max(0, targetMinion.positionIndex - 1);
+    
+    const { hand, deck } = drawCards(player, 1);
+    player.hand = hand;
+    player.deck = deck;
+    return state;
+}
+
+async function handleRapidCooling({ card, playerId, gameState, targetId }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    const player = state.players.find(p => p.id === playerId);
+    if (!player) return state;
+
+    const targetMinion = getTargetMinion(state, targetId);
+    if (targetMinion) targetMinion.paralyzed = true;
+
+    const { hand, deck } = drawCards(player, 1);
+    player.hand = hand;
+    player.deck = deck;
+    return state;
+}
+
+async function handleChronoSurgeOrShield({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    const player = state.players.find(p => p.id === playerId);
+    if (!player) return state;
+
+    state.players.forEach(p => { if (p.id !== playerId && p.isHuman) p.eeMax += 1; });
+    const { hand, deck } = drawCards(player, 2);
+    player.hand = hand;
+    player.deck = deck;
+    return state;
+}
+
+async function handleProjectionModel({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    const player = state.players.find(p => p.id === playerId);
+    if (!player) return state;
+
+    const { hand, deck } = drawCards(player, 4);
+    player.hand = hand;
+    player.deck = deck;
+    damageTitan(state, 3);
+    return state;
+}
+
+async function handleCtrlCCtrlV({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    const player = state.players.find(p => p.id === playerId);
+    if (!player) return state;
+    // Note: Actual card duplication logic is complex and not implemented.
+    // This just draws a card as a placeholder effect.
+    const { hand, deck } = drawCards(player, 1);
+    player.hand = hand;
+    player.deck = deck;
+    return state;
+}
+
+async function handleTemporalStrike({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    damageTitan(state, 7);
+    state.minions.slice(0, 7).forEach(m => m.positionIndex = Math.max(0, m.positionIndex - 2));
+    return state;
+}
+
+async function handleEMP({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    damageTitan(state, 10);
+    state.players.forEach(p => { if (p.isHuman) p.eeMax += 1; });
+    return state;
+}
+
+async function handleEMPMKII({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    damageTitan(state, 20);
+    return state;
+}
+
+async function handleSecurityProtocol({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    const player = state.players.find(p => p.id === playerId);
+    if (!player) return state;
+    // Note: Shielding logic not implemented yet.
+    const { hand, deck } = drawCards(player, 2);
+    player.hand = hand;
+    player.deck = deck;
+    return state;
+}
+
+async function handleRadiationBlast({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    state.minions.forEach(m => damageMinion(state, m.id, 3));
+    damageTitan(state, 3);
+    return state;
+}
+
+async function handleRoutineMaintenance({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    const player = state.players.find(p => p.id === playerId);
+    if (!player) return state;
+
+    const roll = Math.floor(Math.random() * 6) + 1;
+    const activeCiphers = state.players.filter(p => p.isHuman && p.cipherHP > 0).length;
+    state.corePower += roll * activeCiphers;
+    const { hand, deck } = drawCards(player, 1);
+    player.hand = hand;
+    player.deck = deck;
+    return state;
+}
+
+async function handleFrequencyClarity({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    const player = state.players.find(p => p.id === playerId);
+    if (!player) return state;
+    // Note: Allowing two abilities is complex and not implemented.
+    const { hand, deck } = drawCards(player, 2);
+    player.hand = hand;
+    player.deck = deck;
+    return state;
+}
+
+async function handlePlannedMaintenance({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    state.corePower += 10;
+    return state;
+}
+
+async function handlePatentApproval({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    const player = state.players.find(p => p.id === playerId);
+    if (!player) return state;
+    state.corePower += 5;
+    player.eeMax += 2;
+    return state;
+}
+
+// --- Card Effects Map ---
+
+const cardEffectsMap: Record<string, (ctx: CardAbilityContext) => Promise<GameState>> = {
+  // Green Cards
+  "Genesis Flow": handleGenesisFlow,
+  "Non-renewable Energy": handleNonRenewableEnergy,
+  "Rejuvinate": handleRejuvinate,
+  "Flourish": handleFlourish,
+  "Thorn Snare": handleThornSnare,
+  "Cipher Surge": handleCipherSurge,
+  "Verdant Decontamination": handleVerdantDecontamination,
+  "Verdant Fury": handleVerdantFury,
+  "Power Cell Research": handlePowerCellResearch,
+  "Reroute Power": handleReroutePower,
+  "Power Experiment": handlePowerExperiment,
+  "Research Dividends": handleResearchDividends,
+  "Energy Surplus": handleEnergySurplus,
+  // Red Cards
+  "Warp Zone": handleWarpZone,
+  "Political Disagreement": handlePoliticalDisagreement,
+  "Plasma Bindings": handlePlasmaBindings,
+  "Welding Accident": handleWeldingAccident,
+  "Alloy Smelting": handleAlloySmelting,
+  "Geothermic Static": handleGeothermicStatic,
+  "Fusion Augmentation": handleFusionAugmentation,
+  "Meteor Shower": handleMeteorShower,
+  "Exhaust Burst": handleExhaustBurst,
+  // Blue Cards
+  "Temporal Guard": async (ctx) => ctx.gameState, // Placeholder
+  "Future Circuitry": handleFutureCircuitry,
+  "Temporal Displacement": handleTemporalDisplacement,
+  "Rapid Cooling": handleRapidCooling,
+  "Chronosurge": handleChronoSurgeOrShield,
+  "Chronoshield": handleChronoSurgeOrShield,
+  "Temporal Paradox": async (ctx) => ctx.gameState, // Placeholder
+  "Projection Model": handleProjectionModel,
+  "Ctrl+C/Ctrl+V": handleCtrlCCtrlV,
+  "Temporal Strike": handleTemporalStrike,
+  // White Cards
+  "Urana’s Protection": async (ctx) => ctx.gameState, // Placeholder
+  "Urana’s Phalanx": async (ctx) => ctx.gameState, // Placeholder
+  "EMP": handleEMP,
+  "Stress Test": async (ctx) => ctx.gameState, // Placeholder
+  "EMP MKII": handleEMPMKII,
+  "Security Protocol": handleSecurityProtocol,
+  "Radiation Blast": handleRadiationBlast,
+  "Light of Clarity": async (ctx) => ctx.gameState, // Placeholder
+  "Routine Maintenance": handleRoutineMaintenance,
+  "Frequency Clarity": handleFrequencyClarity,
+  "Planned Maintenance": handlePlannedMaintenance,
+  "Patent Approval": handlePatentApproval,
+};
+
+
+// --- Main Resolver ---
+
+export async function resolveCardAbility(context: CardAbilityContext): Promise<GameState> {
+  const { card, playerId, gameState } = context;
+  const player = gameState.players.find(p => p.id === playerId);
+
+  if (!player) return gameState;
   
-  const minionsBeforeFilter = state.minions.filter(m => m.hp > 0);
-  const newlyDefeatedCount = initialMinionCount - minionsBeforeFilter.length;
-
-  if (card.name === 'Geothermic Static' && newlyDefeatedCount > 0) {
-      const { hand, deck } = drawCards(player, newlyDefeatedCount);
-      player.hand = hand;
-      player.deck = deck;
-  }
-  
-  if (state.veilIntegrity <= 0) {
-    state.veilTargetable = true;
+  // Handle infusions separately
+  if (card.type === 'Infusion') {
+    // In a real implementation, this would involve a knowledge check.
+    const passedCheck = Math.random() > 0.5; 
+    return await resolveInfusionEffect(card, player, gameState, passedCheck);
   }
 
-  // Filter out defeated minions
-  state.minions = state.minions.filter(m => m.hp > 0);
-  
-  return state;
+  // Use the map to find the correct handler
+  const handler = cardEffectsMap[card.name];
+  if (handler) {
+    const newState = await handler(context);
+    // Final cleanup of defeated minions
+    newState.minions = newState.minions.filter(m => m.hp > 0);
+    return newState;
+  }
+
+  console.warn(`Card ability not implemented: ${card.name}`);
+  return gameState;
 }
