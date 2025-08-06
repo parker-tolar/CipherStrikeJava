@@ -2,7 +2,7 @@
 // @/lib/cipher-ability-resolver.ts
 'use server';
 
-import type { GameState, GameCardData, PlayerState } from '@/lib/types';
+import type { GameState, GameCardData, PlayerState, CipherAbilityContext } from '@/lib/types';
 import { cipherCards } from '@/lib/card-data/cipher-cards';
 import { cloneDeep } from 'lodash';
 
@@ -17,14 +17,6 @@ function drawCards(player: PlayerState, amount: number): { hand: GameCardData[],
     return { hand: newHand, deck: remainingDeck };
 }
 
-interface CipherAbilityContext {
-  playerId: string;
-  isAscended: boolean;
-  abilityIndex: number;
-  gameState: GameState;
-  targetId?: string;
-  recursionCount?: number; // Guard against infinite loops
-}
 
 export async function resolveCipherAbility({
   playerId,
@@ -32,7 +24,8 @@ export async function resolveCipherAbility({
   abilityIndex,
   gameState,
   targetId,
-  recursionCount = 0
+  recursionCount = 0,
+  ignoreCost = false,
 }: CipherAbilityContext): Promise<GameState> {
   const state = cloneDeep(gameState);
   const player = state.players.find(p => p.id === playerId);
@@ -43,7 +36,7 @@ export async function resolveCipherAbility({
 
   const cardFace = isAscended ? cipherData.back : cipherData.front;
   
-  if (player.cipherAbilityUsed && recursionCount === 0) return state;
+  if (player.cipherAbilityUsed && recursionCount === 0 && !ignoreCost) return state;
 
   const abilityText = cardFace.description.split('\n')[abilityIndex];
   if (!abilityText) return state;
@@ -52,12 +45,12 @@ export async function resolveCipherAbility({
   const cost = costMatch ? parseInt(costMatch[1], 10) : 0;
 
   // Check if player can afford the cost (if it's a cost)
-  if (cost < 0 && player.cipherHP < Math.abs(cost)) {
+  if (cost < 0 && player.cipherHP < Math.abs(cost) && !ignoreCost) {
       return state; // Not enough HP to use ability
   }
 
   // Apply cost and mark ability as used (only on initial call)
-  if (recursionCount === 0) {
+  if (recursionCount === 0 && !ignoreCost) {
     player.cipherHP += cost;
     player.cipherAbilityUsed = true;
   }

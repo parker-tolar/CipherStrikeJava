@@ -95,6 +95,16 @@ export interface CardAbilityContext {
   isNestedCall?: boolean;
 }
 
+export interface CipherAbilityContext {
+  playerId: string;
+  isAscended: boolean;
+  abilityIndex: number;
+  gameState: GameState;
+  targetId?: string;
+  recursionCount?: number;
+  ignoreCost?: boolean;
+}
+
 
 // Zod Schemas for Titan Challenge Flow
 export const GenerateTitanChallengeInputSchema = z.object({

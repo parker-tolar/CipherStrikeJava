@@ -3,6 +3,7 @@
 
 import type { GameState, GameCardData, PlayerState, MinionState, CardAbilityContext } from '@/lib/types';
 import { cloneDeep } from 'lodash';
+import { resolveCipherAbility } from './cipher-ability-resolver';
 
 // --- Helper Functions ---
 
@@ -399,6 +400,47 @@ async function handleTemporalStrike({ card, playerId, gameState }: CardAbilityCo
     return state;
 }
 
+async function handleUranasProtection({ card, playerId, gameState, targetId }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    // "Urana's Protection" implies the card is played by Urana's player, targeting themselves.
+    const uranaPlayer = state.players.find(p => p.id === 'urana');
+    if (uranaPlayer) {
+        uranaPlayer.bonusHealth = (uranaPlayer.bonusHealth || 0) + 2;
+    }
+    return state;
+}
+
+async function handleUranasPhalanx({ card, playerId, gameState, targetId }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    const uranaPlayer = state.players.find(p => p.id === 'urana');
+    const targetPlayer = getTargetPlayer(state, targetId);
+
+    if (uranaPlayer) {
+        uranaPlayer.bonusHealth = (uranaPlayer.bonusHealth || 0) + 4;
+    }
+    if (targetPlayer) {
+        targetPlayer.bonusHealth = (targetPlayer.bonusHealth || 0) + 4;
+    }
+    return state;
+}
+
+async function handleStressTest({ card, playerId, gameState, targetId }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    const targetPlayer = getTargetPlayer(state, targetId);
+    if (!targetPlayer) return state;
+
+    // Trigger the target player's -X ability (assuming abilityIndex 1 or 2 are the -X ones)
+    // We'll arbitrarily choose the first -X ability (index 1)
+    return await resolveCipherAbility({
+        playerId: targetPlayer.id,
+        isAscended: targetPlayer.cipherAscended,
+        abilityIndex: 1, // Assuming this is a -X ability
+        gameState: state,
+        ignoreCost: true, // The card says "without losing X HP"
+    });
+}
+
+
 async function handleEMP({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
     const state = cloneDeep(gameState);
     damageTitan(state, 10);
@@ -412,11 +454,12 @@ async function handleEMPMKII({ card, playerId, gameState }: CardAbilityContext):
     return state;
 }
 
-async function handleSecurityProtocol({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
+async function handleSecurityProtocol({ card, playerId, gameState, targetId }: CardAbilityContext): Promise<GameState> {
     const state = cloneDeep(gameState);
     const player = state.players.find(p => p.id === playerId);
     if (!player) return state;
-    // Note: Shielding logic not implemented yet.
+    // Shielding the player who played the card for now.
+    player.bonusHealth = (player.bonusHealth || 0) + 5; // Shield amount not specified, using 5.
     const { hand, deck } = drawCards(player, 2);
     player.hand = hand;
     player.deck = deck;
@@ -509,10 +552,10 @@ const cardEffectsMap: Record<string, (ctx: CardAbilityContext) => Promise<GameSt
   "Ctrl+C/Ctrl+V": handleCtrlCCtrlV,
   "Temporal Strike": handleTemporalStrike,
   // White Cards
-  "Urana’s Protection": async (ctx) => ctx.gameState, // Placeholder
-  "Urana’s Phalanx": async (ctx) => ctx.gameState, // Placeholder
+  "Urana’s Protection": handleUranasProtection,
+  "Urana’s Phalanx": handleUranasPhalanx,
   "EMP": handleEMP,
-  "Stress Test": async (ctx) => ctx.gameState, // Placeholder
+  "Stress Test": handleStressTest, 
   "EMP MKII": handleEMPMKII,
   "Security Protocol": handleSecurityProtocol,
   "Radiation Blast": handleRadiationBlast,
@@ -527,7 +570,7 @@ const cardEffectsMap: Record<string, (ctx: CardAbilityContext) => Promise<GameSt
 // --- Main Resolver ---
 
 export async function resolveCardAbility(context: CardAbilityContext): Promise<GameState> {
-  const { card, playerId, gameState } = context;
+  const { card, playerId, gameState, targetId, isNestedCall } = context;
   const player = gameState.players.find(p => p.id === playerId);
 
   if (!player) return gameState;
@@ -542,7 +585,7 @@ export async function resolveCardAbility(context: CardAbilityContext): Promise<G
   // Use the map to find the correct handler
   const handler = cardEffectsMap[card.name];
   if (handler) {
-    const newState = await handler(context);
+    const newState = await handler({ card, playerId, gameState, targetId, isNestedCall });
     // Final cleanup of defeated minions
     newState.minions = newState.minions.filter(m => m.hp > 0);
     return newState;
