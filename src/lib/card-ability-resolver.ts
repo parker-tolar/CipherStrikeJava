@@ -5,6 +5,7 @@
 import type { GameState, GameCardData, PlayerState, MinionState, CardAbilityContext } from '@/lib/types';
 import { cloneDeep } from 'lodash';
 import { resolveCipherAbility } from './cipher-ability-resolver';
+import type { GameLogger } from './game-logger';
 
 // --- Helper Functions ---
 
@@ -143,9 +144,9 @@ async function handleThornSnare({ card, playerId, gameState, targetId }: CardAbi
     return state;
 }
 
-async function handleCipherSurge({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
+async function handleCipherSurge({ card, playerId, gameState, targetId }: CardAbilityContext): Promise<GameState> {
     const state = cloneDeep(gameState);
-    const playerToBuff = state.players.find(p => p.id === targetId) ?? state.players.find(p => p.id === playerId);
+    const playerToBuff = getTargetPlayer(state, targetId) ?? state.players.find(p => p.id === playerId);
     if (!playerToBuff) return state;
     
     // This now correctly triggers the + ability for the target cipher
