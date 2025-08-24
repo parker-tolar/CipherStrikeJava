@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { GameLogger } from './game-logger';
 
 export type CardColor = "Green" | "White" | "Red" | "Blue";
 export type CardType = "Character" | "Item" | "Battle" | "Infusion" | "Cipher" | "Survival";
@@ -58,11 +59,17 @@ export interface PlayerState {
   corePower: number;
   status: string;
   hand: GameCardData[];
-  deck: GameCardData[];
+  battleDeck: GameCardData[];
+  survivalDeck: GameCardData[];
   color: string;
   cipher: CipherCardData;
   cipherAscended: boolean;
   cipherAbilityUsed: boolean;
+  needsToPeek?: {
+    deckType: 'battleDeck' | 'survivalDeck';
+    count: number;
+    drawAmount: number;
+  };
 }
 
 export interface MinionState {
@@ -93,6 +100,7 @@ export interface CardAbilityContext {
   gameState: GameState;
   targetId?: string;
   isNestedCall?: boolean;
+  logger: GameLogger;
 }
 
 export interface CipherAbilityContext {

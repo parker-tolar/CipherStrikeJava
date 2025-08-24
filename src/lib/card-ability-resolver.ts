@@ -11,9 +11,10 @@ import { resolveCipherAbility } from './cipher-ability-resolver';
  * Draws a specified number of cards from a player's deck to their hand.
  * Returns the updated hand and deck for the player.
  */
-function drawCards(player: PlayerState, amount: number): { hand: GameCardData[], deck: GameCardData[] } {
-    const newCards = player.deck.slice(0, amount);
-    const remainingDeck = player.deck.slice(amount);
+function drawCards(player: PlayerState, amount: number, deckType: 'battleDeck' | 'survivalDeck'): { hand: GameCardData[], deck: GameCardData[] } {
+    const deck = player[deckType];
+    const newCards = deck.slice(0, amount);
+    const remainingDeck = deck.slice(amount);
     const newHand = [...player.hand, ...newCards];
     return { hand: newHand, deck: remainingDeck };
 }
@@ -58,6 +59,17 @@ function damageTitan(state: GameState, amount: number): void {
     }
 }
 
+function damageTarget(targetId: string, amount: number, gameState: GameState): void {
+    if (targetId.includes('minion')) { // A bit of a hack, might need better IDing
+      damageMinion(gameState, targetId, amount);
+    } else if (targetId === 'titan-core' && gameState.veilTargetable) {
+      damageTitan(gameState, amount);
+    } else if (targetId === 'titan-core' && !gameState.veilTargetable) {
+       damageTitan(gameState, amount); // Damage veil first
+    }
+}
+
+
 /**
  * Placeholder for handling infusion card effects.
  */
@@ -69,24 +81,27 @@ async function resolveInfusionEffect(card: GameCardData, player: PlayerState, ga
 
 // --- Card Effect Handlers ---
 
-async function handleGenesisFlow({ card, playerId, gameState, isNestedCall }: CardAbilityContext): Promise<GameState> {
+async function handleGenesisFlow({ card, playerId, gameState, logger }: CardAbilityContext): Promise<GameState> {
     const state = cloneDeep(gameState);
     const player = state.players.find(p => p.id === playerId);
     if (!player) return state;
 
-    const cardsToCast = player.deck.slice(0, 3);
-    player.deck = player.deck.slice(3); // Consume the cards
+    const cardsToCast = player.battleDeck.slice(0, 3);
+    player.battleDeck = player.battleDeck.slice(3); // Consume the cards
 
     for (const cardToCast of cardsToCast) {
+      logger.group();
       // It's important to await each resolution as it may affect the state for the next card
       const nextState = await resolveCardAbility({
           card: cardToCast,
           playerId,
           gameState: state,
           isNestedCall: true,
+          logger,
       });
       // Update state for the next iteration
       Object.assign(state, nextState);
+      logger.groupEnd();
     }
     return state;
 }
@@ -129,6 +144,20 @@ async function handleThornSnare({ card, playerId, gameState, targetId }: CardAbi
 
 async function handleCipherSurge({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
     const state = cloneDeep(gameState);
+    // This now correctly triggers the + ability for all active ciphers
+    for (const p of state.players) {
+        if (p.isHuman && p.cipherHP > 0) {
+            // We assume the first ability (index 0) is the '+' ability
+            await resolveCipherAbility({
+                playerId: p.id,
+                isAscended: p.cipherAscended,
+                abilityIndex: 0,
+                gameState: state,
+                ignoreCost: false, // The card doesn't say to ignore cost
+                recursionCount: 1, // Prevent infinite loops if abilities trigger other abilities
+            });
+        }
+    }
     state.players.forEach(p => { if (p.cipherHP > 0) p.eeMax += 1; });
     return state;
 }
@@ -143,9 +172,11 @@ async function handleVerdantDecontamination({ card, playerId, gameState }: CardA
     return state;
 }
 
-async function handleVerdantFury({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
+async function handleVerdantFury({ card, playerId, gameState, targetId }: CardAbilityContext): Promise<GameState> {
     const state = cloneDeep(gameState);
-    damageTitan(state, 5);
+    if(targetId) {
+        damageTarget(targetId, 5, state);
+    }
     state.corePower += 5;
     return state;
 }
@@ -214,9 +245,10 @@ async function handleWarpZone({ card, playerId, gameState, targetId }: CardAbili
     if (targetMinion) {
         state.minions = state.minions.filter(m => m.id !== targetMinion.id);
     }
-    const { hand, deck } = drawCards(player, 1);
+    const { hand, deck } = drawCards(player, 2, 'survivalDeck');
     player.hand = hand;
-    player.deck = deck;
+    player.survivalDeck = deck;
+    // Discard one card logic would need UI interaction, for now just draw 2
     return state;
 }
 
@@ -228,18 +260,25 @@ async function handlePoliticalDisagreement({ card, playerId, gameState }: CardAb
     state.players.forEach(p => { if (p.cipherHP > 0) p.cipherHP -= 1; });
     state.corePower = Math.max(0, state.corePower - 10);
     state.minions.forEach(m => damageMinion(state, m.id, 4));
-    const { hand, deck } = drawCards(player, 1);
+    const { hand, deck } = drawCards(player, 1, 'battleDeck');
     player.hand = hand;
-    player.deck = deck;
+    player.battleDeck = deck;
     return state;
 }
 
 async function handlePlasmaBindings({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
     const state = cloneDeep(gameState);
+    const player = state.players.find(p => p.id === playerId);
+    if (!player) return state;
+
     state.minions.forEach(m => {
         damageMinion(state, m.id, 1);
         m.paralyzed = true;
     });
+     const { hand, deck } = drawCards(player, 1, 'battleDeck');
+    player.hand = hand;
+    player.battleDeck = deck;
+    // Discard logic not implemented
     return state;
 }
 
@@ -253,12 +292,18 @@ async function handleWeldingAccident({ card, playerId, gameState }: CardAbilityC
 
 async function handleAlloySmelting({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
     const state = cloneDeep(gameState);
+    const player = state.players.find(p => p.id === playerId);
+    if (!player) return state;
+
     state.players.forEach(p => {
         if (p.cipherHP > 0) {
             p.cipherHP += 2;
             state.corePower = Math.max(0, state.corePower - 2);
         }
     });
+    const { hand, deck } = drawCards(player, 1, 'survivalDeck');
+    player.hand = hand;
+    player.survivalDeck = deck;
     return state;
 }
 
@@ -272,9 +317,9 @@ async function handleGeothermicStatic({ card, playerId, gameState }: CardAbility
     const defeatedCount = initialMinionCount - state.minions.filter(m => m.hp > 0).length;
     
     if (defeatedCount > 0) {
-        const { hand, deck } = drawCards(player, defeatedCount);
+        const { hand, deck } = drawCards(player, defeatedCount, 'battleDeck');
         player.hand = hand;
-        player.deck = deck;
+        player.battleDeck = deck;
     }
     return state;
 }
@@ -286,9 +331,9 @@ async function handleFusionAugmentation({ card, playerId, gameState }: CardAbili
 
     state.players.forEach(p => { if (p.cipherHP > 0) p.cipherHP += 3; });
     state.corePower = Math.max(0, state.corePower - 5);
-    const { hand, deck } = drawCards(player, 1);
+    const { hand, deck } = drawCards(player, 1, 'survivalDeck');
     player.hand = hand;
-    player.deck = deck;
+    player.survivalDeck = deck;
     return state;
 }
 
@@ -300,9 +345,9 @@ async function handleMeteorShower({ card, playerId, gameState }: CardAbilityCont
     const damage = player.currentEE;
     state.minions.forEach(m => damageMinion(state, m.id, damage));
     damageTitan(state, damage);
-    const { hand, deck } = drawCards(player, 1);
+    const { hand, deck } = drawCards(player, 1, 'battleDeck');
     player.hand = hand;
-    player.deck = deck;
+    player.battleDeck = deck;
     return state;
 }
 
@@ -312,9 +357,9 @@ async function handleExhaustBurst({ card, playerId, gameState }: CardAbilityCont
     if (!player) return state;
     
     damageTitan(state, 5);
-    const { hand, deck } = drawCards(player, 2);
+    const { hand, deck } = drawCards(player, 2, 'survivalDeck');
     player.hand = hand;
-    player.deck = deck;
+    player.survivalDeck = deck;
     return state;
 }
 
@@ -323,9 +368,13 @@ async function handleFutureCircuitry({ card, playerId, gameState }: CardAbilityC
     const player = state.players.find(p => p.id === playerId);
     if (!player) return state;
 
-    const { hand, deck } = drawCards(player, 3);
-    player.hand = hand;
-    player.deck = deck;
+    const { hand: sHand, deck: sDeck } = drawCards(player, 2, 'survivalDeck');
+    player.hand = sHand;
+    player.survivalDeck = sDeck;
+
+    const { hand: bHand, deck: bDeck } = drawCards(player, 1, 'battleDeck');
+    player.hand = bHand;
+    player.battleDeck = bDeck;
     return state;
 }
 
@@ -337,9 +386,9 @@ async function handleTemporalDisplacement({ card, playerId, gameState, targetId 
     const targetMinion = getTargetMinion(state, targetId);
     if (targetMinion) targetMinion.positionIndex = Math.max(0, targetMinion.positionIndex - 1);
     
-    const { hand, deck } = drawCards(player, 1);
+    const { hand, deck } = drawCards(player, 1, 'survivalDeck');
     player.hand = hand;
-    player.deck = deck;
+    player.survivalDeck = deck;
     return state;
 }
 
@@ -351,9 +400,9 @@ async function handleRapidCooling({ card, playerId, gameState, targetId }: CardA
     const targetMinion = getTargetMinion(state, targetId);
     if (targetMinion) targetMinion.paralyzed = true;
 
-    const { hand, deck } = drawCards(player, 1);
+    const { hand, deck } = drawCards(player, 1, 'battleDeck');
     player.hand = hand;
-    player.deck = deck;
+    player.battleDeck = deck;
     return state;
 }
 
@@ -362,9 +411,14 @@ async function handleProjectionModel({ card, playerId, gameState }: CardAbilityC
     const player = state.players.find(p => p.id === playerId);
     if (!player) return state;
 
-    const { hand, deck } = drawCards(player, 4);
-    player.hand = hand;
-    player.deck = deck;
+    const { hand: sHand, deck: sDeck } = drawCards(player, 2, 'survivalDeck');
+    player.hand = sHand;
+    player.survivalDeck = sDeck;
+
+    const { hand: bHand, deck: bDeck } = drawCards(player, 2, 'battleDeck');
+    player.hand = bHand;
+    player.battleDeck = bDeck;
+
     damageTitan(state, 3);
     return state;
 }
@@ -375,9 +429,9 @@ async function handleCtrlCCtrlV({ card, playerId, gameState }: CardAbilityContex
     if (!player) return state;
     // Note: Actual card duplication logic is complex and not implemented.
     // This just draws a card as a placeholder effect.
-    const { hand, deck } = drawCards(player, 1);
+    const { hand, deck } = drawCards(player, 1, 'survivalDeck');
     player.hand = hand;
-    player.deck = deck;
+    player.survivalDeck = deck;
     return state;
 }
 
@@ -390,7 +444,6 @@ async function handleTemporalStrike({ card, playerId, gameState }: CardAbilityCo
 
 async function handleUranasProtection({ card, playerId, gameState, targetId }: CardAbilityContext): Promise<GameState> {
     const state = cloneDeep(gameState);
-    // "Urana's Protection" implies the card is played by Urana's player, targeting themselves.
     const uranaPlayer = state.players.find(p => p.id === 'urana');
     if (uranaPlayer) {
         uranaPlayer.bonusHealth = (uranaPlayer.bonusHealth || 0) + 2;
@@ -417,14 +470,12 @@ async function handleStressTest({ card, playerId, gameState, targetId }: CardAbi
     const targetPlayer = getTargetPlayer(state, targetId);
     if (!targetPlayer) return state;
 
-    // Trigger the target player's -X ability (assuming abilityIndex 1 or 2 are the -X ones)
-    // We'll arbitrarily choose the first -X ability (index 1)
     return await resolveCipherAbility({
         playerId: targetPlayer.id,
         isAscended: targetPlayer.cipherAscended,
         abilityIndex: 1, // Assuming this is a -X ability
         gameState: state,
-        ignoreCost: true, // The card says "without losing X HP"
+        ignoreCost: true, 
     });
 }
 
@@ -447,10 +498,10 @@ async function handleSecurityProtocol({ card, playerId, gameState, targetId }: C
     const player = state.players.find(p => p.id === playerId);
     if (!player) return state;
     // Shielding the player who played the card for now.
-    player.bonusHealth = (player.bonusHealth || 0) + 5; // Shield amount not specified, using 5.
-    const { hand, deck } = drawCards(player, 2);
+    player.bonusHealth = (player.bonusHealth || 0) + 5; 
+    const { hand, deck } = drawCards(player, 2, 'survivalDeck');
     player.hand = hand;
-    player.deck = deck;
+    player.survivalDeck = deck;
     return state;
 }
 
@@ -469,9 +520,9 @@ async function handleRoutineMaintenance({ card, playerId, gameState }: CardAbili
     const roll = Math.floor(Math.random() * 6) + 1;
     const activeCiphers = state.players.filter(p => p.isHuman && p.cipherHP > 0).length;
     state.corePower += roll * activeCiphers;
-    const { hand, deck } = drawCards(player, 1);
+    const { hand, deck } = drawCards(player, 1, 'survivalDeck');
     player.hand = hand;
-    player.deck = deck;
+    player.survivalDeck = deck;
     return state;
 }
 
@@ -480,9 +531,12 @@ async function handleFrequencyClarity({ card, playerId, gameState }: CardAbility
     const player = state.players.find(p => p.id === playerId);
     if (!player) return state;
     // Note: Allowing two abilities is complex and not implemented.
-    const { hand, deck } = drawCards(player, 2);
-    player.hand = hand;
-    player.deck = deck;
+    const { hand: sHand, deck: sDeck } = drawCards(player, 1, 'survivalDeck');
+    player.hand = sHand;
+    player.survivalDeck = sDeck;
+    const { hand: bHand, deck: bDeck } = drawCards(player, 1, 'battleDeck');
+    player.hand = bHand;
+    player.battleDeck = bDeck;
     return state;
 }
 
@@ -500,6 +554,24 @@ async function handlePatentApproval({ card, playerId, gameState }: CardAbilityCo
     player.eeMax += 2;
     return state;
 }
+
+async function handleLightOfClarity({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    for (const p of state.players) {
+        if (p.isHuman && p.cipherHP > 0) {
+            await resolveCipherAbility({
+                playerId: p.id,
+                isAscended: p.cipherAscended,
+                abilityIndex: 0, // +1 ability
+                gameState: state,
+                ignoreCost: false,
+                recursionCount: 1, // Prevent loops
+            });
+        }
+    }
+    return state;
+}
+
 
 // --- Card Effects Map ---
 
@@ -545,7 +617,7 @@ const cardEffectsMap: Record<string, (ctx: CardAbilityContext) => Promise<GameSt
   "EMP MKII": handleEMPMKII,
   "Security Protocol": handleSecurityProtocol,
   "Radiation Blast": handleRadiationBlast,
-  "Light of Clarity": async (ctx) => ctx.gameState, // Placeholder
+  "Light of Clarity": handleLightOfClarity,
   "Routine Maintenance": handleRoutineMaintenance,
   "Frequency Clarity": handleFrequencyClarity,
   "Planned Maintenance": handlePlannedMaintenance,
@@ -556,10 +628,14 @@ const cardEffectsMap: Record<string, (ctx: CardAbilityContext) => Promise<GameSt
 // --- Main Resolver ---
 
 export async function resolveCardAbility(context: CardAbilityContext): Promise<GameState> {
-  const { card, playerId, gameState, targetId, isNestedCall } = context;
+  const { card, playerId, gameState, targetId, isNestedCall, logger } = context;
   const player = gameState.players.find(p => p.id === playerId);
 
   if (!player) return gameState;
+  
+  if (isNestedCall) {
+      logger.log('✨', `Genesis Flow casts: '${card.name}'`);
+  }
   
   // Handle infusions separately
   if (card.type === 'Infusion') {
@@ -571,7 +647,7 @@ export async function resolveCardAbility(context: CardAbilityContext): Promise<G
   // Use the map to find the correct handler
   const handler = cardEffectsMap[card.name];
   if (handler) {
-    const newState = await handler({ card, playerId, gameState, targetId, isNestedCall });
+    const newState = await handler({ card, playerId, gameState, targetId, isNestedCall, logger });
     // Final cleanup of defeated minions
     newState.minions = newState.minions.filter(m => m.hp > 0);
     return newState;

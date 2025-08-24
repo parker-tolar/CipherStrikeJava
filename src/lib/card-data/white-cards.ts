@@ -174,3 +174,16 @@ export const whiteCards: GameCardData[] = [
     "special_effects": ""
   }
 ];
+
+// Adding dummy survival cards for testing
+for (let i = 0; i < 5; i++) {
+    whiteCards.push({
+        id: uuidv4(),
+        name: `Survival Protocol ${i + 1}`,
+        cost: 2,
+        color: "White",
+        type: "Survival",
+        description: `A generic survival card for ${"White"}.`,
+        special_effects: ""
+    });
+}

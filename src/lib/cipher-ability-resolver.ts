@@ -10,9 +10,10 @@ import { cloneDeep } from 'lodash';
  * Draws a specified number of cards from a player's deck to their hand.
  * This is a helper function and does not modify the state directly, but returns the new hand and deck.
  */
-function drawCards(player: PlayerState, amount: number): { hand: GameCardData[], deck: GameCardData[] } {
-    const newCards = player.deck.slice(0, amount);
-    const remainingDeck = player.deck.slice(amount);
+function drawCards(player: PlayerState, amount: number, deckType: 'battleDeck' | 'survivalDeck'): { hand: GameCardData[], deck: GameCardData[] } {
+    const deck = player[deckType];
+    const newCards = deck.slice(0, amount);
+    const remainingDeck = deck.slice(amount);
     const newHand = [...player.hand, ...newCards];
     return { hand: newHand, deck: remainingDeck };
 }
@@ -61,18 +62,20 @@ export async function resolveCipherAbility({
   switch (cardFace.name) {
     case 'Ixital, the Chronobeast':
     case 'Ixital, Ascended':
-        if(abilityIndex === 0) { // +1/+2: Deck peek and draw
+        if(abilityIndex === 0) { // +1/+2: Look at the top cards and draw one.
+            const peekAmount = isAscended ? 4 : 3;
             const drawAmount = isAscended ? 2 : 1;
-            // Note: Peek/reorder logic is not implemented yet, just drawing.
-            const { hand, deck } = drawCards(player, drawAmount);
-            player.hand = hand;
-            player.deck = deck;
+            player.needsToPeek = { deckType: 'battleDeck', count: peekAmount, drawAmount };
         } else if (abilityIndex === 1) { // -3/-4: Move minions back
-            const distance = isAscended ? 4 : 3;
+            const distance = isAscended ? 3 : 3; // Both are 3 spaces
+            const damage = isAscended ? 5 : 0;
             state.minions = state.minions.map(minion => ({
                 ...minion,
                 positionIndex: Math.max(0, minion.positionIndex - distance)
             }));
+            if (damage > 0) {
+                state.titanHP -= damage;
+            }
         } else if (abilityIndex === 2) { // -10: Damage veil/titan with coin flip repeat
             const damage = isAscended ? 15 : 12;
             if(state.veilIntegrity > 0) {
@@ -86,8 +89,8 @@ export async function resolveCipherAbility({
 
             // Coin flip for repeat
             const flip = Math.random();
-            if (flip > 0.5 && recursionCount < 2) {
-                // Repeat this ability
+            const maxRepeats = isAscended ? 2 : 1;
+            if (flip > 0.5 && recursionCount < maxRepeats) {
                 return resolveCipherAbility({ playerId, isAscended, abilityIndex, gameState: state, targetId, recursionCount: recursionCount + 1 });
             }
         }
@@ -102,18 +105,19 @@ export async function resolveCipherAbility({
             const targetMinion = getTargetMinion();
             if (targetMinion) {
                 targetMinion.hp -= wesnikDamage;
-            } else {
-                state.titanHP -= wesnikDamage;
+            } else if (targetId === 'titan-core') {
+                 if(state.veilIntegrity > 0) state.veilIntegrity -= wesnikDamage;
+                 else state.titanHP -= wesnikDamage;
             }
-            const { hand, deck } = drawCards(player, 1);
+            const { hand, deck } = drawCards(player, 1, 'survivalDeck');
             player.hand = hand;
-            player.deck = deck;
+            player.survivalDeck = deck;
 
         } else if (abilityIndex === 1) { // -2: Damage all minions and draw
             state.minions.forEach(minion => minion.hp -= wesnikAllMinionDamage);
-            const { hand, deck } = drawCards(player, 1);
+            const { hand, deck } = drawCards(player, 1, 'survivalDeck');
             player.hand = hand;
-            player.deck = deck;
+            player.survivalDeck = deck;
 
         } else if (abilityIndex === 2) { // -6: Paralyze and damage titan
             const numToParalyze = isAscended ? state.minions.length : 3;
@@ -123,12 +127,12 @@ export async function resolveCipherAbility({
             player.currentEE = player.eeMax;
             const numToDraw = isAscended ? 2 : 1;
             // Auto-cast logic not implemented, just drawing for now
-            const { hand: handBattle, deck: deckBattle } = drawCards(player, numToDraw);
-            player.hand = handBattle;
-            player.deck = deckBattle;
-            const { hand: handSurvival, deck: deckSurvival } = drawCards(player, numToDraw);
-            player.hand = handSurvival;
-            player.deck = deckSurvival;
+            const { hand: newHand, deck: newDeck } = drawCards(player, numToDraw, 'battleDeck');
+            player.hand = newHand;
+            player.battleDeck = newDeck;
+            const { hand: finalHand, deck: finalDeck } = drawCards(player, numToDraw, 'survivalDeck');
+            player.hand = finalHand;
+            player.survivalDeck = finalDeck;
         }
         break;
 
@@ -154,7 +158,7 @@ export async function resolveCipherAbility({
             const targetMinion = getTargetMinion();
             if (targetMinion) {
                 targetMinion.hp -= damage;
-            } else {
+            } else if (targetId === 'titan-core') {
                 state.titanHP -= damage;
             }
             state.corePower += cpGain;
@@ -168,25 +172,28 @@ export async function resolveCipherAbility({
             const targetMinion = getTargetMinion();
             if (targetMinion) {
                targetMinion.hp -= damage;
-            } else {
+            } else if (targetId === 'titan-core') {
                state.titanHP -= damage;
             }
             if(Math.random() > 0.5) {
-                const { hand, deck } = drawCards(player, 2);
+                const { hand, deck } = drawCards(player, 2, 'survivalDeck');
                 player.hand = hand;
-                player.deck = deck;
+                player.survivalDeck = deck;
             }
         } else if (abilityIndex === 1) { // -4: Recharge EE and draw
             const amount = isAscended ? 5 : 3;
             player.currentEE = Math.min(player.eeMax, player.currentEE + amount);
-            const { hand, deck } = drawCards(player, 2); // 1 survival, 1 battle
+            const { hand, deck } = drawCards(player, 1, 'battleDeck');
             player.hand = hand;
-            player.deck = deck;
+            player.battleDeck = deck;
+            const { hand: sHand, deck: sDeck } = drawCards(player, 1, 'survivalDeck');
+            player.hand = sHand;
+            player.survivalDeck = sDeck;
         } else if (abilityIndex === 2) { // -12: Damage titan and draw
             state.titanHP -= isAscended ? 25 : 12;
-            const { hand, deck } = drawCards(player, 2); // 2 battle cards
+            const { hand, deck } = drawCards(player, 2, 'battleDeck');
             player.hand = hand;
-            player.deck = deck;
+            player.battleDeck = deck;
         }
         break;
 
@@ -197,7 +204,7 @@ export async function resolveCipherAbility({
   
   const newlyDefeatedMinions = state.minions.filter(m => m.hp <= 0).length;
   if (newlyDefeatedMinions > 0) {
-      const integrityLoss = newlyDefeatedMinions * 10;
+      const integrityLoss = newlyDefeatedMinions * 1; // Reduced from 10 to 1 for balance
       state.veilIntegrity = Math.max(0, state.veilIntegrity - integrityLoss);
        if (state.veilIntegrity <= 0) {
         state.veilTargetable = true;

@@ -1,10 +1,10 @@
 
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { GameBoard } from "@/components/game/game-board";
 import { TitanTurn } from "@/components/game/titan-turn";
-import { type PlayerState, type GameState, type GameCardData, type MinionState, type Quadrant } from "@/lib/types";
+import { type PlayerState, type GameState, type GameCardData, type MinionState, type Quadrant, type CardType } from "@/lib/types";
 import { cipherCards } from "@/lib/card-data/cipher-cards";
 import { greenCards } from "@/lib/card-data/green-cards";
 import { redCards } from "@/lib/card-data/red-cards";
@@ -14,6 +14,7 @@ import { resolveCipherAbility } from "@/lib/cipher-ability-resolver";
 import { resolveCardAbility } from "@/lib/card-ability-resolver";
 import { cloneDeep } from 'lodash';
 import { GameLogger } from "@/lib/game-logger";
+import { CardPeekDialog } from "@/components/game/card-peek-dialog";
 
 
 const initialPlayers: PlayerState[] = [
@@ -27,8 +28,9 @@ const initialPlayers: PlayerState[] = [
     eeMax: 10,
     corePower: 5,
     status: "online",
-    hand: greenCards.slice(0, 5),
-    deck: greenCards.slice(5),
+    hand: greenCards.filter(c => c.type !== 'Survival').slice(0, 3),
+    battleDeck: greenCards.filter(c => c.type !== 'Survival').slice(3),
+    survivalDeck: greenCards.filter(c => c.type === 'Survival'),
     color: "green",
     cipher: cipherCards.find(c => c.id === 'cipher-2')!,
     cipherAscended: false,
@@ -44,8 +46,9 @@ const initialPlayers: PlayerState[] = [
     eeMax: 10,
     corePower: 5,
     status: "online",
-    hand: redCards.slice(0, 5),
-    deck: redCards.slice(5),
+    hand: redCards.filter(c => c.type !== 'Survival').slice(0, 3),
+    battleDeck: redCards.filter(c => c.type !== 'Survival').slice(3),
+    survivalDeck: redCards.filter(c => c.type === 'Survival'),
     color: "red",
     cipher: cipherCards.find(c => c.id === 'cipher-4')!,
     cipherAscended: false,
@@ -61,8 +64,9 @@ const initialPlayers: PlayerState[] = [
     eeMax: 10,
     corePower: 5,
     status: "online",
-    hand: blueCards.slice(0, 5),
-    deck: blueCards.slice(5),
+    hand: blueCards.filter(c => c.type !== 'Survival').slice(0, 3),
+    battleDeck: blueCards.filter(c => c.type !== 'Survival').slice(3),
+    survivalDeck: blueCards.filter(c => c.type === 'Survival'),
     color: "blue",
     cipher: cipherCards.find(c => c.id === 'cipher-1')!,
     cipherAscended: false,
@@ -78,8 +82,9 @@ const initialPlayers: PlayerState[] = [
     eeMax: 10,
     corePower: 5,
     status: "online",
-    hand: whiteCards.slice(0, 5),
-    deck: whiteCards.slice(5),
+    hand: whiteCards.filter(c => c.type !== 'Survival').slice(0, 3),
+    battleDeck: whiteCards.filter(c => c.type !== 'Survival').slice(3),
+    survivalDeck: whiteCards.filter(c => c.type === 'Survival'),
     color: "yellow",
     cipher: cipherCards.find(c => c.id === 'cipher-3')!,
     cipherAscended: false,
@@ -134,7 +139,7 @@ const initialGameState: GameState = {
 const nonTargetedCardNames = [
     "Genesis Flow", "Non-renewable Energy", "Rejuvinate", "Flourish", "Cipher Surge", 
     "Verdant Decontamination", "Verdant Fury", "Power Cell Research", "Reroute Power", 
-    "Power Experiment", "Research Dividends", "Energy Surplus", "Plasma Bindings", 
+    "Power Experiment", "Research Dividends", "Plasma Bindings", 
     "Welding Accident", "Alloy Smelting", "Geothermic Static", "Fusion Augmentation", 
     "Meteor Shower", "Exhaust Burst", "Future Circuitry", "Chronosurge", "Chronoshield", 
     "Temporal Paradox", "Projection Model", "Ctrl+C/Ctrl+V", "Temporal Strike", 
@@ -145,7 +150,7 @@ const nonTargetedCardNames = [
 ];
 
 const playerTargetedCardNames = [
-    "Stress Test", "Urana’s Phalanx"
+    "Stress Test", "Urana’s Phalanx", "Energy Surplus"
 ];
 
 interface CipherTargetingState {
@@ -162,6 +167,13 @@ interface CardTargetingState {
 }
 
 type TargetingState = CipherTargetingState | CardTargetingState | null;
+
+interface PeekState {
+    playerId: string;
+    deckType: 'battleDeck' | 'survivalDeck';
+    count: number;
+    cards: GameCardData[];
+}
 
 
 const logStateChanges = (logger: GameLogger, initialState: GameState, finalState: GameState) => {
@@ -192,13 +204,12 @@ const logStateChanges = (logger: GameLogger, initialState: GameState, finalState
       const playerLogger = new GameLogger(logger.indentLevel + 1);
       let hasPlayerLogs = false;
       
-      if (finalPlayer.hand.length !== initialPlayer.hand.length) {
-          const cardsDrawn = finalPlayer.hand.length - initialPlayer.hand.length;
-          if (cardsDrawn > 0) {
-            playerLogger.log('🃏', `${initialPlayer.name} draws ${cardsDrawn} card(s).`);
-          } else {
-             playerLogger.log('🃏', `${initialPlayer.name} discards ${-cardsDrawn} card(s).`);
-          }
+      const cardsDrawn = finalPlayer.hand.length - initialPlayer.hand.length;
+      if (cardsDrawn > 0) {
+        playerLogger.log('🃏', `${initialPlayer.name} draws ${cardsDrawn} card(s).`);
+        hasPlayerLogs = true;
+      } else if (cardsDrawn < 0) {
+          playerLogger.log('🃏', `${initialPlayer.name} discards ${-cardsDrawn} card(s).`);
           hasPlayerLogs = true;
       }
       
@@ -206,7 +217,7 @@ const logStateChanges = (logger: GameLogger, initialState: GameState, finalState
         if (finalPlayer.eeMax > initialPlayer.eeMax) {
             playerLogger.log('⚡️', `${initialPlayer.name} gains ${finalPlayer.eeMax - initialPlayer.eeMax} max EE.`);
         } else {
-            playerLogger.log('⚡️', `${initialPlayer.name} loses ${initialPlayer.eeMax - finalState.eeMax} max EE.`);
+            playerLogger.log('⚡️', `${initialPlayer.name} loses ${initialPlayer.eeMax - finalPlayer.eeMax} max EE.`);
         }
         hasPlayerLogs = true;
       }
@@ -253,6 +264,61 @@ const logStateChanges = (logger: GameLogger, initialState: GameState, finalState
 export default function Home() {
   const [gameState, setGameState] = useState<GameState>(initialGameState);
   const [targetingState, setTargetingState] = useState<TargetingState | null>(null);
+  const [peekState, setPeekState] = useState<PeekState | null>(null);
+
+  useEffect(() => {
+    // This effect will run when a cipher ability indicates a deck peek is needed.
+    const playerWithPeekRequest = gameState.players.find(p => p.needsToPeek);
+    if (playerWithPeekRequest && playerWithPeekRequest.needsToPeek) {
+      console.log(`[CLIENT] Player ${playerWithPeekRequest.id} needs to peek at their deck.`);
+      const player = gameState.players.find(p => p.id === playerWithPeekRequest.id)!;
+      setPeekState({
+        playerId: player.id,
+        deckType: player.needsToPeek!.deckType,
+        count: player.needsToPeek!.count,
+        cards: player[player.needsToPeek!.deckType].slice(0, player.needsToPeek!.count),
+      });
+      // Clear the flag from the game state
+      setGameState(prev => ({
+        ...prev,
+        players: prev.players.map(p => 
+          p.id === player.id ? { ...p, needsToPeek: undefined } : p
+        ),
+      }));
+    }
+  }, [gameState.players]);
+
+  const handleFinishPeek = useCallback((playerId: string, deckType: 'battleDeck' | 'survivalDeck', reorderedCards: GameCardData[], drawAmount: number) => {
+    setGameState(prev => {
+        const player = prev.players.find(p => p.id === playerId)!;
+        
+        // The rest of the original deck, excluding the cards that were peeked at
+        const originalDeck = player[deckType];
+        const restOfDeck = originalDeck.slice(reorderedCards.length);
+        
+        // The new full deck with reordered cards on top
+        const newFullDeck = [...reorderedCards, ...restOfDeck];
+
+        // Draw the specified number of cards from the newly ordered deck
+        const cardsToDraw = newFullDeck.slice(0, drawAmount);
+        const finalDeck = newFullDeck.slice(drawAmount);
+
+        return {
+            ...prev,
+            players: prev.players.map(p => {
+                if (p.id === playerId) {
+                    return {
+                        ...p,
+                        hand: [...p.hand, ...cardsToDraw],
+                        [deckType]: finalDeck,
+                    };
+                }
+                return p;
+            })
+        };
+    });
+    setPeekState(null);
+  }, []);
   
   const handlePlayCard = useCallback(async (cardId: string, playerId: string, targetId?: string) => {
     const logger = new GameLogger();
@@ -286,6 +352,7 @@ export default function Home() {
         playerId,
         gameState: intermediateState,
         targetId,
+        logger,
     });
 
     logStateChanges(logger, initialState, newState);
@@ -413,7 +480,7 @@ export default function Home() {
        const updatedPlayers = prevGameState.players.map(p => {
         if (p.isHuman) {
           const newEEMax = p.eeMax + 1;
-          const [newCard, ...remainingDeck] = p.deck;
+          const [newCard, ...remainingDeck] = p.battleDeck;
           const newHand = newCard ? [...p.hand, newCard] : p.hand;
 
           return {
@@ -423,7 +490,7 @@ export default function Home() {
             currentEE: newEEMax,
             cipherAbilityUsed: false,
             hand: newHand,
-            deck: remainingDeck,
+            battleDeck: remainingDeck,
           };
         }
         return p;
@@ -462,6 +529,15 @@ export default function Home() {
   return (
       <div className="flex h-screen w-full bg-background text-foreground">
         <main className="flex-1 relative">
+            {peekState && (
+                <CardPeekDialog
+                    isOpen={!!peekState}
+                    cards={peekState.cards}
+                    deckType={peekState.deckType}
+                    onConfirm={(reorderedCards, drawCount) => handleFinishPeek(peekState.playerId, peekState.deckType, reorderedCards, drawCount)}
+                    drawAmount={gameState.players.find(p => p.id === peekState.playerId)?.needsToPeek?.drawAmount || 0}
+                />
+            )}
           {gameState.currentPhase === 'PlayerTurn' && (
             <GameBoard
               players={gameState.players}
