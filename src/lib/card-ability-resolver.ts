@@ -357,18 +357,6 @@ async function handleRapidCooling({ card, playerId, gameState, targetId }: CardA
     return state;
 }
 
-async function handleChronoSurgeOrShield({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
-    const state = cloneDeep(gameState);
-    const player = state.players.find(p => p.id === playerId);
-    if (!player) return state;
-
-    state.players.forEach(p => { if (p.id !== playerId && p.isHuman) p.eeMax += 1; });
-    const { hand, deck } = drawCards(player, 2);
-    player.hand = hand;
-    player.deck = deck;
-    return state;
-}
-
 async function handleProjectionModel({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
     const state = cloneDeep(gameState);
     const player = state.players.find(p => p.id === playerId);
@@ -545,8 +533,6 @@ const cardEffectsMap: Record<string, (ctx: CardAbilityContext) => Promise<GameSt
   "Future Circuitry": handleFutureCircuitry,
   "Temporal Displacement": handleTemporalDisplacement,
   "Rapid Cooling": handleRapidCooling,
-  "Chronosurge": handleChronoSurgeOrShield,
-  "Chronoshield": handleChronoSurgeOrShield,
   "Temporal Paradox": async (ctx) => ctx.gameState, // Placeholder
   "Projection Model": handleProjectionModel,
   "Ctrl+C/Ctrl+V": handleCtrlCCtrlV,

@@ -40,24 +40,6 @@ export const blueCards: GameCardData[] = [
   },
   {
     "id": uuidv4(),
-    "name": "Chronosurge",
-    "cost": 12,
-    "color": "Blue",
-    "type": "Battle",
-    "description": "Gain 1 empty EE to all other Synths, draw 2 survival cards, take an extra turn after this one.",
-    "special_effects": "Extra turn"
-  },
-  {
-    "id": uuidv4(),
-    "name": "Chronoshield",
-    "cost": 12,
-    "color": "Blue",
-    "type": "Battle",
-    "description": "Gain 1 empty EE to all other Synths, draw 2 survival cards, take an extra turn after this one.",
-    "special_effects": "Extra turn"
-  },
-  {
-    "id": uuidv4(),
     "name": "Temporal Paradox",
     "cost": 4,
     "color": "Blue",
