@@ -10,6 +10,7 @@ import { greenCards } from "@/lib/card-data/green-cards";
 import { redCards } from "@/lib/card-data/red-cards";
 import { blueCards } from "@/lib/card-data/blue-cards";
 import { whiteCards } from "@/lib/card-data/white-cards";
+import { survivalCards } from "@/lib/card-data/survival-cards";
 import { resolveCipherAbility } from "@/lib/cipher-ability-resolver";
 import { resolveCardAbility } from "@/lib/card-ability-resolver";
 import { cloneDeep } from 'lodash';
@@ -30,7 +31,7 @@ const initialPlayers: PlayerState[] = [
     status: "online",
     hand: greenCards.filter(c => c.type !== 'Survival').slice(0, 3),
     battleDeck: greenCards.filter(c => c.type !== 'Survival').slice(3),
-    survivalDeck: greenCards.filter(c => c.type === 'Survival'),
+    survivalDeck: survivalCards,
     color: "green",
     cipher: cipherCards.find(c => c.id === 'cipher-2')!,
     cipherAscended: false,
@@ -48,7 +49,7 @@ const initialPlayers: PlayerState[] = [
     status: "online",
     hand: redCards.filter(c => c.type !== 'Survival').slice(0, 3),
     battleDeck: redCards.filter(c => c.type !== 'Survival').slice(3),
-    survivalDeck: redCards.filter(c => c.type === 'Survival'),
+    survivalDeck: survivalCards,
     color: "red",
     cipher: cipherCards.find(c => c.id === 'cipher-4')!,
     cipherAscended: false,
@@ -66,7 +67,7 @@ const initialPlayers: PlayerState[] = [
     status: "online",
     hand: blueCards.filter(c => c.type !== 'Survival').slice(0, 3),
     battleDeck: blueCards.filter(c => c.type !== 'Survival').slice(3),
-    survivalDeck: blueCards.filter(c => c.type === 'Survival'),
+    survivalDeck: survivalCards,
     color: "blue",
     cipher: cipherCards.find(c => c.id === 'cipher-1')!,
     cipherAscended: false,
@@ -84,7 +85,7 @@ const initialPlayers: PlayerState[] = [
     status: "online",
     hand: whiteCards.filter(c => c.type !== 'Survival').slice(0, 3),
     battleDeck: whiteCards.filter(c => c.type !== 'Survival').slice(3),
-    survivalDeck: whiteCards.filter(c => c.type === 'Survival'),
+    survivalDeck: survivalCards,
     color: "yellow",
     cipher: cipherCards.find(c => c.id === 'cipher-3')!,
     cipherAscended: false,

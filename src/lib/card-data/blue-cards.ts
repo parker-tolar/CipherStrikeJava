@@ -130,16 +130,3 @@ export const blueCards: GameCardData[] = [
     "special_effects": "Infusion, win/loss effect"
   }
 ];
-
-// Adding dummy survival cards for testing
-for (let i = 0; i < 5; i++) {
-    blueCards.push({
-        id: uuidv4(),
-        name: `Survival Protocol ${i + 1}`,
-        cost: 2,
-        color: "Blue",
-        type: "Survival",
-        description: `A generic survival card for ${"Blue"}.`,
-        special_effects: ""
-    });
-}

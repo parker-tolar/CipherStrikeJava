@@ -192,16 +192,3 @@ export const greenCards: GameCardData[] = [
     "special_effects": "Infusion, win/loss effect"
   }
 ];
-
-// Adding dummy survival cards for testing
-for (let i = 0; i < 5; i++) {
-    greenCards.push({
-        id: uuidv4(),
-        name: `Survival Protocol ${i + 1}`,
-        cost: 2,
-        color: "Green",
-        type: "Survival",
-        description: `A generic survival card for ${"Green"}.`,
-        special_effects: ""
-    });
-}
