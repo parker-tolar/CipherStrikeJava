@@ -480,8 +480,14 @@ export default function Home() {
        const updatedPlayers = prevGameState.players.map(p => {
         if (p.isHuman) {
           const newEEMax = p.eeMax + 1;
-          const [newCard, ...remainingDeck] = p.battleDeck;
-          const newHand = newCard ? [...p.hand, newCard] : p.hand;
+          
+          // Draw one battle card
+          const [newBattleCard, ...remainingBattleDeck] = p.battleDeck;
+          let newHand = newBattleCard ? [...p.hand, newBattleCard] : p.hand;
+
+          // Draw one survival card
+          const [newSurvivalCard, ...remainingSurvivalDeck] = p.survivalDeck;
+          newHand = newSurvivalCard ? [...newHand, newSurvivalCard] : newHand;
 
           return {
             ...p,
@@ -490,7 +496,8 @@ export default function Home() {
             currentEE: newEEMax,
             cipherAbilityUsed: false,
             hand: newHand,
-            battleDeck: remainingDeck,
+            battleDeck: remainingBattleDeck,
+            survivalDeck: remainingSurvivalDeck,
           };
         }
         return p;
@@ -564,7 +571,3 @@ export default function Home() {
       </div>
   );
 }
-
-    
-
-    
