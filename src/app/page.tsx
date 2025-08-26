@@ -137,9 +137,9 @@ const initialGameState: GameState = {
 
 // Cards that don't need a target slot and can be played immediately
 const nonTargetedCardNames = [
-    "Genesis Flow", "Non-renewable Energy", "Rejuvinate", "Flourish", "Cipher Surge", 
+    "Genesis Flow", "Rejuvinate", "Flourish", "Cipher Surge", 
     "Verdant Decontamination", "Verdant Fury", "Power Cell Research", "Reroute Power", 
-    "Power Experiment", "Research Dividends", "Plasma Bindings", 
+    "Power Experiment", "Research Dividends", "Plasma Bindings", "Political Disagreement",
     "Welding Accident", "Alloy Smelting", "Geothermic Static", "Fusion Augmentation", 
     "Meteor Shower", "Exhaust Burst", "Future Circuitry", "Temporal Paradox", "Projection Model", "Ctrl+C/Ctrl+V", "Temporal Strike", 
     "Urana’s Protection", "EMP", "EMP MKII", 
@@ -192,7 +192,7 @@ const logStateChanges = (logger: GameLogger, initialState: GameState, finalState
       logger.log('💡', `Core Power increases by ${finalState.corePower - initialState.corePower}.`);
     }
     if (finalState.corePower < initialState.corePower) {
-      logger.log('💡', `Core Power decreases by ${initialState.corePower - finalState.corePower}.`);
+      logger.log('💡', `Core Power decreases by ${finalState.corePower - initialState.corePower}.`);
     }
     
     // Player-specific changes
@@ -563,5 +563,7 @@ export default function Home() {
       </div>
   );
 }
+
+    
 
     

@@ -69,27 +69,36 @@ function damageTarget(targetId: string, amount: number, gameState: GameState): v
     }
 }
 
-
-/**
- * Placeholder for handling infusion card effects.
- */
+// Minimal default infusion resolver so nested casts always do *something*.
+// Later: parse "Win:" / "Loss:" from description and branch per color.
 async function resolveInfusionEffect(card: GameCardData, player: PlayerState, gameState: GameState, passedCheck: boolean): Promise<GameState> {
-    console.log(`Infusion card '${card.name}' played by ${player.name}. Knowledge check passed: ${passedCheck}`);
-    // In a real implementation, this would parse card.description and apply win/loss effects.
-    return gameState;
+  const state = cloneDeep(gameState);
+
+  if (passedCheck) {
+    // Small global tempo bump on win
+    state.corePower = Math.min(999, state.corePower + 2);
+    // Nudge Titan (through veil if present) so it’s visible in logs
+    damageTitan(state, 2);
+  } else {
+    // Small penalty: drain EE and chip a random friendly cipher a bit
+    player.currentEE = Math.max(0, player.currentEE - 2);
+    const ally = state.players.find(p => p.id !== player.id);
+    if (ally) ally.cipherHP = Math.max(0, ally.cipherHP - 1);
+  }
+
+  return state;
 }
 
 // --- Card Effect Handlers ---
 
 async function handleGenesisFlow({ card, playerId, gameState, logger }: CardAbilityContext): Promise<GameState> {
-    const state = cloneDeep(gameState);
-    const player = state.players.find(p => p.id === playerId);
-    if (!player) return state;
+    let finalState = cloneDeep(gameState);
+    const player = finalState.players.find(p => p.id === playerId);
+    if (!player) return finalState;
 
     const cardsToCast = player.battleDeck.slice(0, 3);
     player.battleDeck = player.battleDeck.slice(3); // Consume the cards
 
-    let finalState = state;
     for (const cardToCast of cardsToCast) {
       logger.group();
       // It's important to await each resolution as it may affect the state for the next card
@@ -102,21 +111,30 @@ async function handleGenesisFlow({ card, playerId, gameState, logger }: CardAbil
           logger,
       });
       // Update state for the next iteration
-      finalState = nextState;
+      finalState = cloneDeep(nextState);
       logger.groupEnd();
     }
     return finalState;
 }
 
-async function handleNonRenewableEnergy({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
-    const state = cloneDeep(gameState);
-    const player = state.players.find(p => p.id === playerId);
-    if (!player) return state;
+// Non-renewable Energy: destroy 2 EE cells, then deal 6 to a minion or titan
+async function handleNonRenewableEnergy({ card, playerId, gameState, targetId }: CardAbilityContext): Promise<GameState> {
+  const state = cloneDeep(gameState);
+  const player = state.players.find(p => p.id === playerId);
+  if (!player) return state;
 
-    player.eeMax = Math.max(0, player.eeMax - 2);
-    player.currentEE = Math.min(player.currentEE, player.eeMax);
+  // Destroy two EE cells
+  player.eeMax = Math.max(0, player.eeMax - 2);
+  player.currentEE = Math.min(player.currentEE, player.eeMax);
+
+  // If caller provided a minion target, hit it; otherwise hit Titan/Veil
+  if (targetId && getTargetMinion(state, targetId)) {
+    damageMinion(state, targetId, 6);
+  } else {
     damageTitan(state, 6);
-    return state;
+  }
+
+  return state;
 }
 
 async function handleRejuvinate({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
@@ -669,5 +687,7 @@ export async function resolveCardAbility(context: CardAbilityContext): Promise<G
   console.warn(`Card ability not implemented: ${card.name}`);
   return gameState;
 }
+
+    
 
     
