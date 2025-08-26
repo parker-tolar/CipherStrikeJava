@@ -110,7 +110,7 @@ async function handleGenesisFlow({ card, playerId, gameState, logger }: CardAbil
           isNestedCall: true,
           logger,
       });
-      // Update state for the next iteration
+      // Update state for the next iteration by creating a deep clone
       finalState = cloneDeep(nextState);
     }
     logger.groupEnd();
@@ -603,6 +603,8 @@ async function handleLightOfClarity({ card, playerId, gameState }: CardAbilityCo
     return state;
 }
 
+// --- Survival Card Handlers ---
+
 async function handlePowerSurge({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
     const state = cloneDeep(gameState);
     state.corePower += 5;
@@ -628,6 +630,60 @@ async function handleNaniteInjection({ card, playerId, gameState }: CardAbilityC
     }
     return state;
 }
+
+async function handleSpatialCollapse({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    state.minions.forEach(m => m.positionIndex = Math.max(0, m.positionIndex - 3));
+    return state;
+}
+
+async function handleEnergyCellMitosis({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    const player = state.players.find(p => p.id === playerId);
+    if (player) {
+        player.eeMax += 2;
+        player.currentEE += 2;
+    }
+    return state;
+}
+
+async function handleBattlePlan({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    const player = state.players.find(p => p.id === playerId);
+    if (player) {
+        const { hand, deck } = drawCards(player, 2, 'battleDeck');
+        player.hand = hand;
+        player.battleDeck = deck;
+    }
+    return state;
+}
+
+async function handleRecursiveLoop({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    const player = state.players.find(p => p.id === playerId);
+    if (player) {
+        const { hand, deck } = drawCards(player, 2, 'survivalDeck');
+        player.hand = hand;
+        player.survivalDeck = deck;
+    }
+    return state;
+}
+
+async function handleHealthDoubler({ card, playerId, gameState, targetId }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    const targetPlayer = getTargetPlayer(state, targetId) ?? state.players.find(p => p.id === playerId);
+    if (targetPlayer) {
+        targetPlayer.cipherHP *= 2;
+    }
+    return state;
+}
+
+async function handleFocusedBlast({ card, playerId, gameState, targetId }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    damageTarget(targetId || 'titan-core', 10, state);
+    return state;
+}
+
 
 // --- Card Effects Map ---
 
@@ -682,6 +738,12 @@ const cardEffectsMap: Record<string, (ctx: CardAbilityContext) => Promise<GameSt
   "Power Surge": handlePowerSurge,
   "Grid Overload": handleGridOverload,
   "Nanite Injection": handleNaniteInjection,
+  "Spatial Collapse": handleSpatialCollapse,
+  "Energy Cell Mitosis": handleEnergyCellMitosis,
+  "Battle Plan": handleBattlePlan,
+  "Recursive Loop": handleRecursiveLoop,
+  "Health Doubler": handleHealthDoubler,
+  "Focused Blast": handleFocusedBlast,
 };
 
 
@@ -713,11 +775,6 @@ export async function resolveCardAbility(context: CardAbilityContext): Promise<G
     return newState;
   }
 
-  console.warn(`Card ability not implemented: ${card.name}`);
+  console.warn(`[resolveCardAbility] No handler for card: "${card.name}"`);
   return gameState;
 }
-
-    
-
-    
-

@@ -138,16 +138,26 @@ const initialGameState: GameState = {
 
 // Cards that don't need a target slot and can be played immediately
 const nonTargetedCardNames = [
-    "Genesis Flow", "Rejuvinate", "Flourish", "Cipher Surge", 
-    "Verdant Decontamination", "Verdant Fury", "Power Cell Research", "Reroute Power", 
-    "Power Experiment", "Research Dividends", "Plasma Bindings", "Political Disagreement",
-    "Welding Accident", "Alloy Smelting", "Geothermic Static", "Fusion Augmentation", 
-    "Meteor Shower", "Exhaust Burst", "Future Circuitry", "Temporal Paradox", "Projection Model", "Ctrl+C/Ctrl+V", "Temporal Strike", 
-    "Urana’s Protection", "EMP", "EMP MKII", 
-    "Security Protocol", "Radiation Blast", "Light of Clarity", "Routine Maintenance", 
-    "Frequency Clarity", "Planned Maintenance", "Patent Approval",
+    // Green
+    "Genesis Flow", "Rejuvinate", "Flourish", "Cipher Surge", "Verdant Decontamination", 
+    "Verdant Fury", "Power Cell Research", "Reroute Power", "Power Experiment", 
+    "Research Dividends",
+    // Red
+    "Political Disagreement", "Welding Accident", "Alloy Smelting", "Geothermic Static", 
+    "Fusion Augmentation", "Meteor Shower", "Exhaust Burst",
+    // Blue
+    "Future Circuitry", "Temporal Paradox", "Projection Model", "Ctrl+C/Ctrl+V", 
+    "Temporal Strike", 
+    // White
+    "Urana’s Protection", "EMP", "EMP MKII", "Security Protocol", "Radiation Blast", 
+    "Light of Clarity", "Routine Maintenance", "Frequency Clarity", "Planned Maintenance", 
+    "Patent Approval",
+    // Infusions
     "Blue Infusion", "Green Infusion", "Red Infusion", "White Infusion",
-    "Power Surge", "Grid Overload", "Nanite Injection"
+    // Survival
+    "Spatial Collapse", "Power Surge", "Energy Cell Mitosis", "Battle Plan",
+    "Nanite Injection", "Grid Overload", "Recursive Loop", "Health Doubler",
+    "Focused Blast", "Faustian Bargain", "Total Recall"
 ];
 
 const playerTargetedCardNames = [
