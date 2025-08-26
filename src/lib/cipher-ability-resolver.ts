@@ -204,7 +204,7 @@ export async function resolveCipherAbility({
   
   const newlyDefeatedMinions = state.minions.filter(m => m.hp <= 0).length;
   if (newlyDefeatedMinions > 0) {
-      const integrityLoss = newlyDefeatedMinions * 1; // Reduced from 10 to 1 for balance
+      const integrityLoss = newlyDefeatedMinions * 10;
       state.veilIntegrity = Math.max(0, state.veilIntegrity - integrityLoss);
        if (state.veilIntegrity <= 0) {
         state.veilTargetable = true;
