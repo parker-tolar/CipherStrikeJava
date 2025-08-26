@@ -609,6 +609,25 @@ async function handlePowerSurge({ card, playerId, gameState }: CardAbilityContex
     return state;
 }
 
+async function handleGridOverload({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    state.players.forEach(p => {
+        if (p.isHuman) {
+            p.eeMax += 2;
+            p.currentEE += 2;
+        }
+    });
+    return state;
+}
+
+async function handleNaniteInjection({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    const player = state.players.find(p => p.id === playerId);
+    if (player) {
+        player.cipherHP += 2;
+    }
+    return state;
+}
 
 // --- Card Effects Map ---
 
@@ -661,6 +680,8 @@ const cardEffectsMap: Record<string, (ctx: CardAbilityContext) => Promise<GameSt
   "Patent Approval": handlePatentApproval,
   // Survival Cards
   "Power Surge": handlePowerSurge,
+  "Grid Overload": handleGridOverload,
+  "Nanite Injection": handleNaniteInjection,
 };
 
 
@@ -699,3 +720,4 @@ export async function resolveCardAbility(context: CardAbilityContext): Promise<G
     
 
     
+

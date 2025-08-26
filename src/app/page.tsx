@@ -146,7 +146,8 @@ const nonTargetedCardNames = [
     "Urana’s Protection", "EMP", "EMP MKII", 
     "Security Protocol", "Radiation Blast", "Light of Clarity", "Routine Maintenance", 
     "Frequency Clarity", "Planned Maintenance", "Patent Approval",
-    "Blue Infusion", "Green Infusion", "Red Infusion", "White Infusion"
+    "Blue Infusion", "Green Infusion", "Red Infusion", "White Infusion",
+    "Power Surge", "Grid Overload", "Nanite Injection"
 ];
 
 const playerTargetedCardNames = [
