@@ -99,8 +99,8 @@ async function handleGenesisFlow({ card, playerId, gameState, logger }: CardAbil
     const cardsToCast = player.battleDeck.slice(0, 3);
     player.battleDeck = player.battleDeck.slice(3); // Consume the cards
 
+    logger.group();
     for (const cardToCast of cardsToCast) {
-      logger.group();
       // It's important to await each resolution as it may affect the state for the next card
       const nextState = await resolveCardAbility({
           card: cardToCast,
@@ -112,8 +112,8 @@ async function handleGenesisFlow({ card, playerId, gameState, logger }: CardAbil
       });
       // Update state for the next iteration
       finalState = cloneDeep(nextState);
-      logger.groupEnd();
     }
+    logger.groupEnd();
     return finalState;
 }
 
@@ -603,6 +603,12 @@ async function handleLightOfClarity({ card, playerId, gameState }: CardAbilityCo
     return state;
 }
 
+async function handlePowerSurge({ card, playerId, gameState }: CardAbilityContext): Promise<GameState> {
+    const state = cloneDeep(gameState);
+    state.corePower += 5;
+    return state;
+}
+
 
 // --- Card Effects Map ---
 
@@ -653,6 +659,8 @@ const cardEffectsMap: Record<string, (ctx: CardAbilityContext) => Promise<GameSt
   "Frequency Clarity": handleFrequencyClarity,
   "Planned Maintenance": handlePlannedMaintenance,
   "Patent Approval": handlePatentApproval,
+  // Survival Cards
+  "Power Surge": handlePowerSurge,
 };
 
 
