@@ -9,6 +9,10 @@ export type TurnPhase = "PlayerTurn" | "TitanTurn" | "Transition";
 export type Quadrant = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
 export type LaneType = 'M' | 'm';
 
+export interface SessionSettings {
+  sessionType: string;
+  framework: string;
+}
 
 export interface CardData {
   id: string;
@@ -93,6 +97,7 @@ export interface GameState {
   currentPlayerId: string;
   minions: MinionState[];
   d20Roll: number;
+  sessionSettings: SessionSettings;
 }
 
 export interface CardAbilityContext {
@@ -110,12 +115,10 @@ export interface CipherAbilityContext {
   abilityIndex: number;
   gameState: GameState;
   targetId?: string;
-  recursionCount?: number;
+recursionCount?: number;
   ignoreCost?: boolean;
 }
 
-
-// Zod Schemas for Titan Challenge Flow
 export const GenerateTitanChallengeInputSchema = z.object({
   d20Roll: z.number().describe('The result of a d20 roll, used to scale the threat level.'),
   gameState: z.any().describe('The current game state, including titan, minions, and players.')

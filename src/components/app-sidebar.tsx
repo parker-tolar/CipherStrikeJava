@@ -1,3 +1,4 @@
+
 'use client';
 import {
   Sidebar,
@@ -11,7 +12,7 @@ import {
 } from '@/components/ui/sidebar';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { HardDrive, Layers3, Gamepad2, Settings } from 'lucide-react';
+import { HardDrive, Layers3, Gamepad2, Settings, LayoutDashboard } from 'lucide-react';
 import { Button } from './ui/button';
 
 const CipherStrikeLogo = () => (
@@ -33,9 +34,19 @@ export default function AppSidebar() {
       </SidebarHeader>
       <SidebarContent>
         <SidebarMenu>
-          <SidebarMenuItem>
+           <SidebarMenuItem>
             <Link href="/" passHref>
-              <SidebarMenuButton asChild isActive={pathname === '/'} tooltip="Game Board">
+              <SidebarMenuButton asChild isActive={pathname === '/'} tooltip="Dashboard">
+                <span>
+                  <LayoutDashboard />
+                  <span>Dashboard</span>
+                </span>
+              </SidebarMenuButton>
+            </Link>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <Link href="/game" passHref>
+              <SidebarMenuButton asChild isActive={pathname === '/game'} tooltip="Game Board">
                 <span>
                   <Gamepad2 />
                   <span>Game Board</span>
