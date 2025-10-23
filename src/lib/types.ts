@@ -118,13 +118,22 @@ export interface CipherAbilityContext {
 // Zod Schemas for Titan Challenge Flow
 export const GenerateTitanChallengeInputSchema = z.object({
   d20Roll: z.number().describe('The result of a d20 roll, used to scale the threat level.'),
+  gameState: z.any().describe('The current game state, including titan, minions, and players.')
 });
 export type GenerateTitanChallengeInput = z.infer<typeof GenerateTitanChallengeInputSchema>;
 
-export const GenerateTitanChallengeOutputSchema = z.object({
-    threat: z.string().describe("A menacing, short (1-2 sentences) threat from the Titan, incorporating the d20 roll as a measure of its power."),
-    challengeType: z.enum(['multiple_choice', 'short_answer']).describe("The type of challenge to present to the players."),
-    question: z.string().describe("A cryptic, lore-based question for the players."),
-    options: z.array(z.string()).optional().describe("An array of 4 strings for a multiple-choice question. The first option should be the correct one."),
+export const IBSF_PromptSchema = z.object({
+  phase: z.enum(['check-in','emotional-wave','insight','solution','commitment']),
+  framework: z.enum(['CBT','DBT','SFBT','MI']),
+  question: z.string().min(20).max(300),
+  difficulty: z.enum(['low','medium','high']),
+  engagementType: z.enum(['reflective','experiential','behavioral']),
+  optionalNotes: z.string().optional()
 });
-export type GenerateTitanChallengeOutput = z.infer<typeof GenerateTitanChallengeOutputSchema>;
+export type IBSF_Prompt = z.infer<typeof IBSF_PromptSchema>;
+
+export const TitanTurnPayloadSchema = z.object({
+    threat: z.string().describe("A menacing, short (1-2 sentences) threat from the Titan, incorporating the d20 roll as a measure of its power."),
+    prompts: z.array(IBSF_PromptSchema).length(5).describe("An array of exactly 5 therapeutic prompts, one for each IBSF phase.")
+});
+export type TitanTurnPayload = z.infer<typeof TitanTurnPayloadSchema>;
