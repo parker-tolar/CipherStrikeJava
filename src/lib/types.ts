@@ -97,6 +97,7 @@ export interface GameState {
   currentPlayerId: string;
   minions: MinionState[];
   d20Roll: number;
+  turnCount: number;
   sessionSettings: SessionSettings;
 }
 
@@ -137,6 +138,6 @@ export type IBSF_Prompt = z.infer<typeof IBSF_PromptSchema>;
 
 export const TitanTurnPayloadSchema = z.object({
     threat: z.string().describe("A menacing, short (1-2 sentences) threat from the Titan, incorporating the d20 roll as a measure of its power."),
-    prompts: z.array(IBSF_PromptSchema).length(5).describe("An array of exactly 5 therapeutic prompts, one for each IBSF phase.")
+    prompt: IBSF_PromptSchema.describe("A single, deterministic therapeutic prompt for the current turn.")
 });
 export type TitanTurnPayload = z.infer<typeof TitanTurnPayloadSchema>;

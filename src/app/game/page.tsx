@@ -134,6 +134,7 @@ const initialGameState: GameState = {
   currentPlayerId: "wesnik", // This can be seen as the 'first' player, but all human players can act
   minions: initialMinions,
   d20Roll: 0,
+  turnCount: 0,
   sessionSettings: {
     sessionType: 'skills-acquisition',
     framework: 'IBSF'
@@ -459,20 +460,29 @@ function GamePage() {
         ...prevGameState, 
         currentPhase: 'TitanTurn',
         d20Roll: Math.floor(Math.random() * 20) + 1,
+        turnCount: prevGameState.turnCount + 1,
       }));
   }, []);
 
-  const handleTitanTurnEnd = useCallback((wasCorrect: boolean) => {
-    console.log("Titan's turn ended. Advancing minions and starting new player turn.");
+  const handleTitanTurnEnd = useCallback((engagementLevel: 'low' | 'medium' | 'high') => {
+    console.log(`Titan's turn ended with ${engagementLevel} engagement. Advancing minions and starting new player turn.`);
 
     setGameState(prevGameState => {
       let psychicDamage = prevGameState.d20Roll;
-      if (wasCorrect) {
-          psychicDamage = Math.floor(psychicDamage / 2);
-          console.log(`Knowledge check correct! Psychic damage reduced to ${psychicDamage}.`);
-      } else {
-          console.log(`Knowledge check failed! Full psychic damage of ${psychicDamage} applied.`);
+      
+      switch(engagementLevel) {
+        case 'high':
+          psychicDamage = Math.floor(psychicDamage * 0.5); // 50% damage
+          break;
+        case 'medium':
+          psychicDamage = Math.floor(psychicDamage * 0.75); // 75% damage
+          break;
+        case 'low':
+        default:
+          // 100% damage
+          break;
       }
+      console.log(`Engagement level '${engagementLevel}' adjusted psychic damage to ${psychicDamage}.`);
 
       const humanPlayers = prevGameState.players.filter(p => p.isHuman);
       const damagePerPlayer = humanPlayers.length > 0 ? Math.floor(psychicDamage / humanPlayers.length) : 0;

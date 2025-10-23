@@ -5,19 +5,19 @@ import { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { generateTitanChallenge } from '@/ai/flows/generate-titan-challenge';
-import type { TitanTurnPayload, IBSF_Prompt, GameState } from '@/lib/types';
+import type { TitanTurnPayload, GameState } from '@/lib/types';
 import { Skeleton } from '../ui/skeleton';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Badge } from '../ui/badge';
-
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { Label } from '../ui/label';
 
 interface TitanTurnProps {
   d20Roll: number;
   gameState: GameState;
-  onContinue: (wasCorrect: boolean) => void;
+  onContinue: (engagementLevel: 'low' | 'medium' | 'high') => void;
 }
 
-const getPhaseIcon = (phase: IBSF_Prompt['phase']) => {
+const getPhaseIcon = (phase: TitanTurnPayload['prompt']['phase']) => {
     switch (phase) {
         case 'check-in': return '🏁';
         case 'emotional-wave': return '🌊';
@@ -32,6 +32,7 @@ export function TitanTurn({ d20Roll, gameState, onContinue }: TitanTurnProps) {
   const [payload, setPayload] = useState<TitanTurnPayload | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [engagementLevel, setEngagementLevel] = useState<'medium' | 'low' | 'high'>('medium');
   const challengeFetched = useRef(false);
 
   useEffect(() => {
@@ -45,16 +46,9 @@ export function TitanTurn({ d20Roll, gameState, onContinue }: TitanTurnProps) {
         setPayload(result);
       } catch (error) {
         console.error("Failed to generate Titan challenge:", error);
-        // Fallback to a static challenge in case of an error
         setPayload({
           threat: `The veil shudders as a psychic shockwave of intensity ${d20Roll} emanates from the abyss. The system is rebooting with default protocols.`,
-          prompts: [
-            { phase: 'check-in', framework: 'SFBT', question: 'As the system recalibrates, what is one unexpected strength you discovered in the last turn?', difficulty: 'low', engagementType: 'reflective' },
-            { phase: 'emotional-wave', framework: 'DBT', question: 'A feedback loop of pure static washes over you. Name the core emotion this generates and how you can surf the noise without being consumed.', difficulty: 'medium', engagementType: 'experiential' },
-            { phase: 'insight', framework: 'CBT', question: 'Error Log: A "doubt" subroutine is running in a loop. What core belief is powering it?', difficulty: 'high', engagementType: 'behavioral' },
-            { phase: 'solution', framework: 'SFBT', question: 'If you could patch one vulnerability in your team’s strategy for the next cycle, what would it be?', difficulty: 'medium', engagementType: 'behavioral' },
-            { phase: 'commitment', framework: 'MI', question: 'What is one action you will commit to this next cycle to bolster the team\'s defenses?', difficulty: 'low', engagementType: 'reflective' },
-          ]
+          prompt: { phase: 'check-in', framework: 'SFBT', question: 'As the system recalibrates, what is one unexpected strength you discovered in the last turn?', difficulty: 'low', engagementType: 'reflective' },
         });
       } finally {
         setIsLoading(false);
@@ -64,12 +58,8 @@ export function TitanTurn({ d20Roll, gameState, onContinue }: TitanTurnProps) {
   }, [d20Roll, gameState]);
 
   const handleSubmit = () => {
-    // The concept of a single "correct" answer is no longer applicable.
-    // We pass `true` to signify the turn was acknowledged.
-    // In a future implementation, this could be tied to an "engagement score".
-    const wasAcknowledged = true;
     setIsSubmitted(true);
-    setTimeout(() => onContinue(wasAcknowledged), 100);
+    setTimeout(() => onContinue(engagementLevel), 100);
   };
 
   const ChallengeContent = () => {
@@ -78,42 +68,54 @@ export function TitanTurn({ d20Roll, gameState, onContinue }: TitanTurnProps) {
         <div className="w-full p-6 bg-secondary/30 border border-border rounded-lg text-left space-y-4">
           <Skeleton className="h-8 w-1/2" />
           <div className="space-y-2 pt-4">
-            {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-10 w-full" />)}
+            <Skeleton className="h-24 w-full" />
           </div>
         </div>
       );
     }
     
+    const prompt = payload.prompt;
+
     return (
-       <div className="w-full p-4 bg-secondary/30 border border-border rounded-lg text-left space-y-2">
-          <h2 className="font-bold text-xl text-accent-foreground mb-2">IBSF-Guided Prompts</h2>
-          <p className="text-sm text-muted-foreground mb-4">The entity's psychic assault manifests as a series of clinical inquiries. Reflect with your team.</p>
+       <div className="w-full p-4 bg-secondary/30 border border-border rounded-lg text-left space-y-4">
+          <div className="flex items-center gap-3">
+             <span className="text-4xl">{getPhaseIcon(prompt.phase)}</span>
+             <div className="flex flex-col items-start">
+               <span className="font-headline text-xl capitalize text-primary">{prompt.phase.replace('-', ' ')}</span>
+               <div className="flex items-center gap-2">
+                  <Badge variant="outline" className="text-xs">{prompt.framework}</Badge>
+                  <Badge variant="secondary" className="capitalize text-xs">{prompt.difficulty}</Badge>
+               </div>
+             </div>
+          </div>
           
-          <Accordion type="single" collapsible className="w-full" defaultValue="item-0">
-            {payload.prompts.map((prompt, index) => (
-                <AccordionItem value={`item-${index}`} key={index}>
-                    <AccordionTrigger className="text-left hover:no-underline">
-                        <div className="flex items-center gap-3">
-                           <span className="text-2xl">{getPhaseIcon(prompt.phase)}</span>
-                           <div className="flex flex-col items-start">
-                             <span className="font-headline text-base capitalize text-primary">{prompt.phase.replace('-', ' ')}</span>
-                             <div className="flex items-center gap-2">
-                                <Badge variant="outline" className="text-xs">{prompt.framework}</Badge>
-                                <Badge variant="secondary" className="capitalize text-xs">{prompt.difficulty}</Badge>
-                             </div>
-                           </div>
-                        </div>
-                    </AccordionTrigger>
-                    <AccordionContent className="pl-12">
-                        <p className="text-base">{prompt.question}</p>
-                        {prompt.optionalNotes && <p className="text-xs text-muted-foreground mt-2">({prompt.optionalNotes})</p>}
-                    </AccordionContent>
-                </AccordionItem>
-            ))}
-          </Accordion>
+          <p className="text-lg text-accent-foreground pl-14">{prompt.question}</p>
+          {prompt.optionalNotes && <p className="text-xs text-muted-foreground mt-2 pl-14">({prompt.optionalNotes})</p>}
         </div>
     );
   }
+
+  const EngagementTracker = () => (
+    <div className="p-4 border border-dashed border-primary/50 rounded-lg">
+        <h3 className="font-headline text-primary mb-2">Engagement Level</h3>
+        <RadioGroup defaultValue="medium" onValueChange={(value: 'low' | 'medium' | 'high') => setEngagementLevel(value)} className="flex gap-4">
+            <div className="flex items-center space-x-2">
+                <RadioGroupItem value="low" id="low" />
+                <Label htmlFor="low">Low</Label>
+            </div>
+             <div className="flex items-center space-x-2">
+                <RadioGroupItem value="medium" id="medium" />
+                <Label htmlFor="medium">Medium</Label>
+            </div>
+             <div className="flex items-center space-x-2">
+                <RadioGroupItem value="high" id="high" />
+                <Label htmlFor="high">High</Label>
+            </div>
+        </RadioGroup>
+        <p className="text-xs text-muted-foreground mt-2">High engagement reduces psychic damage.</p>
+    </div>
+  );
+
 
   return (
     <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center animate-in fade-in-50">
@@ -147,6 +149,7 @@ export function TitanTurn({ d20Roll, gameState, onContinue }: TitanTurnProps) {
               </div>
 
               <ChallengeContent />
+              <EngagementTracker />
 
             </div>
           </div>
