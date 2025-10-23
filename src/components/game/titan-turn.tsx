@@ -5,11 +5,11 @@ import { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { generateTitanChallenge } from '@/ai/flows/generate-titan-challenge';
-import type { TitanTurnPayload, IBSF_Prompt } from '@/lib/types';
+import type { TitanTurnPayload, IBSF_Prompt, GameState } from '@/lib/types';
 import { Skeleton } from '../ui/skeleton';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Badge } from '../ui/badge';
-import { GameState } from '@/lib/types';
+
 
 interface TitanTurnProps {
   d20Roll: number;
