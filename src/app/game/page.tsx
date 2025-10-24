@@ -590,7 +590,7 @@ function GamePage() {
               gameState={gameState}
               onSelectCard={handleSelectCard}
               onSelectSlot={handleSelectSlot}
-              onUseCipherAbility={onUseCipherAbility}
+              onUseCipherAbility={handleUseCipherAbility}
               onAscendCipher={handleAscendCipher}
               onEndTurn={handleEndTurn}
               targetingState={targetingState}
