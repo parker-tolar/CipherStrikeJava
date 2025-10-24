@@ -12,7 +12,7 @@ import { ShieldAlert } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useState, useEffect, useMemo } from 'react';
 import { groupBy } from 'lodash';
-import type { TargetingState } from '@/app/page';
+import type { TargetingState } from '@/app/game/page';
 
 const Diamond = ({ className, children, isSelectable, onClick }: { className?: string, children?: React.ReactNode, isSelectable?: boolean, onClick?: () => void }) => (
     <div
