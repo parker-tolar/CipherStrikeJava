@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useState, useCallback, useEffect, Suspense } from "react";
@@ -571,7 +572,6 @@ function GamePage() {
           )}
           {gameState.currentPhase === 'TitanTurn' && (
             <TitanTurn 
-              d20Roll={gameState.d20Roll} 
               gameState={gameState}
               onContinue={handleTitanTurnEnd} 
             />

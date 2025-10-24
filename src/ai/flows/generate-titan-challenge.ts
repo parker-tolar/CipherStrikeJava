@@ -11,8 +11,7 @@ import {ai} from '@/ai/genkit';
 import { 
     GenerateTitanChallengeInputSchema, 
     type GenerateTitanChallengeInput, 
-    TitanTurnPayloadSchema,
-    type TitanTurnPayload,
+    IBSF_PromptSchema,
     type IBSF_Prompt,
     type GameState,
 } from '@/lib/types';
@@ -45,7 +44,7 @@ function getIBSFPhaseForState(gameState: GameState): IBSFPhase {
 }
 
 
-export async function generateTitanChallenge(input: GenerateTitanChallengeInput): Promise<TitanTurnPayload> {
+export async function generateTitanChallenge(input: GenerateTitanChallengeInput): Promise<IBSF_Prompt> {
   return generateTitanChallengeFlow(input);
 }
 
@@ -54,9 +53,9 @@ const generateTitanChallengeFlow = ai.defineFlow(
   {
     name: 'generateTitanChallengeFlow',
     inputSchema: GenerateTitanChallengeInputSchema,
-    outputSchema: TitanTurnPayloadSchema,
+    outputSchema: IBSF_PromptSchema,
   },
-  async ({ d20Roll, gameState }) => {
+  async ({ gameState }) => {
     
     let phase = getIBSFPhaseForState(gameState);
 
@@ -68,11 +67,6 @@ const generateTitanChallengeFlow = ai.defineFlow(
     const possiblePrompts = questionBank[phase];
     const selectedPrompt = possiblePrompts[Math.floor(Math.random() * possiblePrompts.length)];
 
-    const threat = `My mind screams across the void with the force of a ${d20Roll}-star supernova. Your reality fractures.`
-
-    return {
-      threat,
-      prompt: selectedPrompt,
-    };
+    return selectedPrompt;
   }
 );

@@ -137,7 +137,6 @@ export const IBSF_PromptSchema = z.object({
 export type IBSF_Prompt = z.infer<typeof IBSF_PromptSchema>;
 
 export const TitanTurnPayloadSchema = z.object({
-    threat: z.string().describe("A menacing, short (1-2 sentences) threat from the Titan, incorporating the d20 roll as a measure of its power."),
     prompt: IBSF_PromptSchema.describe("A single, deterministic therapeutic prompt for the current turn.")
 });
 export type TitanTurnPayload = z.infer<typeof TitanTurnPayloadSchema>;
