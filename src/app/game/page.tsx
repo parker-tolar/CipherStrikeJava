@@ -142,7 +142,8 @@ const initialGameState: GameState = {
   turnCount: 0,
   sessionSettings: {
     sessionType: 'skills-acquisition',
-    framework: 'IBSF'
+    framework: 'IBSF',
+    languageMode: 'conventional',
   },
   gameStatus: 'playing',
 };
@@ -275,9 +276,10 @@ function GamePage() {
   const [gameState, setGameState] = useState<GameState>(() => {
     const sessionType = searchParams.get('sessionType') || 'skills-acquisition';
     const framework = searchParams.get('framework') || 'IBSF';
+    const languageMode = (searchParams.get('languageMode') as 'conventional' | 'lore') || 'conventional';
     return {
       ...initialGameState,
-      sessionSettings: { sessionType, framework }
+      sessionSettings: { sessionType, framework, languageMode }
     };
   });
   const [targetingState, setTargetingState] = useState<TargetingState | null>(null);
@@ -588,14 +590,14 @@ function GamePage() {
               gameState={gameState}
               onSelectCard={handleSelectCard}
               onSelectSlot={handleSelectSlot}
-              onUseCipherAbility={handleUseCipherAbility}
+              onUseCipherAbility={onUseCipherAbility}
               onAscendCipher={handleAscendCipher}
               onEndTurn={handleEndTurn}
               targetingState={targetingState}
               targetableMinions={targetableMinions}
               targetablePlayers={targetablePlayers}
               onSelectTarget={handleSelectTarget}
-              onInitiateTargeting={handleInitiateTargeting}
+              onInitiateTargeting={onInitiateTargeting}
             />
           )}
           {gameState.currentPhase === 'TitanTurn' && (

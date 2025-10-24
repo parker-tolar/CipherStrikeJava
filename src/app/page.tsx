@@ -14,11 +14,13 @@ export default function DashboardPage() {
   const router = useRouter();
   const [sessionType, setSessionType] = useState('skills-acquisition');
   const [framework, setFramework] = useState('IBSF');
+  const [languageMode, setLanguageMode] = useState('conventional');
 
   const handleStartGame = () => {
     const params = new URLSearchParams({
       sessionType,
       framework,
+      languageMode,
     });
     router.push(`/game?${params.toString()}`);
   };
@@ -65,6 +67,18 @@ export default function DashboardPage() {
                 <SelectItem value="IBSF">Integrated Behavioral Solutions (IBSF)</SelectItem>
                 <SelectItem value="CBT">Cognitive Behavioral Therapy (CBT)</SelectItem>
                 <SelectItem value="DBT">Dialectical Behavior Therapy (DBT)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+           <div className="grid gap-2">
+            <Label htmlFor="language-mode">Language Immersion</Label>
+            <Select value={languageMode} onValueChange={setLanguageMode}>
+              <SelectTrigger id="language-mode">
+                <SelectValue placeholder="Select language mode" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="conventional">Conventional</SelectItem>
+                <SelectItem value="lore">Lore-based</SelectItem>
               </SelectContent>
             </Select>
           </div>

@@ -14,6 +14,7 @@ import {
     IBSF_PromptSchema,
     type IBSF_Prompt,
     type GameState,
+    type LanguageMode,
 } from '@/lib/types';
 import { questionBank } from '@/lib/question-bank';
 
@@ -43,6 +44,12 @@ function getIBSFPhaseForState(gameState: GameState): IBSFPhase {
     }
 }
 
+function getFilteredPrompts(phase: IBSFPhase, languageMode: LanguageMode): IBSF_Prompt[] {
+    const allPromptsForPhase = questionBank[phase];
+    const filtered = allPromptsForPhase.filter(p => !p.languageMode || p.languageMode === languageMode);
+    return filtered.length > 0 ? filtered : allPromptsForPhase; // Fallback to all if no matches
+}
+
 
 export async function generateTitanChallenge(input: GenerateTitanChallengeInput): Promise<IBSF_Prompt> {
   return generateTitanChallengeFlow(input);
@@ -64,7 +71,7 @@ const generateTitanChallengeFlow = ai.defineFlow(
       phase = 'commitment'; // Default to commitment if check-in is selected after turn 1
     }
     
-    const possiblePrompts = questionBank[phase];
+    const possiblePrompts = getFilteredPrompts(phase, gameState.sessionSettings.languageMode);
     const selectedPrompt = possiblePrompts[Math.floor(Math.random() * possiblePrompts.length)];
 
     return selectedPrompt;

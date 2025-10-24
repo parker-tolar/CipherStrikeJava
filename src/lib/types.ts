@@ -9,11 +9,13 @@ export type TurnPhase = "PlayerTurn" | "TitanTurn" | "Transition";
 export type Quadrant = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
 export type LaneType = 'M' | 'm';
 export type GameStatus = 'playing' | 'won' | 'lost';
+export type LanguageMode = 'conventional' | 'lore';
 
 
 export interface SessionSettings {
   sessionType: string;
   framework: string;
+  languageMode: LanguageMode;
 }
 
 export interface CardData {
@@ -135,7 +137,8 @@ export const IBSF_PromptSchema = z.object({
   question: z.string().min(20).max(300),
   difficulty: z.enum(['low','medium','high']),
   engagementType: z.enum(['reflective','experiential','behavioral', 'relational', 'mindfulness', 'strengths-based', 'collaborative']),
-  optionalNotes: z.string().optional()
+  optionalNotes: z.string().optional(),
+  languageMode: z.enum(['conventional', 'lore']).optional(),
 });
 export type IBSF_Prompt = z.infer<typeof IBSF_PromptSchema>;
 
