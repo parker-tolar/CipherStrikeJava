@@ -6,7 +6,7 @@ import { useState, useCallback, useEffect, Suspense } from "react";
 import { useSearchParams } from 'next/navigation';
 import { GameBoard } from "@/components/game/game-board";
 import { TitanTurn } from "@/components/game/titan-turn";
-import { type PlayerState, type GameState, type GameCardData, type MinionState, type Quadrant, type CardType, type SessionSettings } from "@/lib/types";
+import { type PlayerState, type GameState, type GameCardData, type MinionState, type Quadrant, type CardType, type SessionSettings, type GameStatus } from "@/lib/types";
 import { cipherCards } from "@/lib/card-data/cipher-cards";
 import { greenCards } from "@/lib/card-data/green-cards";
 import { redCards } from "@/lib/card-data/red-cards";
@@ -18,6 +18,10 @@ import { resolveCardAbility } from "@/lib/card-ability-resolver";
 import { cloneDeep } from 'lodash';
 import { GameLogger } from "@/lib/game-logger";
 import { CardPeekDialog } from "@/components/game/card-peek-dialog";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { Trophy } from "lucide-react";
+
 
 const initialPlayers: PlayerState[] = [
   {
@@ -139,7 +143,8 @@ const initialGameState: GameState = {
   sessionSettings: {
     sessionType: 'skills-acquisition',
     framework: 'IBSF'
-  }
+  },
+  gameStatus: 'playing',
 };
 
 const nonTargetedCardNames = [
@@ -278,6 +283,14 @@ function GamePage() {
   const [targetingState, setTargetingState] = useState<TargetingState | null>(null);
   const [peekState, setPeekState] = useState<PeekState | null>(null);
 
+  const checkWinCondition = (state: GameState) => {
+    if (state.titanHP <= 0) {
+      setGameState(prev => ({ ...prev, gameStatus: 'won' }));
+    }
+    // Could add a lose condition here too
+  };
+
+
   useEffect(() => {
     const playerWithPeekRequest = gameState.players.find(p => p.needsToPeek);
     if (playerWithPeekRequest && playerWithPeekRequest.needsToPeek) {
@@ -363,6 +376,7 @@ function GamePage() {
     
     setGameState(newState);
     setTargetingState(null);
+    checkWinCondition(newState);
   }, [gameState]);
 
   const handleSelectCard = useCallback((cardId: string, playerId: string) => {
@@ -408,6 +422,7 @@ function GamePage() {
     });
     setGameState(newState);
     setTargetingState(null);
+    checkWinCondition(newState);
   }, [gameState]);
 
   const handleInitiateTargeting = useCallback((playerId: string, isAscended: boolean, abilityIndex: number) => {
@@ -541,6 +556,19 @@ function GamePage() {
 
   const isTargetingPlayers = targetingState?.type === 'card_player';
   const targetablePlayers = isTargetingPlayers ? gameState.players.map(p => p.id) : [];
+
+  if (gameState.gameStatus === 'won') {
+    return (
+      <div className="flex flex-col items-center justify-center h-screen w-full bg-background text-foreground">
+        <Trophy className="w-24 h-24 text-yellow-400 animate-bounce" />
+        <h1 className="text-5xl font-headline text-primary mt-4">VICTORY</h1>
+        <p className="text-muted-foreground mt-2">You have defeated the Titan and saved the Veil!</p>
+        <Link href="/" passHref>
+          <Button className="mt-8">Play Again</Button>
+        </Link>
+      </div>
+    );
+  }
 
   return (
       <div className="flex h-screen w-full bg-background text-foreground">

@@ -8,6 +8,8 @@ export type CardCategory = "Hacker" | "Cyborg" | "AI" | "Drone" | "Gear" | "Soft
 export type TurnPhase = "PlayerTurn" | "TitanTurn" | "Transition";
 export type Quadrant = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
 export type LaneType = 'M' | 'm';
+export type GameStatus = 'playing' | 'won' | 'lost';
+
 
 export interface SessionSettings {
   sessionType: string;
@@ -99,6 +101,7 @@ export interface GameState {
   d20Roll: number;
   turnCount: number;
   sessionSettings: SessionSettings;
+  gameStatus: GameStatus;
 }
 
 export interface CardAbilityContext {
