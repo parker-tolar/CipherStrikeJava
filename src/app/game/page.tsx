@@ -597,7 +597,7 @@ function GamePage() {
               targetableMinions={targetableMinions}
               targetablePlayers={targetablePlayers}
               onSelectTarget={handleSelectTarget}
-              onInitiateTargeting={onInitiateTargeting}
+              onInitiateTargeting={handleInitiateTargeting}
             />
           )}
           {gameState.currentPhase === 'TitanTurn' && (
