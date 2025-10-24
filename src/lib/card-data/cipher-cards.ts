@@ -8,7 +8,7 @@ export const cipherCards: CipherCardData[] = [
       hp: "5HP",
       color: "Blue",
       type: "Cipher",
-      description: "+1: Look at the top 3 cards of your battle deck. Arrange them in any order you’d like. Put them back on top. Draw one battle card.\n-3: Move all minions back 3 spaces.\n-10: Do 12% veil integrity OR 12 titan damage, then flip a coin. If it is heads, repeat this",
+      description: "+1: deal 100 titan damage\n-3: Move all minions back 3 spaces.\n-10: Do 12% veil integrity OR 12 titan damage, then flip a coin. If it is heads, repeat this",
       special_effects: "Cipher abilities"
     },
     back: {

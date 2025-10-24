@@ -1,4 +1,3 @@
-
 // @/lib/cipher-ability-resolver.ts
 'use server';
 
@@ -61,14 +60,40 @@ export async function resolveCipherAbility({
   
   switch (cardFace.name) {
     case 'Ixital, the Chronobeast':
+      if(abilityIndex === 0) { // +1: Deal 100 Titan Damage (TESTING)
+        state.titanHP = Math.max(0, state.titanHP - 100);
+      } else if (abilityIndex === 1) { // -3: Move minions back
+        const distance = 3;
+        state.minions = state.minions.map(minion => ({
+            ...minion,
+            positionIndex: Math.max(0, minion.positionIndex - distance)
+        }));
+      } else if (abilityIndex === 2) { // -10: Damage veil/titan with coin flip repeat
+        const damage = 12;
+        if(state.veilIntegrity > 0) {
+            state.veilIntegrity = Math.max(0, state.veilIntegrity - damage);
+            if (state.veilIntegrity <= 0) {
+                state.veilTargetable = true;
+            }
+        } else {
+            state.titanHP = Math.max(0, state.titanHP - damage);
+        }
+
+        // Coin flip for repeat
+        if (Math.random() > 0.5 && recursionCount < 1) {
+            return resolveCipherAbility({ playerId, isAscended, abilityIndex, gameState: state, targetId, recursionCount: recursionCount + 1 });
+        }
+      }
+      break;
+    
     case 'Ixital, Ascended':
-        if(abilityIndex === 0) { // +1/+2: Look at the top cards and draw one.
-            const peekAmount = isAscended ? 4 : 3;
-            const drawAmount = isAscended ? 2 : 1;
+        if(abilityIndex === 0) { // +2: Look at the top cards and draw one.
+            const peekAmount = 4;
+            const drawAmount = 2;
             player.needsToPeek = { deckType: 'battleDeck', count: peekAmount, drawAmount };
-        } else if (abilityIndex === 1) { // -3/-4: Move minions back
-            const distance = isAscended ? 3 : 3; // Both are 3 spaces
-            const damage = isAscended ? 5 : 0;
+        } else if (abilityIndex === 1) { // -4: Move minions back
+            const distance = 3;
+            const damage = 5;
             state.minions = state.minions.map(minion => ({
                 ...minion,
                 positionIndex: Math.max(0, minion.positionIndex - distance)
@@ -77,7 +102,7 @@ export async function resolveCipherAbility({
                 state.titanHP -= damage;
             }
         } else if (abilityIndex === 2) { // -10: Damage veil/titan with coin flip repeat
-            const damage = isAscended ? 15 : 12;
+            const damage = 15;
             if(state.veilIntegrity > 0) {
                 state.veilIntegrity = Math.max(0, state.veilIntegrity - damage);
                 if (state.veilIntegrity <= 0) {
@@ -89,8 +114,7 @@ export async function resolveCipherAbility({
 
             // Coin flip for repeat
             const flip = Math.random();
-            const maxRepeats = isAscended ? 2 : 1;
-            if (flip > 0.5 && recursionCount < maxRepeats) {
+            if (flip > 0.5 && recursionCount < 2) {
                 return resolveCipherAbility({ playerId, isAscended, abilityIndex, gameState: state, targetId, recursionCount: recursionCount + 1 });
             }
         }
