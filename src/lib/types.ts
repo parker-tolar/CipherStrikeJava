@@ -128,10 +128,10 @@ export type GenerateTitanChallengeInput = z.infer<typeof GenerateTitanChallengeI
 
 export const IBSF_PromptSchema = z.object({
   phase: z.enum(['check-in','emotional-wave','insight','solution','commitment']),
-  framework: z.enum(['CBT','DBT','SFBT','MI']),
+  framework: z.enum(['CBT','DBT','SFBT','MI', 'ACT']),
   question: z.string().min(20).max(300),
   difficulty: z.enum(['low','medium','high']),
-  engagementType: z.enum(['reflective','experiential','behavioral']),
+  engagementType: z.enum(['reflective','experiential','behavioral', 'relational', 'mindfulness', 'strengths-based', 'collaborative']),
   optionalNotes: z.string().optional()
 });
 export type IBSF_Prompt = z.infer<typeof IBSF_PromptSchema>;
